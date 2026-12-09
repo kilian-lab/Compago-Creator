@@ -64,7 +64,7 @@ All screenshots show demo data from a temporary database.
 
 ### Option 1: Setup (recommended)
 Download `Compago-Creator-Setup-v<version>-beta.exe` from the
-[Releases](../../releases) page and run it. No Python needed.
+[Releases](https://github.com/kilian-lab/Compago-Creator/releases) page and run it. No Python needed.
 The Setup is not code-signed yet, so Windows SmartScreen may warn you: click
 *More info → Run anyway*.
 
@@ -72,7 +72,7 @@ The Setup is not code-signed yet, so Windows SmartScreen may warn you: click
 Requirements: Windows 10/11 and Python 3.12.
 
 ```powershell
-git clone <repository-url> Compago
+git clone https://github.com/kilian-lab/Compago-Creator.git Compago
 cd Compago
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt

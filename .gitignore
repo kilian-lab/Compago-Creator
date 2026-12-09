@@ -52,3 +52,9 @@ secrets.json
 /docs/liquid-glass/
 /docs/ideas/
 /docs/screenshot-*.png
+
+# Internal planning notes (the original build checklist and its status) – kept locally only
+/docs/MASTER_CHECKLIST.md
+/docs/CHECKLIST_STATUS.md
+/docs/DEVELOPMENT_STATUS.md
+/tools/checklist_status.py
