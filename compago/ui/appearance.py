@@ -98,8 +98,6 @@ def clean(settings):
         for key in DEFAULTS:
             if key in settings:
                 s[key] = settings[key]
-    if s["preset"] == "nodus":                      # the same colours before the rename (Phase 52)
-        s["preset"] = "compago"
     if s["preset"] not in PRESETS and not str(s["preset"]).startswith("custom:"):
         s["preset"] = DEFAULT_PRESET
     s["glass"] = min(max(float(s["glass"] or 1.0), 0.3), 2.5)
@@ -185,8 +183,6 @@ def export_json(settings):
 def import_json(text):
     """Parse an exported file. Unknown keys are ignored, bad values replaced by defaults."""
     data = json.loads(text)
-    if isinstance(data, dict) and "nodusos_appearance" in data:    # exported before the rename (Phase 52)
-        data["compago_appearance"] = data.pop("nodusos_appearance")
     if not isinstance(data, dict) or "compago_appearance" not in data:
         raise ValueError(tr("Keine Compago-Darstellungsdatei"))
     return clean(data)

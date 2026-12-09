@@ -3,9 +3,7 @@
 import sys
 
 from compago import i18n
-from compago.system import legacy
 
-legacy.migrate()                       # Phase 52: NodusOS data + autostart -> Compago, before anything reads them
 i18n.use_saved()                       # the language first: the UI modules translate while importing
 
 from compago.storage import backup     # noqa: E402

@@ -47,7 +47,6 @@ def to_markdown(text, exists=lambda title: True):
 def title_from_url(url):
     """'compago-note:Mein%20Titel' -> 'Mein Titel' (None for other links)."""
     url = str(url)
-    for scheme in (SCHEME, "nodus-note:"):          # nodus-note: = before the rename (Phase 52)
-        if url.startswith(scheme):
-            return unquote(url[len(scheme):])
+    if url.startswith(SCHEME):
+        return unquote(url[len(SCHEME):])
     return None

@@ -141,8 +141,6 @@ def export_json(name, template):
 def import_json(text, db_path=None):
     """Store an exported template. Returns its name ("X 2" if taken). ValueError if it is not one."""
     data = json.loads(text)
-    if isinstance(data, dict) and "nodusos_template" in data:     # exported before the rename (Phase 52)
-        data[MARK] = data.pop("nodusos_template")
     if not isinstance(data, dict) or MARK not in data:
         raise ValueError("Keine Compago-Vorlage")
     base = str(data.get("name") or "Vorlage").strip()[:50] or "Vorlage"

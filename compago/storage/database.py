@@ -21,7 +21,7 @@ def default_db_path():
        so the user's real data is never touched).
     2. Otherwise %APPDATA%\\Compago\\compago.db (falls back to ~/.compago elsewhere).
     """
-    override = os.environ.get("COMPAGO_DB") or os.environ.get("NODUSOS_DB")   # old name (Phase 52)
+    override = os.environ.get("COMPAGO_DB")
     if override:
         return Path(override)
     base = os.environ.get("APPDATA")

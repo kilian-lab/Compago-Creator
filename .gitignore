@@ -46,7 +46,7 @@ secrets.json
 .obsidian/
 /vault/
 
-# Old screenshots from the NodusOS / pre-creator time (personal names, own PC data).
+# Old screenshots (personal names, own PC data).
 # They stay on disk; current pictures live in docs/screenshots/.
 /docs/checklist-run/
 /docs/liquid-glass/

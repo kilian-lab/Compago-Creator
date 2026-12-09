@@ -16,7 +16,7 @@ from pathlib import Path
 from ..storage.database import default_db_path
 
 ENCRYPTED = os.name == "nt"
-ENTROPY = b"NodusOS secrets v1"            # old name on purpose (Phase 52): changing it locks old secrets
+ENTROPY = b"Compago secrets v1"            # changing it makes every stored secret unreadable
 
 
 class _Blob(ctypes.Structure):

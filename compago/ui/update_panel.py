@@ -151,5 +151,5 @@ def check_on_start(parent, db_path=None):
     timer = QTimer(parent)
     timer.setInterval(500)
     timer.timeout.connect(poll)
-    QTimer.singleShot(START_DELAY_MS, start)
+    QTimer.singleShot(START_DELAY_MS, timer, start)     # tied to the timer: a closed window cancels it
     return timer
