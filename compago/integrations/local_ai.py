@@ -55,6 +55,32 @@ def chat(system, prompt, model, opener=_open):
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()   # some models think out loud
 
 
+def clean(text):
+    return re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()   # some models think out loud
+
+
+def chat_messages(messages, model, tools=None, opener=_open):
+    """One step of a chat with tools (v0.63): the model's message dict (content, maybe tool_calls).
+    Raises LocalError."""
+    body = {"model": model, "stream": False, "messages": messages, "options": {"temperature": 0.3}}
+    if tools:
+        body["tools"] = tools
+    try:
+        with opener("/api/chat", body, timeout=600) as answer:
+            return json.load(answer).get("message", {}) or {}
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            raise LocalError(tr("Das Modell „{model}“ ist nicht geladen. Unter „Lokale KI einrichten …“ "
+                                "laden.").format(model=model)) from None
+        if error.code == 400:
+            raise LocalError(tr("Dieses lokale Modell kann keine Werkzeuge benutzen. Für den Chat ein Modell "
+                                "wie llama3.1 oder qwen2.5 laden.")) from None
+        raise LocalError(tr("Ollama meldet einen Fehler ({code}).").format(code=error.code)) from None
+    except (OSError, ValueError):
+        raise LocalError(tr("Ollama läuft nicht. Bitte Ollama starten (es sitzt nach der Installation "
+                            "unten rechts in der Taskleiste).")) from None
+
+
 def pull(model, progress=None, opener=_open):
     """Download a model; progress(done_fraction) is called while it loads. Raises LocalError."""
     try:

@@ -15,14 +15,14 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QHBoxLayout, QLineEdit, 
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from ...core import creator_tools as tools
-from ...integrations import claude_ai, local_ai
+from ...integrations import ai_agent, claude_ai, local_ai
 from ...storage import content_store
 from ...ui.widgets.common import Card, FeaturePage, button, clear_list, label, scroll_list
 from ...ui.widgets.forms import FormDialog
 from ..planner.view import PlatformDot
 from compago.i18n import tr
 
-MODES = (("assistant", tr("KI-Assistent")), ("check", tr("Text-Check")), ("titles", tr("Titel")), ("description", tr("Beschreibung")),
+MODES = (("chat", tr("KI-Chat")), ("assistant", tr("KI-Assistent")), ("check", tr("Text-Check")), ("titles", tr("Titel")), ("description", tr("Beschreibung")),
          ("hashtags", tr("Hashtags")))
 
 
@@ -212,7 +212,7 @@ class ToolsView(FeaturePage):
         self.body.addLayout(bar)
         self.stack = QStackedWidget()
         self.pages = {}
-        for key, build in (("assistant", self._build_assistant), ("check", self._build_check),
+        for key, build in (("assistant", self._build_assistant), ("chat", self._build_chat), ("check", self._build_check),
                            ("titles", self._build_titles),
                            ("description", self._build_description), ("hashtags", self._build_hashtags)):
             page = QWidget()
@@ -220,12 +220,112 @@ class ToolsView(FeaturePage):
             self.stack.addWidget(page)
             self.pages[key] = page
         self.body.addWidget(self.stack, 1)
-        self.show_mode("assistant")
+        self.show_mode("chat")
 
     def show_mode(self, key):
         self.mode_buttons[key].setChecked(True)
         self.stack.setCurrentWidget(self.pages[key])
         self.mode = key
+
+    # --- KI-Chat (v0.63): the assistant can look at everything and add things -------------
+    CHAT_EXAMPLES = (tr("Was steht diese Woche an?"), tr("Wie entwickeln sich meine Zahlen?"),
+                     tr("Trag mir morgen um 15 Uhr einen Drehtermin ein"))
+
+    def _build_chat(self, page):
+        col = QVBoxLayout(page)
+        col.setContentsMargins(0, 0, 0, 0)
+        card = Card(tr("Frag Compago"))
+        card.body.addWidget(label(tr("Der Assistent sieht Kalender, Aufgaben, Projekte, Content-Plan, Ideen, Notizen, "
+                                     "Kontakte, Ziele und deine Zahlen. Er kann Termine, Aufgaben, Beiträge, Ideen "
+                                     "und Notizen anlegen und Aufgaben abhaken – löschen oder ändern kann er nichts."),
+                                  "rowMeta", wrap=True))
+        area, self.chat_rows = scroll_list()
+        card.body.addWidget(area, 1)
+        self.chat_area = area
+        examples = QHBoxLayout()
+        examples.setSpacing(6)
+        self.chat_examples = []
+        for text in self.CHAT_EXAMPLES:
+            b = button(text, "chip")
+            b.setMinimumWidth(b.fontMetrics().horizontalAdvance(text) + 40)
+            b.clicked.connect(lambda checked=False, t=text: self.send_chat(t))
+            examples.addWidget(b)
+            self.chat_examples.append(b)
+        examples.addStretch()
+        card.body.addLayout(examples)
+        line = QHBoxLayout()
+        self.chat_input = QLineEdit()
+        self.chat_input.setPlaceholderText(tr("Nachricht an den Assistenten …"))
+        self.chat_input.returnPressed.connect(lambda: self.send_chat())
+        line.addWidget(self.chat_input, 1)
+        self.chat_send = button(tr("Senden"), "")
+        self.chat_send.setMinimumWidth(self.chat_send.fontMetrics().horizontalAdvance(self.chat_send.text()) + 44)
+        self.chat_send.clicked.connect(lambda: self.send_chat())
+        line.addWidget(self.chat_send)
+        fresh = button(tr("Neuer Chat"), "ghostButton")
+        fresh.setMinimumWidth(fresh.fontMetrics().horizontalAdvance(fresh.text()) + 34)
+        fresh.clicked.connect(self.new_chat)
+        line.addWidget(fresh)
+        card.body.addLayout(line)
+        self.chat_status = label("", "dim", wrap=True)
+        card.body.addWidget(self.chat_status)
+        col.addWidget(card, 1)
+        self.chat = ai_agent.Chat(self._db)
+        self._chat_job = None
+        self._chat_poll = QTimer(self)
+        self._chat_poll.setInterval(150)
+        self._chat_poll.timeout.connect(self._check_chat)
+
+    def new_chat(self):
+        if self._chat_job is not None:
+            return
+        self.chat = ai_agent.Chat(self._db)
+        clear_list(self.chat_rows)
+        self.chat_status.setText("")
+        self.chat_input.setFocus()
+
+    def _chat_line(self, text, name, align=Qt.AlignLeft):
+        item = label(text, name, wrap=True)
+        item.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        item.setAlignment(align)
+        self.chat_rows.insertWidget(self.chat_rows.count() - 1, item)
+        bar = self.chat_area.verticalScrollBar()
+        QTimer.singleShot(0, bar, lambda: bar.setValue(bar.maximum()))     # after the layout grew
+        return item
+
+    def send_chat(self, text=None):
+        """Send one message; the turn (with all tool calls) runs in the background."""
+        text = (self.chat_input.text() if text is None else text).strip()
+        if not text or self._chat_job is not None:
+            return
+        if not self.ai_ready() and not self.ask_ai_setup():
+            return
+        self.chat_input.clear()
+        self._chat_line(text, "chatUser", Qt.AlignRight)
+        self.chat_send.setEnabled(False)
+        self.chat_status.setText(tr("Der Assistent denkt nach und schaut in deine Daten …"))
+        self._chat_job = self._pool.submit(self.chat.send, text)
+        self._chat_poll.start()
+
+    def _check_chat(self):
+        if self._chat_job is None or not self._chat_job.done():
+            return
+        self._chat_poll.stop()
+        job, self._chat_job = self._chat_job, None
+        self.chat_send.setEnabled(True)
+        try:
+            answer, actions = job.result()
+        except claude_ai.AIError as error:
+            self.chat_status.setText(tr("Hat nicht geklappt: {why}").format(why=str(error)))
+            return
+        except Exception as error:                        # noqa: BLE001 - the chat must stay usable
+            self.chat_status.setText(tr("Hat nicht geklappt: {why}").format(why=str(error)))
+            return
+        self.chat_status.setText("")
+        self._chat_line(answer, "chatAnswer")
+        for action in actions:
+            self._chat_line("✓ " + action, "chatAction")
+        self.chat_input.setFocus()
 
     # --- KI-Assistent (Phase 56) -----------------------------------------------------------
     def _build_assistant(self, page):

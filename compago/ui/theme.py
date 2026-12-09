@@ -917,6 +917,20 @@ QLabel#rowMeta {{
     font-size: 12px;
     color: {MUTED_HEX};
 }}
+QLabel#chatUser {{                    /* v0.63 KI-Chat: what the creator wrote */
+    font-size: 13px;
+    padding: 6px 2px 0 60px;
+}}
+QLabel#chatAnswer {{                  /* the assistant's answer */
+    font-size: 13px;
+    color: {MUTED_HEX};
+    padding: 2px 60px 2px 2px;
+}}
+QLabel#chatAction {{                  /* "✓ Termin eingetragen: …" */
+    font-size: 12px;
+    color: {ACCENT_HEX};
+    padding: 0 60px 0 2px;
+}}
 QLabel#rowWarn {{
     font-size: 12px;
     color: {WARN_HEX};

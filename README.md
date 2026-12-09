@@ -5,7 +5,7 @@ ideas and projects in one place, follow your channel numbers, write titles and
 descriptions with optional AI help, and control OBS and your video editor – offline
 first, with your data on your own PC.
 
-> Status: **v0.62.1 Beta** (Windows 10/11). The app is available in German, English,
+> Status: **v0.63.0 Beta** (Windows 10/11). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home – the studio dashboard](docs/screenshots/home.png)
@@ -25,6 +25,9 @@ Compago is organised in three pillars: **Create**, **Manage** and **Grow**.
 - **Tools** – helpers for titles, descriptions (with chapters), hashtags and captions.
   Optional **AI assistant**: either the Anthropic API with your own key, or a fully local
   model via [Ollama](https://ollama.com) (no account, nothing leaves your PC).
+- **AI chat** – ask about your week or your numbers and let the assistant add appointments,
+  tasks, posts, ideas and notes for you. It reads all of Compago, but never deletes or changes
+  existing entries; everything it adds is listed under its answer.
 
 ### Manage
 - **Projects** with milestones, board and plan view; **Tasks** with subtasks, repeats and

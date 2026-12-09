@@ -6,6 +6,7 @@ Git tag (`v0.62.3-beta`). The history starts with Compago Creator (v0.55.0).
 
 | Version | Datum | Was |
 |---|---|---|
+| v0.63.0 Beta | 09.12.2026 | Phase 63 – KI-Chat: Werkzeuge → „KI-Chat“ (öffnet zuerst). Der Assistent sieht Kalender, Aufgaben, Projekte, Content-Plan, Ideen, Zahlen, YouTube-Videos, Notizen, Kontakte und Ziele, analysiert sie und legt auf Wunsch Termine, Aufgaben, Beiträge, Ideen und Notizen an oder hakt Aufgaben ab. Löschen oder ändern kann er nichts; alles, was er einträgt, steht mit ✓ unter der Antwort. Läuft mit Claude oder lokal mit Ollama (getestet mit llama3.1:8b) |
 | v0.62.4 Beta | 09.12.2026 | Neue Schrift im Minecraft-Stil: Darstellung → Schrift (und Überschriften) bietet ganz oben „Monocraft (Minecraft)“ an. Die Schrift wird mit Compago mitgeliefert und muss nicht installiert werden (freie Lizenz SIL OFL 1.1) |
 | v0.62.3 Beta | 09.12.2026 | Aufgeräumt: Code und Versionsgeschichte aus der Zeit vor Compago Creator entfernt (alte Übernahme-Schritte, alte Dateiformate, alte Einträge hier). Gespeicherte Schlüssel (secrets.bin) nutzen einen neuen Schutzwert – wer vorher schon einen YouTube- oder KI-Schlüssel eingetragen hatte, trägt ihn einmal neu ein |
 | v0.62.2 Beta | 09.12.2026 | Updates kommen jetzt von GitHub: Einstellungen → Über Compago → „Nach Updates suchen“ liest latest.json aus dem neuesten Release auf github.com/kilian-lab/Compago-Creator und lädt das Setup von dort (Prüfsumme wie bisher). Neue Releases werden deshalb als normale Releases veröffentlicht, nicht als Vorabversion |

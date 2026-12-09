@@ -183,8 +183,9 @@ class PageTest(unittest.TestCase):
             if self.page._job is None:
                 return
 
-    def test_opens_on_the_assistant_and_asks_for_a_key_first(self):
-        self.assertEqual(self.page.mode, "assistant")
+    def test_opens_on_the_chat_and_asks_for_a_key_first(self):
+        self.assertEqual(self.page.mode, "chat")                # v0.63: the KI-Chat comes first
+        self.page.show_mode("assistant")
         self.assertEqual(self.page.ai_button.text(), "KI einrichten …")
         self.assertFalse(self.page.ai_key_button.isVisible())
         with mock.patch("compago.features.writing.view.AiKeyDialog.exec", return_value=0) as dialog:
