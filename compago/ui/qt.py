@@ -31,4 +31,6 @@ def application(argv=None):
     if not _registered:
         atexit.register(_cleanup)
         _registered = True
+        from . import fonts
+        fonts.load()                                 # bundled fonts (Monocraft) before any window picks one
     return app

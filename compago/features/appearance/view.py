@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QComboBox,
                                QLineEdit, QMessageBox, QPushButton, QScrollArea, QSlider, QStackedWidget,
                                QVBoxLayout, QWidget)
 
-from ...ui import appearance, glass, motion, theme
+from ...ui import appearance, fonts, glass, motion, theme
 from ...ui import appearance_options as options
 from ...ui.widgets.common import Card, FeaturePage, button, label
 from compago.i18n import tr
@@ -239,8 +239,13 @@ class AppearanceView(FeaturePage):
                              + (tr("  – nicht gefunden") if options.missing_image(value) else ""))
         else:                                        # choice or font
             combo = QComboBox()
-            rows = o.choices if o.kind == "choice" else [("", "Standard")] + [
-                (f, f) for f in QFontDatabase.families() if options.clean_value(o, f) == f]
+            if o.kind == "choice":
+                rows = o.choices
+            else:                                    # bundled fonts first, then the installed ones
+                bundled = fonts.load()
+                rows = [("", "Standard")] + [(f, fonts.label(f)) for f in bundled] + [
+                    (f, f) for f in QFontDatabase.families()
+                    if f not in bundled and options.clean_value(o, f) == f]
             for value, text in rows:
                 combo.addItem(text, value)
             combo.activated.connect(lambda _: self.set_value(o.key, combo.currentData()))

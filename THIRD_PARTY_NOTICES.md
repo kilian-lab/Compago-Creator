@@ -11,6 +11,7 @@ not under Compago's license.
 | psutil | 7.2.2 | BSD-3-Clause | https://github.com/giampaolo/psutil |
 | anthropic (Claude Python SDK) and its dependencies (httpx, pydantic, anyio, …) | 2.17.0 | MIT (dependencies: MIT / BSD / Apache-2.0) | https://github.com/anthropics/anthropic-sdk-python |
 | Python runtime (bundled by PyInstaller) | 3.12 | PSF License | https://www.python.org |
+| Monocraft font (Regular, Bold – `compago/assets/fonts/`, licence text next to it) | 4.2.1 | SIL Open Font License 1.1 | https://github.com/IdreesInc/Monocraft |
 
 ### Qt / PySide6 (LGPL-3.0)
 
