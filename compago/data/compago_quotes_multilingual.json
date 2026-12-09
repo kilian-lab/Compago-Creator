@@ -1,0 +1,2117 @@
+{
+  "schema_version": "1.0",
+  "project": "Compago",
+  "dataset": "quotes",
+  "languages": [
+    "DE",
+    "EN",
+    "ES",
+    "FR",
+    "IT",
+    "PT",
+    "TR"
+  ],
+  "count": 150,
+  "entries": [
+    {
+      "id": "Q001",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Motivation kommt oft erst, nachdem man angefangen hat, nicht davor.",
+        "EN": "Motivation often shows up after you start, not before.",
+        "ES": "La motivación suele llegar después de empezar, no antes.",
+        "FR": "La motivation arrive souvent une fois qu'on a commencé, pas avant.",
+        "IT": "La motivazione spesso arriva dopo aver iniziato, non prima.",
+        "PT": "A motivação costuma aparecer depois que você começa, não antes.",
+        "TR": "Motivasyon çoğu zaman başladıktan sonra gelir, öncesinde değil."
+      }
+    },
+    {
+      "id": "Q002",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Nicht jede Nachricht verlangt eine sofortige Antwort.",
+        "EN": "Not every message needs an immediate reply.",
+        "ES": "No todos los mensajes necesitan una respuesta inmediata.",
+        "FR": "Tous les messages n'exigent pas une réponse immédiate.",
+        "IT": "Non tutti i messaggi richiedono una risposta immediata.",
+        "PT": "Nem toda mensagem precisa de uma resposta imediata.",
+        "TR": "Her mesaj hemen yanıt gerektirmez."
+      }
+    },
+    {
+      "id": "Q003",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Bei dir selbst kennst du die guten Gründe. Bei anderen siehst du nur, was sie tun.",
+        "EN": "With yourself, you know the good reasons. With others, you only see what they do.",
+        "ES": "De ti mismo conoces las buenas razones. De los demás solo ves lo que hacen.",
+        "FR": "Chez toi, tu connais les bonnes raisons. Chez les autres, tu ne vois que ce qu'ils font.",
+        "IT": "Di te stesso conosci le buone ragioni. Degli altri vedi solo ciò che fanno.",
+        "PT": "De você mesmo, você conhece os bons motivos. Dos outros, só vê o que fazem.",
+        "TR": "Kendinde iyi nedenleri bilirsin. Başkalarında yalnızca ne yaptıklarını görürsün."
+      }
+    },
+    {
+      "id": "Q004",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Manche Tage muss man nicht gewinnen. Es reicht, sie zu überstehen.",
+        "EN": "Some days don't need to be won. Getting through them is enough.",
+        "ES": "Algunos días no hay que ganarlos. Basta con atravesarlos.",
+        "FR": "Certains jours n'ont pas besoin d'être gagnés. Les traverser suffit.",
+        "IT": "Certi giorni non vanno vinti. Basta attraversarli.",
+        "PT": "Alguns dias não precisam ser vencidos. Atravessá-los já basta.",
+        "TR": "Bazı günleri kazanmak gerekmez. Atlatmak yeterlidir."
+      }
+    },
+    {
+      "id": "Q005",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Kaffee löst keine Probleme. Aber er hört wenigstens zu, ohne zu unterbrechen.",
+        "EN": "Coffee doesn't solve problems. But at least it listens without interrupting.",
+        "ES": "El café no resuelve problemas. Pero al menos escucha sin interrumpir.",
+        "FR": "Le café ne règle aucun problème. Mais au moins, il écoute sans interrompre.",
+        "IT": "Il caffè non risolve i problemi. Ma almeno ascolta senza interrompere.",
+        "PT": "O café não resolve problemas. Mas pelo menos escuta sem interromper.",
+        "TR": "Kahve sorunları çözmez. Ama en azından sözünü kesmeden dinler."
+      }
+    },
+    {
+      "id": "Q006",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Mit dem Satz „Das weiß ich nicht“ öffnet sich die Tür zum Lernen.",
+        "EN": "The words \"I don't know\" are where the door to learning opens.",
+        "ES": "Con las palabras «no lo sé» se abre la puerta al aprendizaje.",
+        "FR": "C'est avec les mots « je ne sais pas » que s'ouvre la porte de l'apprentissage.",
+        "IT": "Con le parole «non lo so» si apre la porta dell'apprendimento.",
+        "PT": "É com as palavras «não sei» que se abre a porta do aprendizado.",
+        "TR": "Öğrenmenin kapısı \"bilmiyorum\" sözüyle açılır."
+      }
+    },
+    {
+      "id": "Q007",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Gute Freunde merken, wenn „mir geht's gut“ nicht ganz stimmt.",
+        "EN": "Good friends notice when \"I'm fine\" isn't quite true.",
+        "ES": "Los buenos amigos notan cuando «estoy bien» no es del todo cierto.",
+        "FR": "Les vrais amis remarquent quand « ça va » n'est pas tout à fait vrai.",
+        "IT": "I buoni amici si accorgono quando «sto bene» non è del tutto vero.",
+        "PT": "Bons amigos percebem quando «estou bem» não é bem verdade.",
+        "TR": "İyi dostlar, \"iyiyim\" sözünün tam doğru olmadığını fark eder."
+      }
+    },
+    {
+      "id": "Q008",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Was wir für selbstverständlich halten, bemerken wir oft erst, wenn es fehlt.",
+        "EN": "We often only notice what we take for granted once it's gone.",
+        "ES": "A menudo solo notamos lo que damos por sentado cuando nos falta.",
+        "FR": "On ne remarque souvent ce qui allait de soi que lorsqu'il vient à manquer.",
+        "IT": "Spesso ci accorgiamo di ciò che diamo per scontato solo quando manca.",
+        "PT": "Muitas vezes só notamos o que damos como certo quando ele falta.",
+        "TR": "Olağan saydığımız şeyleri çoğu zaman ancak yokluklarında fark ederiz."
+      }
+    },
+    {
+      "id": "Q009",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Der erste Entwurf muss nicht gut sein. Er muss nur existieren.",
+        "EN": "A first draft doesn't have to be good. It just has to exist.",
+        "ES": "El primer borrador no tiene que ser bueno. Solo tiene que existir.",
+        "FR": "Un premier jet n'a pas besoin d'être bon. Il doit juste exister.",
+        "IT": "La prima bozza non deve essere buona. Deve solo esistere.",
+        "PT": "O primeiro rascunho não precisa ser bom. Só precisa existir.",
+        "TR": "İlk taslağın iyi olması gerekmez. Sadece var olması gerekir."
+      }
+    },
+    {
+      "id": "Q010",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Hinfallen ist kein Charakterfehler. Und kurz liegen zu bleiben ist manchmal einfach eine Pause.",
+        "EN": "Falling isn't a flaw in your character. And staying down for a moment is sometimes just a pause.",
+        "ES": "Caer no es un defecto de carácter. Y quedarse un momento en el suelo a veces es solo una pausa.",
+        "FR": "Tomber n'est pas un défaut de caractère. Et rester un moment à terre, c'est parfois juste une pause.",
+        "IT": "Cadere non è un difetto di carattere. E restare a terra per un momento a volte è solo una pausa.",
+        "PT": "Cair não é um defeito de caráter. E ficar um pouco no chão às vezes é só uma pausa.",
+        "TR": "Düşmek bir karakter kusuru değildir. Bir süre yerde kalmak da bazen sadece bir moladır."
+      }
+    },
+    {
+      "id": "Q011",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Auch nach einem schweren Jahr kommt irgendwann wieder ein gewöhnlicher, guter Dienstag.",
+        "EN": "Even after a hard year, an ordinary good Tuesday eventually comes along again.",
+        "ES": "Incluso después de un año difícil, tarde o temprano vuelve un martes normal y bueno.",
+        "FR": "Même après une année difficile, un mardi ordinaire et agréable finit par revenir.",
+        "IT": "Anche dopo un anno difficile, prima o poi torna un martedì normale e sereno.",
+        "PT": "Mesmo depois de um ano difícil, uma terça-feira comum e boa acaba voltando.",
+        "TR": "Zor bir yılın ardından bile, bir gün yine sıradan ve güzel bir salı gelir."
+      }
+    },
+    {
+      "id": "Q012",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Frag dich ab und zu, ob du noch willst, was du dir vor Jahren vorgenommen hast.",
+        "EN": "Every now and then, ask yourself whether you still want what you set out to do years ago.",
+        "ES": "De vez en cuando, pregúntate si todavía quieres lo que te propusiste hace años.",
+        "FR": "De temps en temps, demande-toi si tu veux encore ce que tu t'étais fixé il y a des années.",
+        "IT": "Ogni tanto chiediti se vuoi ancora ciò che ti eri prefissato anni fa.",
+        "PT": "De vez em quando, pergunte a si mesmo se ainda quer o que decidiu anos atrás.",
+        "TR": "Arada bir, yıllar önce kendine koyduğun hedefi hâlâ isteyip istemediğini sor."
+      }
+    },
+    {
+      "id": "Q013",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Gewohnheiten fragen nicht, ob du heute Lust hast. Genau deshalb funktionieren sie.",
+        "EN": "Habits don't ask whether you feel like it today. That's exactly why they work.",
+        "ES": "Los hábitos no preguntan si hoy te apetece. Precisamente por eso funcionan.",
+        "FR": "Les habitudes ne te demandent pas si tu en as envie aujourd'hui. C'est justement pour ça qu'elles fonctionnent.",
+        "IT": "Le abitudini non chiedono se oggi ne hai voglia. Proprio per questo funzionano.",
+        "PT": "Hábitos não perguntam se você está com vontade hoje. É exatamente por isso que funcionam.",
+        "TR": "Alışkanlıklar bugün canının isteyip istemediğini sormaz. İşe yaramalarının sebebi de budur."
+      }
+    },
+    {
+      "id": "Q014",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Ein voller Kopf wird nicht leerer, wenn man schneller denkt.",
+        "EN": "A crowded mind doesn't clear by thinking faster.",
+        "ES": "Una mente llena no se vacía pensando más rápido.",
+        "FR": "Une tête pleine ne se vide pas en pensant plus vite.",
+        "IT": "Una testa piena non si svuota pensando più in fretta.",
+        "PT": "Uma cabeça cheia não se esvazia pensando mais rápido.",
+        "TR": "Dolu bir zihin, daha hızlı düşünerek boşalmaz."
+      }
+    },
+    {
+      "id": "Q015",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Buch, das du zweimal liest, ist beim zweiten Mal ein anderes – weil du ein anderer geworden bist.",
+        "EN": "A book you read twice is a different book the second time, because you have become someone different.",
+        "ES": "Un libro que lees dos veces es otro la segunda vez, porque tú también has cambiado.",
+        "FR": "Un livre lu deux fois n'est plus le même la seconde fois, parce que tu as changé entre-temps.",
+        "IT": "Un libro letto due volte è un altro la seconda volta, perché nel frattempo sei cambiato tu.",
+        "PT": "Um livro lido duas vezes é outro na segunda leitura, porque você também mudou.",
+        "TR": "İki kez okuduğun bir kitap ikincisinde başka bir kitaptır, çünkü sen de değişmişsindir."
+      }
+    },
+    {
+      "id": "Q016",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Ordnung ist das halbe Leben. In der anderen Hälfte sucht man das Ladekabel.",
+        "EN": "Order is half of life. The other half is spent looking for the charger.",
+        "ES": "El orden es media vida. La otra mitad se pasa buscando el cargador.",
+        "FR": "L'ordre, c'est la moitié de la vie. L'autre moitié, on cherche le chargeur.",
+        "IT": "L'ordine è metà della vita. L'altra metà si passa a cercare il caricabatterie.",
+        "PT": "Organização é metade da vida. A outra metade a gente passa procurando o carregador.",
+        "TR": "Düzen hayatın yarısıdır. Öbür yarısı şarj aletini aramakla geçer."
+      }
+    },
+    {
+      "id": "Q017",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Zuhören heißt nicht, in Gedanken schon die eigene Antwort vorzubereiten.",
+        "EN": "Listening doesn't mean quietly preparing your own reply.",
+        "ES": "Escuchar no es preparar en silencio tu propia respuesta.",
+        "FR": "Écouter, ce n'est pas préparer en silence sa propre réponse.",
+        "IT": "Ascoltare non significa preparare in silenzio la propria risposta.",
+        "PT": "Ouvir não é preparar em silêncio a sua própria resposta.",
+        "TR": "Dinlemek, içinden kendi cevabını hazırlamak demek değildir."
+      }
+    },
+    {
+      "id": "Q018",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Wie sehr etwas fehlt, zeigt oft, wie viel Platz es im Leben hatte.",
+        "EN": "How much something is missed often shows how much room it had in your life.",
+        "ES": "Cuánto se echa algo de menos suele mostrar cuánto espacio ocupaba en tu vida.",
+        "FR": "Le manque montre souvent la place qu'une chose occupait dans ta vie.",
+        "IT": "Quanto ti manca qualcosa spesso mostra quanto spazio aveva nella tua vita.",
+        "PT": "O tamanho da falta costuma mostrar o espaço que algo ocupava na sua vida.",
+        "TR": "Bir şeyin yokluğunu ne kadar hissettiğin, hayatında ne kadar yer kapladığını gösterir."
+      }
+    },
+    {
+      "id": "Q019",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Die meisten Entscheidungen lassen sich ändern. Wir behandeln sie nur, als wären sie endgültig.",
+        "EN": "Most decisions can be changed. We just treat them as if they were final.",
+        "ES": "La mayoría de las decisiones se pueden cambiar. Solo las tratamos como si fueran definitivas.",
+        "FR": "La plupart des décisions peuvent être changées. Nous les traitons simplement comme si elles étaient définitives.",
+        "IT": "La maggior parte delle decisioni si può cambiare. Solo che le trattiamo come se fossero definitive.",
+        "PT": "A maioria das decisões pode ser mudada. Só as tratamos como se fossem definitivas.",
+        "TR": "Çoğu karar değiştirilebilir. Biz yalnızca onlara kesinmiş gibi davranırız."
+      }
+    },
+    {
+      "id": "Q020",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Langeweile ist oft der Raum, in dem Ideen auftauchen.",
+        "EN": "Boredom is often the space where ideas show up.",
+        "ES": "El aburrimiento suele ser el espacio donde aparecen las ideas.",
+        "FR": "L'ennui est souvent l'espace où surgissent les idées.",
+        "IT": "La noia è spesso lo spazio in cui nascono le idee.",
+        "PT": "O tédio costuma ser o espaço onde as ideias aparecem.",
+        "TR": "Can sıkıntısı çoğu zaman fikirlerin belirdiği boşluktur."
+      }
+    },
+    {
+      "id": "Q021",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Belastbar sein heißt nicht, nichts zu spüren. Es heißt, trotzdem wieder Boden unter die Füße zu bekommen.",
+        "EN": "Being resilient doesn't mean feeling nothing. It means finding your footing again anyway.",
+        "ES": "Ser resiliente no significa no sentir nada. Significa volver a pisar firme de todos modos.",
+        "FR": "Être résilient, ce n'est pas ne rien ressentir. C'est retrouver pied malgré tout.",
+        "IT": "Essere resilienti non significa non sentire nulla. Significa ritrovare comunque un punto d'appoggio.",
+        "PT": "Ser resiliente não é deixar de sentir. É voltar a firmar os pés mesmo assim.",
+        "TR": "Dayanıklı olmak hiçbir şey hissetmemek değildir. Yine de ayaklarını yeniden yere basabilmektir."
+      }
+    },
+    {
+      "id": "Q022",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Veränderung fühlt sich am Anfang oft wie Unordnung an.",
+        "EN": "Change often feels like a mess at first.",
+        "ES": "Al principio, el cambio suele sentirse como desorden.",
+        "FR": "Au début, le changement ressemble souvent à du désordre.",
+        "IT": "All'inizio il cambiamento sembra spesso disordine.",
+        "PT": "No começo, a mudança costuma parecer bagunça.",
+        "TR": "Değişim başlangıçta çoğu zaman dağınıklık gibi hissettirir."
+      }
+    },
+    {
+      "id": "Q023",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Plan, den du durchhältst, schlägt einen brillanten, den du nach drei Tagen aufgibst.",
+        "EN": "A plan you stick to beats a brilliant one you abandon after three days.",
+        "ES": "Un plan que mantienes vale más que uno brillante que abandonas a los tres días.",
+        "FR": "Un plan que tu tiens vaut mieux qu'un plan brillant abandonné au bout de trois jours.",
+        "IT": "Un piano che porti avanti batte uno geniale abbandonato dopo tre giorni.",
+        "PT": "Um plano que você mantém vale mais do que um brilhante abandonado em três dias.",
+        "TR": "Sürdürdüğün bir plan, üç gün sonra bıraktığın parlak bir plandan iyidir."
+      }
+    },
+    {
+      "id": "Q024",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Atme einmal langsam aus, bevor du die nächste Aufgabe öffnest.",
+        "EN": "Breathe out slowly once before you open the next task.",
+        "ES": "Suelta el aire despacio antes de abrir la siguiente tarea.",
+        "FR": "Expire lentement une fois avant d'ouvrir la tâche suivante.",
+        "IT": "Espira lentamente una volta prima di aprire il prossimo compito.",
+        "PT": "Solte o ar devagar antes de abrir a próxima tarefa.",
+        "TR": "Bir sonraki görevi açmadan önce bir kez yavaşça nefes ver."
+      }
+    },
+    {
+      "id": "Q025",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Was dich heute ärgert, hast du in einem Jahr vermutlich vergessen. Was dich heute freut, vielleicht nicht.",
+        "EN": "What annoys you today you'll probably have forgotten in a year. What makes you happy today, maybe not.",
+        "ES": "Lo que hoy te molesta probablemente lo habrás olvidado dentro de un año. Lo que hoy te alegra, quizá no.",
+        "FR": "Ce qui t'agace aujourd'hui, tu l'auras sans doute oublié dans un an. Ce qui te réjouit, peut-être pas.",
+        "IT": "Ciò che oggi ti irrita, tra un anno probabilmente l'avrai dimenticato. Ciò che oggi ti rallegra, forse no.",
+        "PT": "O que te irrita hoje você provavelmente terá esquecido daqui a um ano. O que te alegra hoje, talvez não.",
+        "TR": "Bugün seni kızdıranı bir yıl sonra muhtemelen unutmuş olacaksın. Bugün seni sevindireni ise belki de unutmayacaksın."
+      }
+    },
+    {
+      "id": "Q026",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Heute reicht eine erledigte Sache, die dir morgen Arbeit abnimmt.",
+        "EN": "Today, one finished thing that saves you work tomorrow is enough.",
+        "ES": "Hoy basta con una cosa terminada que mañana te ahorre trabajo.",
+        "FR": "Aujourd'hui, une seule chose terminée qui t'épargne du travail demain suffit.",
+        "IT": "Oggi basta una cosa fatta che domani ti risparmi lavoro.",
+        "PT": "Hoje basta uma coisa concluída que te poupe trabalho amanhã.",
+        "TR": "Bugün, yarın işini hafifletecek tek bir şeyi bitirmek yeter."
+      }
+    },
+    {
+      "id": "Q027",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Die Fragen, die du dir abends stellst, sind oft ehrlicher als die am Morgen.",
+        "EN": "The questions you ask yourself in the evening are often more honest than the ones in the morning.",
+        "ES": "Las preguntas que te haces por la noche suelen ser más sinceras que las de la mañana.",
+        "FR": "Les questions que tu te poses le soir sont souvent plus honnêtes que celles du matin.",
+        "IT": "Le domande che ti fai la sera sono spesso più sincere di quelle del mattino.",
+        "PT": "As perguntas que você se faz à noite costumam ser mais sinceras do que as da manhã.",
+        "TR": "Akşamları kendine sorduğun sorular, sabahkilerden çoğu zaman daha dürüsttür."
+      }
+    },
+    {
+      "id": "Q028",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Erinnerungen werden mit jedem Erzählen ein wenig umgeschrieben.",
+        "EN": "Memories get rewritten a little every time they are told.",
+        "ES": "Los recuerdos se reescriben un poco cada vez que se cuentan.",
+        "FR": "Les souvenirs se réécrivent un peu chaque fois qu'on les raconte.",
+        "IT": "I ricordi vengono riscritti un po' ogni volta che li raccontiamo.",
+        "PT": "As lembranças são reescritas um pouco a cada vez que são contadas.",
+        "TR": "Anılar her anlatılışta biraz yeniden yazılır."
+      }
+    },
+    {
+      "id": "Q029",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Erklär es jemandem, dann merkst du, ob du es wirklich verstanden hast.",
+        "EN": "Explain it to someone, and you'll find out whether you really understood it.",
+        "ES": "Explícaselo a alguien y descubrirás si de verdad lo has entendido.",
+        "FR": "Explique-le à quelqu'un, et tu sauras si tu l'as vraiment compris.",
+        "IT": "Spiegalo a qualcuno e scoprirai se l'hai capito davvero.",
+        "PT": "Explique para alguém e você vai descobrir se entendeu de verdade.",
+        "TR": "Birine anlat; gerçekten anlayıp anlamadığını o zaman görürsün."
+      }
+    },
+    {
+      "id": "Q030",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Zeit ist das Einzige, das wir ausgeben, ohne zu wissen, wie viel noch übrig ist.",
+        "EN": "Time is the only thing we spend without knowing how much of it is left.",
+        "ES": "El tiempo es lo único que gastamos sin saber cuánto nos queda.",
+        "FR": "Le temps est la seule chose que nous dépensons sans savoir combien il en reste.",
+        "IT": "Il tempo è l'unica cosa che spendiamo senza sapere quanto ne resta.",
+        "PT": "O tempo é a única coisa que gastamos sem saber quanto ainda resta.",
+        "TR": "Zaman, ne kadar kaldığını bilmeden harcadığımız tek şeydir."
+      }
+    },
+    {
+      "id": "Q031",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Eine kurze Nachricht wie „Ich denk an dich“ kostet wenig und bedeutet oft viel.",
+        "EN": "A short message like \"thinking of you\" costs little and often means a lot.",
+        "ES": "Un mensaje corto como «pienso en ti» cuesta poco y a menudo significa mucho.",
+        "FR": "Un petit message comme « je pense à toi » ne coûte presque rien et compte souvent beaucoup.",
+        "IT": "Un breve messaggio come «ti penso» costa poco e spesso significa molto.",
+        "PT": "Uma mensagem curta como «estou pensando em você» custa pouco e muitas vezes significa muito.",
+        "TR": "\"Aklımdasın\" gibi kısa bir mesajın bedeli azdır, anlamı ise çoğu zaman büyüktür."
+      }
+    },
+    {
+      "id": "Q032",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Du darfst langsamer werden, ohne aufzugeben.",
+        "EN": "You're allowed to slow down without giving up.",
+        "ES": "Puedes ir más despacio sin rendirte.",
+        "FR": "Tu as le droit de ralentir sans abandonner.",
+        "IT": "Puoi rallentare senza arrenderti.",
+        "PT": "Você pode desacelerar sem desistir.",
+        "TR": "Pes etmeden yavaşlayabilirsin."
+      }
+    },
+    {
+      "id": "Q033",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Einfachheit ist oft das Ergebnis von viel Arbeit, nicht ihr Ersatz.",
+        "EN": "Simplicity is often the result of a lot of work, not a substitute for it.",
+        "ES": "La sencillez suele ser el resultado de mucho trabajo, no un sustituto de él.",
+        "FR": "La simplicité est souvent le fruit de beaucoup de travail, pas un moyen de s'en passer.",
+        "IT": "La semplicità è spesso il risultato di molto lavoro, non un modo per evitarlo.",
+        "PT": "A simplicidade costuma ser resultado de muito trabalho, não um substituto para ele.",
+        "TR": "Sadelik çoğu zaman çok emeğin sonucudur, emeğin yerine geçen bir şey değil."
+      }
+    },
+    {
+      "id": "Q034",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Der Plan war gut. Die Wirklichkeit hatte nur einen anderen.",
+        "EN": "The plan was good. Reality just had a different one.",
+        "ES": "El plan era bueno. La realidad simplemente tenía otro.",
+        "FR": "Le plan était bon. La réalité en avait simplement un autre.",
+        "IT": "Il piano era buono. La realtà ne aveva semplicemente un altro.",
+        "PT": "O plano era bom. A realidade só tinha outro.",
+        "TR": "Plan iyiydi. Sadece gerçekliğin başka bir planı vardı."
+      }
+    },
+    {
+      "id": "Q035",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Traurigkeit braucht keinen guten Grund, um da zu sein.",
+        "EN": "Sadness doesn't need a good reason to be there.",
+        "ES": "La tristeza no necesita una buena razón para estar ahí.",
+        "FR": "La tristesse n'a pas besoin d'une bonne raison pour être là.",
+        "IT": "La tristezza non ha bisogno di un buon motivo per esserci.",
+        "PT": "A tristeza não precisa de um bom motivo para estar ali.",
+        "TR": "Hüznün var olmak için iyi bir sebebe ihtiyacı yoktur."
+      }
+    },
+    {
+      "id": "Q036",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Wer schon einmal neu angefangen hat, weiß, dass es geht.",
+        "EN": "Anyone who has started over once knows that it can be done.",
+        "ES": "Quien ya ha empezado de nuevo alguna vez sabe que se puede.",
+        "FR": "Quiconque a déjà recommencé à zéro sait que c'est possible.",
+        "IT": "Chi ha già ricominciato da capo una volta sa che si può fare.",
+        "PT": "Quem já recomeçou uma vez sabe que é possível.",
+        "TR": "Bir kez yeniden başlamış olan, bunun mümkün olduğunu bilir."
+      }
+    },
+    {
+      "id": "Q037",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Ein freier Nachmittag ohne Plan ist kein verlorener Nachmittag.",
+        "EN": "A free afternoon without a plan is not a lost afternoon.",
+        "ES": "Una tarde libre sin planes no es una tarde perdida.",
+        "FR": "Un après-midi libre sans programme n'est pas un après-midi perdu.",
+        "IT": "Un pomeriggio libero senza programmi non è un pomeriggio perso.",
+        "PT": "Uma tarde livre sem planos não é uma tarde perdida.",
+        "TR": "Plansız boş bir öğleden sonra, kaybedilmiş bir öğleden sonra değildir."
+      }
+    },
+    {
+      "id": "Q038",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Niemand sieht die vielen unspektakulären Tage, aus denen ein Ergebnis besteht.",
+        "EN": "Nobody sees the many unremarkable days that a result is made of.",
+        "ES": "Nadie ve los muchos días sin brillo de los que está hecho un resultado.",
+        "FR": "Personne ne voit les nombreux jours sans éclat dont un résultat est fait.",
+        "IT": "Nessuno vede i tanti giorni senza clamore di cui è fatto un risultato.",
+        "PT": "Ninguém vê os muitos dias sem brilho de que um resultado é feito.",
+        "TR": "Kimse bir sonucu oluşturan o sıradan, gösterişsiz günleri görmez."
+      }
+    },
+    {
+      "id": "Q039",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Wofür hast du heute Zeit gefunden, obwohl du angeblich keine hattest?",
+        "EN": "What did you find time for today, even though you supposedly had none?",
+        "ES": "¿Para qué encontraste tiempo hoy, aunque supuestamente no tenías?",
+        "FR": "Pour quoi as-tu trouvé du temps aujourd'hui, alors que tu n'en avais soi-disant pas ?",
+        "IT": "Per cosa hai trovato tempo oggi, anche se in teoria non ne avevi?",
+        "PT": "Para o que você encontrou tempo hoje, mesmo sem supostamente ter nenhum?",
+        "TR": "Sözde hiç vaktin yokken bugün neye vakit buldun?"
+      }
+    },
+    {
+      "id": "Q040",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Das Gehirn hält Vertrautes schnell für wahr. Wiederholung ist aber kein Beweis.",
+        "EN": "The brain quickly takes the familiar for the true. But repetition is not proof.",
+        "ES": "El cerebro confunde fácilmente lo familiar con lo verdadero. Pero repetir algo no lo demuestra.",
+        "FR": "Le cerveau prend vite ce qui est familier pour vrai. Mais la répétition n'est pas une preuve.",
+        "IT": "Il cervello scambia facilmente ciò che è familiare per vero. Ma la ripetizione non è una prova.",
+        "PT": "O cérebro toma rapidamente o familiar por verdadeiro. Mas repetição não é prova.",
+        "TR": "Beyin, tanıdık olanı kolayca doğru sanır. Oysa tekrar, kanıt değildir."
+      }
+    },
+    {
+      "id": "Q041",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Wissen veraltet. Die Fähigkeit, neu zu lernen, nicht.",
+        "EN": "Knowledge goes out of date. The ability to learn anew does not.",
+        "ES": "El conocimiento caduca. La capacidad de volver a aprender, no.",
+        "FR": "Les connaissances vieillissent. La capacité d'apprendre à nouveau, non.",
+        "IT": "Le conoscenze invecchiano. La capacità di imparare di nuovo, no.",
+        "PT": "O conhecimento envelhece. A capacidade de aprender de novo, não.",
+        "TR": "Bilgi eskir. Yeniden öğrenebilme yeteneği eskimez."
+      }
+    },
+    {
+      "id": "Q042",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Ein gutes Leben besteht vielleicht weniger aus großen Momenten als aus vielen anständigen Tagen.",
+        "EN": "A good life may be made less of big moments than of many decent days.",
+        "ES": "Quizá una buena vida no esté hecha de grandes momentos, sino de muchos días dignos.",
+        "FR": "Une belle vie est peut-être faite moins de grands moments que de nombreux jours honnêtes.",
+        "IT": "Forse una bella vita è fatta meno di grandi momenti che di tanti giorni dignitosi.",
+        "PT": "Talvez uma boa vida seja feita menos de grandes momentos do que de muitos dias decentes.",
+        "TR": "İyi bir hayat belki büyük anlardan çok, pek çok düzgün günden oluşur."
+      }
+    },
+    {
+      "id": "Q043",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Vertrauen wächst langsam, in kleinen, gehaltenen Versprechen.",
+        "EN": "Trust grows slowly, through small promises that are kept.",
+        "ES": "La confianza crece despacio, a base de pequeñas promesas cumplidas.",
+        "FR": "La confiance grandit lentement, à coups de petites promesses tenues.",
+        "IT": "La fiducia cresce lentamente, attraverso piccole promesse mantenute.",
+        "PT": "A confiança cresce devagar, em pequenas promessas cumpridas.",
+        "TR": "Güven yavaş büyür; tutulan küçük sözlerle."
+      }
+    },
+    {
+      "id": "Q044",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Manche Lasten werden nicht leichter. Aber man lernt, sie anders zu tragen.",
+        "EN": "Some burdens don't get lighter. But you learn to carry them differently.",
+        "ES": "Algunas cargas no se vuelven más ligeras. Pero uno aprende a llevarlas de otra manera.",
+        "FR": "Certains fardeaux ne s'allègent pas. Mais on apprend à les porter autrement.",
+        "IT": "Certi pesi non diventano più leggeri. Ma si impara a portarli in un altro modo.",
+        "PT": "Alguns pesos não ficam mais leves. Mas a gente aprende a carregá-los de outro jeito.",
+        "TR": "Bazı yükler hafiflemez. Ama insan onları başka türlü taşımayı öğrenir."
+      }
+    },
+    {
+      "id": "Q045",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Gute Ideen sehen am Anfang oft ein bisschen albern aus.",
+        "EN": "Good ideas often look a little silly at first.",
+        "ES": "Las buenas ideas a menudo parecen un poco tontas al principio.",
+        "FR": "Les bonnes idées ont souvent l'air un peu bêtes au début.",
+        "IT": "Le buone idee all'inizio sembrano spesso un po' sciocche.",
+        "PT": "Boas ideias muitas vezes parecem meio bobas no começo.",
+        "TR": "İyi fikirler başta çoğu zaman biraz saçma görünür."
+      }
+    },
+    {
+      "id": "Q046",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Ordner namens „Sonstiges“ ist ein Versprechen an die Zukunft, das niemand einlöst.",
+        "EN": "A folder called \"Misc\" is a promise to the future that nobody ever keeps.",
+        "ES": "Una carpeta llamada «Varios» es una promesa al futuro que nadie cumple.",
+        "FR": "Un dossier nommé « Divers » est une promesse faite à l'avenir que personne ne tient.",
+        "IT": "Una cartella chiamata «Varie» è una promessa al futuro che nessuno mantiene.",
+        "PT": "Uma pasta chamada «Diversos» é uma promessa ao futuro que ninguém cumpre.",
+        "TR": "\"Diğer\" adlı bir klasör, kimsenin tutmadığı bir gelecek vaadidir."
+      }
+    },
+    {
+      "id": "Q047",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Einsamkeit kann man auch mitten unter Menschen spüren.",
+        "EN": "Loneliness can be felt even in the middle of a crowd.",
+        "ES": "La soledad también se puede sentir en medio de la gente.",
+        "FR": "On peut se sentir seul même au milieu des autres.",
+        "IT": "La solitudine si può sentire anche in mezzo alla gente.",
+        "PT": "Dá para sentir solidão até no meio de muita gente.",
+        "TR": "Yalnızlık, insanların arasındayken bile hissedilebilir."
+      }
+    },
+    {
+      "id": "Q048",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Der Frühling fragt nicht, wie hart der Winter war.",
+        "EN": "Spring doesn't ask how hard the winter was.",
+        "ES": "La primavera no pregunta lo duro que fue el invierno.",
+        "FR": "Le printemps ne demande pas à quel point l'hiver a été rude.",
+        "IT": "La primavera non chiede quanto sia stato duro l'inverno.",
+        "PT": "A primavera não pergunta quão duro foi o inverno.",
+        "TR": "Bahar, kışın ne kadar sert geçtiğini sormaz."
+      }
+    },
+    {
+      "id": "Q049",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Nicht jeder Gedanke verdient deine volle Aufmerksamkeit.",
+        "EN": "Not every thought deserves your full attention.",
+        "ES": "No todos los pensamientos merecen toda tu atención.",
+        "FR": "Toutes les pensées ne méritent pas ton attention pleine et entière.",
+        "IT": "Non tutti i pensieri meritano la tua piena attenzione.",
+        "PT": "Nem todo pensamento merece toda a sua atenção.",
+        "TR": "Her düşünce bütün dikkatini hak etmez."
+      }
+    },
+    {
+      "id": "Q050",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Müdigkeit macht aus kleinen Problemen große. Manche Sorge sieht nach dem Schlafen anders aus.",
+        "EN": "Tiredness turns small problems into big ones. Some worries look different after a night's sleep.",
+        "ES": "El cansancio convierte los problemas pequeños en grandes. Algunas preocupaciones se ven distintas después de dormir.",
+        "FR": "La fatigue transforme les petits problèmes en gros. Certains soucis paraissent différents après une nuit de sommeil.",
+        "IT": "La stanchezza trasforma i piccoli problemi in grandi. Certe preoccupazioni sembrano diverse dopo una notte di sonno.",
+        "PT": "O cansaço transforma problemas pequenos em grandes. Algumas preocupações parecem diferentes depois de dormir.",
+        "TR": "Yorgunluk küçük sorunları büyütür. Bazı endişeler bir gece uykudan sonra farklı görünür."
+      }
+    },
+    {
+      "id": "Q051",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Vergleich dich mit deinem eigenen Stand vom letzten Jahr, nicht mit den besten Momenten anderer.",
+        "EN": "Compare yourself with where you were last year, not with other people's best moments.",
+        "ES": "Compárate con lo que eras el año pasado, no con los mejores momentos de los demás.",
+        "FR": "Compare-toi à ce que tu étais l'an dernier, pas aux meilleurs moments des autres.",
+        "IT": "Confrontati con com'eri l'anno scorso, non con i momenti migliori degli altri.",
+        "PT": "Compare-se com quem você era no ano passado, não com os melhores momentos dos outros.",
+        "TR": "Kendini başkalarının en iyi anlarıyla değil, geçen yılki hâlinle karşılaştır."
+      }
+    },
+    {
+      "id": "Q052",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Zehn Minuten sind lächerlich wenig. Genau deshalb findet man sie fast immer.",
+        "EN": "Ten minutes is ridiculously little. That's exactly why you can almost always find them.",
+        "ES": "Diez minutos es ridículamente poco. Precisamente por eso casi siempre se encuentran.",
+        "FR": "Dix minutes, c'est ridiculement peu. C'est justement pour ça qu'on les trouve presque toujours.",
+        "IT": "Dieci minuti sono ridicolmente pochi. Proprio per questo si trovano quasi sempre.",
+        "PT": "Dez minutos é ridiculamente pouco. Justamente por isso quase sempre dá para encontrá-los.",
+        "TR": "On dakika gülünç derecede azdır. Tam da bu yüzden neredeyse her zaman bulunur."
+      }
+    },
+    {
+      "id": "Q053",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Jedes Ja zu einer Sache ist ein stilles Nein zu einer anderen.",
+        "EN": "Every yes to one thing is a quiet no to another.",
+        "ES": "Cada sí a una cosa es un no silencioso a otra.",
+        "FR": "Chaque oui à une chose est un non silencieux à une autre.",
+        "IT": "Ogni sì a una cosa è un no silenzioso a un'altra.",
+        "PT": "Cada sim para uma coisa é um não silencioso para outra.",
+        "TR": "Bir şeye verilen her evet, başka bir şeye söylenmiş sessiz bir hayırdır."
+      }
+    },
+    {
+      "id": "Q054",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Dein Kalender verrät mehr über deine Prioritäten als deine Vorsätze.",
+        "EN": "Your calendar says more about your priorities than your resolutions do.",
+        "ES": "Tu agenda dice más de tus prioridades que tus propósitos.",
+        "FR": "Ton agenda en dit plus sur tes priorités que tes bonnes résolutions.",
+        "IT": "La tua agenda dice di più sulle tue priorità dei tuoi buoni propositi.",
+        "PT": "Sua agenda revela mais sobre suas prioridades do que suas resoluções.",
+        "TR": "Takvimin, önceliklerin hakkında kararlarından daha çok şey söyler."
+      }
+    },
+    {
+      "id": "Q055",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Nicht alles, was dringend ist, ist auch wichtig.",
+        "EN": "Not everything that is urgent is also important.",
+        "ES": "No todo lo urgente es también importante.",
+        "FR": "Tout ce qui est urgent n'est pas forcément important.",
+        "IT": "Non tutto ciò che è urgente è anche importante.",
+        "PT": "Nem tudo o que é urgente é também importante.",
+        "TR": "Acil olan her şey önemli değildir."
+      }
+    },
+    {
+      "id": "Q056",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Eine Umgebung, die das Richtige leicht macht, ist zuverlässiger als Willenskraft.",
+        "EN": "Surroundings that make the right thing easy are more reliable than willpower.",
+        "ES": "Un entorno que facilita lo correcto es más fiable que la fuerza de voluntad.",
+        "FR": "Un environnement qui rend la bonne chose facile est plus fiable que la volonté.",
+        "IT": "Un ambiente che rende facile la cosa giusta è più affidabile della forza di volontà.",
+        "PT": "Um ambiente que facilita o que é certo é mais confiável do que a força de vontade.",
+        "TR": "Doğru olanı kolaylaştıran bir ortam, iradeden daha güvenilirdir."
+      }
+    },
+    {
+      "id": "Q057",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Gefühl beim Namen zu nennen, macht es oft schon etwas leiser.",
+        "EN": "Putting a name to a feeling often makes it a little quieter already.",
+        "ES": "Ponerle nombre a un sentimiento a menudo ya lo calma un poco.",
+        "FR": "Mettre un nom sur un sentiment suffit souvent à l'apaiser un peu.",
+        "IT": "Dare un nome a un'emozione spesso basta già a calmarla un po'.",
+        "PT": "Dar nome a um sentimento muitas vezes já o deixa um pouco mais baixo.",
+        "TR": "Bir duyguya ad koymak, çoğu zaman onu biraz yatıştırır bile."
+      }
+    },
+    {
+      "id": "Q058",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Wer Quellen prüft, statt nur Überschriften zu lesen, ist vielen schon voraus.",
+        "EN": "Checking sources instead of just reading headlines already puts you ahead of many.",
+        "ES": "Quien comprueba las fuentes en vez de leer solo titulares ya va por delante de muchos.",
+        "FR": "Vérifier les sources au lieu de lire seulement les titres, c'est déjà avoir une longueur d'avance.",
+        "IT": "Chi verifica le fonti invece di leggere solo i titoli è già avanti rispetto a molti.",
+        "PT": "Quem confere as fontes em vez de ler só as manchetes já está à frente de muita gente.",
+        "TR": "Yalnızca başlıkları okumak yerine kaynakları kontrol eden, pek çok kişinin önündedir."
+      }
+    },
+    {
+      "id": "Q059",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Wiederholen mit Pausen dazwischen bringt mehr als stundenlanges Pauken am Stück.",
+        "EN": "Reviewing with breaks in between does more than hours of cramming in one go.",
+        "ES": "Repasar con pausas rinde más que estudiar durante horas de un tirón.",
+        "FR": "Réviser avec des pauses rapporte plus que des heures de bachotage d'affilée.",
+        "IT": "Ripassare con delle pause rende più che studiare per ore tutto d'un fiato.",
+        "PT": "Revisar com pausas rende mais do que horas de estudo de uma vez só.",
+        "TR": "Aralıklarla tekrar etmek, saatlerce aralıksız ezber yapmaktan daha verimlidir."
+      }
+    },
+    {
+      "id": "Q060",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Man kann nicht alles haben. Aber man kann wählen, was man nicht braucht.",
+        "EN": "You can't have everything. But you can choose what you don't need.",
+        "ES": "No se puede tener todo. Pero se puede elegir lo que no se necesita.",
+        "FR": "On ne peut pas tout avoir. Mais on peut choisir ce dont on n'a pas besoin.",
+        "IT": "Non si può avere tutto. Ma si può scegliere ciò di cui non si ha bisogno.",
+        "PT": "Não dá para ter tudo. Mas dá para escolher do que não se precisa.",
+        "TR": "Her şeye sahip olamazsın. Ama neye ihtiyacın olmadığını seçebilirsin."
+      }
+    },
+    {
+      "id": "Q061",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Wer immer recht haben will, erfährt irgendwann nichts Neues mehr.",
+        "EN": "Whoever always wants to be right eventually stops learning anything new.",
+        "ES": "Quien siempre quiere tener razón acaba por no aprender nada nuevo.",
+        "FR": "Celui qui veut toujours avoir raison finit par ne plus rien apprendre de neuf.",
+        "IT": "Chi vuole sempre avere ragione finisce per non imparare più nulla di nuovo.",
+        "PT": "Quem sempre quer ter razão acaba não aprendendo mais nada de novo.",
+        "TR": "Hep haklı çıkmak isteyen, sonunda yeni hiçbir şey öğrenemez olur."
+      }
+    },
+    {
+      "id": "Q062",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Man muss nicht einer Meinung sein, um einander zu respektieren.",
+        "EN": "You don't have to agree in order to respect each other.",
+        "ES": "No hace falta estar de acuerdo para respetarse.",
+        "FR": "Il n'est pas nécessaire d'être d'accord pour se respecter.",
+        "IT": "Non serve essere d'accordo per rispettarsi.",
+        "PT": "Não é preciso concordar para se respeitar.",
+        "TR": "Birbirine saygı duymak için aynı fikirde olmak gerekmez."
+      }
+    },
+    {
+      "id": "Q063",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Jeder Mensch trägt eine Geschichte, die man von außen nicht sieht.",
+        "EN": "Every person carries a story you can't see from the outside.",
+        "ES": "Cada persona lleva consigo una historia que no se ve desde fuera.",
+        "FR": "Chaque personne porte une histoire qu'on ne voit pas de l'extérieur.",
+        "IT": "Ogni persona porta con sé una storia che da fuori non si vede.",
+        "PT": "Cada pessoa carrega uma história que não se vê de fora.",
+        "TR": "Her insan, dışarıdan görünmeyen bir hikâye taşır."
+      }
+    },
+    {
+      "id": "Q064",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Um Hilfe zu bitten ist kein Zeichen von Schwäche, sondern von Klarheit.",
+        "EN": "Asking for help is not a sign of weakness but of clarity.",
+        "ES": "Pedir ayuda no es señal de debilidad, sino de claridad.",
+        "FR": "Demander de l'aide n'est pas un signe de faiblesse, mais de lucidité.",
+        "IT": "Chiedere aiuto non è un segno di debolezza, ma di lucidità.",
+        "PT": "Pedir ajuda não é sinal de fraqueza, mas de clareza.",
+        "TR": "Yardım istemek bir zayıflık değil, açık görüşlülük işaretidir."
+      }
+    },
+    {
+      "id": "Q065",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Nach einem Sturz kommt es nicht darauf an, wie schnell du wieder aufstehst.",
+        "EN": "After a fall, it doesn't matter how quickly you get back up.",
+        "ES": "Después de una caída, no importa lo rápido que te levantes.",
+        "FR": "Après une chute, peu importe la vitesse à laquelle tu te relèves.",
+        "IT": "Dopo una caduta, non conta quanto in fretta ti rialzi.",
+        "PT": "Depois de uma queda, não importa a rapidez com que você se levanta.",
+        "TR": "Düştükten sonra ne kadar hızlı kalktığın önemli değildir."
+      }
+    },
+    {
+      "id": "Q066",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Grenzen machen erfinderisch. Ein leeres Blatt ohne jede Vorgabe ist oft das schwerste.",
+        "EN": "Limits make you inventive. A blank page with no constraints at all is often the hardest.",
+        "ES": "Los límites agudizan el ingenio. Una página en blanco sin ninguna pauta suele ser lo más difícil.",
+        "FR": "Les contraintes rendent inventif. Une page blanche sans aucune consigne est souvent la plus difficile.",
+        "IT": "I limiti rendono inventivi. Un foglio bianco senza alcuna regola è spesso il più difficile.",
+        "PT": "Limites deixam a gente criativa. Uma página em branco sem nenhuma regra costuma ser a mais difícil.",
+        "TR": "Sınırlar insanı yaratıcı yapar. Hiçbir kuralı olmayan boş bir sayfa çoğu zaman en zorudur."
+      }
+    },
+    {
+      "id": "Q067",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Nachahmen, um zu lernen, ist erlaubt. Irgendwann klingt man dann nach sich selbst.",
+        "EN": "Imitating in order to learn is allowed. At some point you start to sound like yourself.",
+        "ES": "Imitar para aprender está permitido. Con el tiempo, uno empieza a sonar a sí mismo.",
+        "FR": "Imiter pour apprendre, c'est permis. Un jour, on finit par sonner comme soi-même.",
+        "IT": "Imitare per imparare è permesso. Prima o poi si inizia a suonare come se stessi.",
+        "PT": "Imitar para aprender é permitido. Com o tempo, você começa a soar como você mesmo.",
+        "TR": "Öğrenmek için taklit etmek serbesttir. Bir noktada kendin gibi ses vermeye başlarsın."
+      }
+    },
+    {
+      "id": "Q068",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Produktiv ist, wer die To-do-Liste so lange umsortiert, bis sie kürzer aussieht.",
+        "EN": "Productivity is rearranging your to-do list until it looks shorter.",
+        "ES": "Ser productivo es reordenar la lista de tareas hasta que parezca más corta.",
+        "FR": "Être productif, c'est réorganiser sa liste de tâches jusqu'à ce qu'elle paraisse plus courte.",
+        "IT": "Essere produttivi significa riordinare la lista delle cose da fare finché sembra più corta.",
+        "PT": "Ser produtivo é reorganizar a lista de tarefas até ela parecer mais curta.",
+        "TR": "Verimlilik, yapılacaklar listesini daha kısa görünene kadar yeniden sıralamaktır."
+      }
+    },
+    {
+      "id": "Q069",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "„Nur kurz die Mails checken“ ist die längste Kurzstrecke der Welt.",
+        "EN": "\"Just quickly checking my email\" is the longest short trip in the world.",
+        "ES": "«Solo voy a mirar el correo un momento» es el trayecto corto más largo del mundo.",
+        "FR": "« Je jette juste un œil à mes mails » est le plus long des petits trajets.",
+        "IT": "«Controllo solo un attimo la posta» è il tragitto breve più lungo del mondo.",
+        "PT": "«Só vou dar uma olhada rápida nos e-mails» é o trajeto curto mais longo do mundo.",
+        "TR": "\"Sadece e-postalara bir göz atacağım\" dünyanın en uzun kısa yoludur."
+      }
+    },
+    {
+      "id": "Q070",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Es gibt Abende, an denen nichts falsch ist und trotzdem etwas fehlt.",
+        "EN": "There are evenings when nothing is wrong and yet something is missing.",
+        "ES": "Hay noches en las que nada va mal y, aun así, algo falta.",
+        "FR": "Il y a des soirs où rien ne va mal et où, pourtant, quelque chose manque.",
+        "IT": "Ci sono sere in cui niente va storto e tuttavia manca qualcosa.",
+        "PT": "Há noites em que nada está errado e, mesmo assim, algo falta.",
+        "TR": "Bazı akşamlar hiçbir şey ters gitmez, yine de bir şey eksiktir."
+      }
+    },
+    {
+      "id": "Q071",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Abschiede halten sich selten an einen Zeitplan.",
+        "EN": "Goodbyes rarely keep to a schedule.",
+        "ES": "Las despedidas rara vez se ajustan a un horario.",
+        "FR": "Les adieux respectent rarement un calendrier.",
+        "IT": "Gli addii raramente rispettano un programma.",
+        "PT": "Despedidas raramente seguem um cronograma.",
+        "TR": "Vedalar nadiren bir takvime uyar."
+      }
+    },
+    {
+      "id": "Q072",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Ein einziger freundlicher Mensch kann einen ganzen Ort wärmer machen.",
+        "EN": "A single kind person can make a whole place feel warmer.",
+        "ES": "Una sola persona amable puede hacer más cálido un lugar entero.",
+        "FR": "Une seule personne bienveillante peut rendre tout un lieu plus chaleureux.",
+        "IT": "Una sola persona gentile può rendere più caldo un intero luogo.",
+        "PT": "Uma única pessoa gentil pode deixar um lugar inteiro mais acolhedor.",
+        "TR": "Tek bir nazik insan, koca bir yeri daha sıcak hâle getirebilir."
+      }
+    },
+    {
+      "id": "Q073",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Morgen ist ein unbeschriebener Tag, auch wenn heute vieles schiefging.",
+        "EN": "Tomorrow is a blank page, even if a lot went wrong today.",
+        "ES": "Mañana es un día en blanco, aunque hoy hayan salido mal muchas cosas.",
+        "FR": "Demain est une page blanche, même si beaucoup de choses ont mal tourné aujourd'hui.",
+        "IT": "Domani è una pagina bianca, anche se oggi sono andate storte tante cose.",
+        "PT": "Amanhã é uma página em branco, mesmo que muita coisa tenha dado errado hoje.",
+        "TR": "Bugün pek çok şey ters gitmiş olsa da yarın yazılmamış bir sayfadır."
+      }
+    },
+    {
+      "id": "Q074",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Pausen sind keine Belohnung für getane Arbeit, sondern ein Teil davon.",
+        "EN": "Breaks are not a reward for work done. They are part of the work.",
+        "ES": "Las pausas no son un premio por el trabajo hecho, sino parte de él.",
+        "FR": "Les pauses ne sont pas une récompense pour le travail accompli, elles en font partie.",
+        "IT": "Le pause non sono una ricompensa per il lavoro fatto, ma ne fanno parte.",
+        "PT": "Pausas não são recompensa pelo trabalho feito, mas parte dele.",
+        "TR": "Molalar yapılan işin ödülü değil, işin bir parçasıdır."
+      }
+    },
+    {
+      "id": "Q075",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Es muss nicht alles heute fertig werden.",
+        "EN": "Not everything has to be finished today.",
+        "ES": "No todo tiene que quedar terminado hoy.",
+        "FR": "Tout n'a pas besoin d'être fini aujourd'hui.",
+        "IT": "Non tutto deve essere finito oggi.",
+        "PT": "Nem tudo precisa ficar pronto hoje.",
+        "TR": "Her şeyin bugün bitmesi gerekmez."
+      }
+    },
+    {
+      "id": "Q076",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Ein abgeschlossenes kleines Projekt lehrt mehr als drei halb angefangene große.",
+        "EN": "One small finished project teaches more than three big half-started ones.",
+        "ES": "Un proyecto pequeño terminado enseña más que tres grandes a medio empezar.",
+        "FR": "Un petit projet terminé en apprend plus que trois grands à moitié commencés.",
+        "IT": "Un piccolo progetto portato a termine insegna più di tre grandi lasciati a metà.",
+        "PT": "Um projeto pequeno concluído ensina mais do que três grandes deixados pela metade.",
+        "TR": "Bitmiş küçük bir proje, yarım bırakılmış üç büyük projeden daha çok şey öğretir."
+      }
+    },
+    {
+      "id": "Q077",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Ehrgeiz ist gut, solange er dich zieht und nicht hetzt.",
+        "EN": "Ambition is good as long as it pulls you along rather than chasing you.",
+        "ES": "La ambición es buena mientras te impulse y no te persiga.",
+        "FR": "L'ambition est bonne tant qu'elle t'entraîne au lieu de te traquer.",
+        "IT": "L'ambizione è buona finché ti trascina avanti e non ti incalza.",
+        "PT": "A ambição é boa enquanto te puxa para frente e não te persegue.",
+        "TR": "Hırs, seni kovaladığı sürece değil, ileri çektiği sürece iyidir."
+      }
+    },
+    {
+      "id": "Q078",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Wer du vor fünf Jahren warst, hätte über manches gestaunt, das dir heute normal vorkommt.",
+        "EN": "The person you were five years ago would be amazed by some of what feels normal to you today.",
+        "ES": "Quien eras hace cinco años se asombraría de cosas que hoy te parecen normales.",
+        "FR": "La personne que tu étais il y a cinq ans s'étonnerait de choses qui te semblent normales aujourd'hui.",
+        "IT": "Chi eri cinque anni fa si stupirebbe di cose che oggi ti sembrano normali.",
+        "PT": "Quem você era há cinco anos ficaria surpreso com coisas que hoje parecem normais para você.",
+        "TR": "Beş yıl önceki hâlin, bugün sana sıradan gelen bazı şeylere şaşırırdı."
+      }
+    },
+    {
+      "id": "Q079",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Wenn du diese Woche in einem einzigen Satz beschreiben müsstest – welcher wäre es?",
+        "EN": "If you had to describe this week in a single sentence, what would it be?",
+        "ES": "Si tuvieras que describir esta semana en una sola frase, ¿cuál sería?",
+        "FR": "Si tu devais décrire cette semaine en une seule phrase, laquelle serait-ce ?",
+        "IT": "Se dovessi descrivere questa settimana con una sola frase, quale sarebbe?",
+        "PT": "Se você tivesse que descrever esta semana em uma única frase, qual seria?",
+        "TR": "Bu haftayı tek bir cümleyle anlatman gerekseydi, o cümle ne olurdu?"
+      }
+    },
+    {
+      "id": "Q080",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Schreib ab und zu auf, was gut lief. Das Gedächtnis hebt lieber das Schwierige auf.",
+        "EN": "Every now and then, write down what went well. Memory prefers to keep the difficult parts.",
+        "ES": "De vez en cuando, apunta lo que salió bien. La memoria prefiere guardar lo difícil.",
+        "FR": "De temps en temps, note ce qui s'est bien passé. La mémoire préfère garder les moments difficiles.",
+        "IT": "Ogni tanto scrivi ciò che è andato bene. La memoria preferisce conservare le parti difficili.",
+        "PT": "De vez em quando, anote o que deu certo. A memória prefere guardar o que foi difícil.",
+        "TR": "Arada bir iyi gidenleri yaz. Hafıza zor olanları saklamayı daha çok sever."
+      }
+    },
+    {
+      "id": "Q081",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Multitasking fühlt sich produktiv an und ist meistens nur schnelles Hin- und Herspringen.",
+        "EN": "Multitasking feels productive, but it's mostly just jumping back and forth quickly.",
+        "ES": "Hacer varias cosas a la vez parece productivo, pero casi siempre es solo saltar rápido de una a otra.",
+        "FR": "Faire plusieurs choses à la fois donne l'impression d'être productif, mais ce n'est souvent qu'un va-et-vient rapide.",
+        "IT": "Il multitasking sembra produttivo, ma il più delle volte è solo un rapido saltare da una cosa all'altra.",
+        "PT": "Fazer várias coisas ao mesmo tempo parece produtivo, mas quase sempre é só pular rápido de uma para outra.",
+        "TR": "Aynı anda birçok iş yapmak verimli hissettirir, ama çoğu zaman sadece hızla bir oraya bir buraya atlamaktır."
+      }
+    },
+    {
+      "id": "Q082",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Was sofort belohnt, gewinnt fast immer gegen das, was sich erst später lohnt. Plane entsprechend.",
+        "EN": "What rewards you right away almost always beats what only pays off later. Plan accordingly.",
+        "ES": "Lo que recompensa al instante casi siempre gana a lo que solo compensa más tarde. Planifica en consecuencia.",
+        "FR": "Ce qui récompense tout de suite l'emporte presque toujours sur ce qui ne paie que plus tard. Organise-toi en conséquence.",
+        "IT": "Ciò che gratifica subito vince quasi sempre su ciò che ripaga solo più tardi. Pianifica di conseguenza.",
+        "PT": "O que recompensa na hora quase sempre vence o que só compensa depois. Planeje-se de acordo.",
+        "TR": "Hemen ödüllendiren şey, ancak sonra karşılığını veren şeyi neredeyse her zaman yener. Planını buna göre yap."
+      }
+    },
+    {
+      "id": "Q083",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Je mehr man weiß, desto genauer sieht man, was man noch nicht weiß.",
+        "EN": "The more you know, the more clearly you see what you don't know yet.",
+        "ES": "Cuanto más sabes, con más claridad ves lo que aún no sabes.",
+        "FR": "Plus on en sait, plus on voit clairement ce qu'on ignore encore.",
+        "IT": "Più sai, più vedi chiaramente ciò che ancora non sai.",
+        "PT": "Quanto mais você sabe, mais claramente enxerga o que ainda não sabe.",
+        "TR": "Ne kadar çok bilirsen, henüz bilmediklerini o kadar net görürsün."
+      }
+    },
+    {
+      "id": "Q084",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Notizbuch erinnert sich an Dinge, die dein Kopf längst losgelassen hat.",
+        "EN": "A notebook remembers things your mind let go of long ago.",
+        "ES": "Un cuaderno recuerda cosas que tu cabeza soltó hace tiempo.",
+        "FR": "Un carnet se souvient de choses que ta tête a laissées filer depuis longtemps.",
+        "IT": "Un quaderno ricorda cose che la tua mente ha lasciato andare da tempo.",
+        "PT": "Um caderno lembra de coisas que a sua cabeça já soltou há muito tempo.",
+        "TR": "Bir defter, zihninin çoktan bıraktığı şeyleri hatırlar."
+      }
+    },
+    {
+      "id": "Q085",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Das Jetzt ist der einzige Ort, an dem man tatsächlich etwas tun kann.",
+        "EN": "The present is the only place where you can actually do anything.",
+        "ES": "El ahora es el único lugar donde realmente se puede hacer algo.",
+        "FR": "Le présent est le seul endroit où l'on peut réellement agir.",
+        "IT": "Il presente è l'unico luogo in cui si può davvero fare qualcosa.",
+        "PT": "O agora é o único lugar onde se pode realmente fazer alguma coisa.",
+        "TR": "Şimdi, gerçekten bir şey yapabileceğin tek yerdir."
+      }
+    },
+    {
+      "id": "Q086",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Glück lässt sich schlecht jagen. Es kommt eher vorbei, wenn man mit etwas anderem beschäftigt ist.",
+        "EN": "Happiness is hard to hunt down. It tends to drop by while you're busy with something else.",
+        "ES": "La felicidad es difícil de perseguir. Suele aparecer cuando estás ocupado con otra cosa.",
+        "FR": "Le bonheur se laisse mal pourchasser. Il passe plutôt quand on est occupé à autre chose.",
+        "IT": "La felicità si lascia inseguire male. Di solito passa a trovarti mentre sei occupato con altro.",
+        "PT": "A felicidade é difícil de caçar. Ela costuma aparecer quando você está ocupado com outra coisa.",
+        "TR": "Mutluluğun peşine düşmek zordur. Genellikle başka bir şeyle meşgulken uğrar."
+      }
+    },
+    {
+      "id": "Q087",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Freundschaften brauchen keine ständige Nähe, aber ehrliches Wiederkommen.",
+        "EN": "Friendships don't need constant closeness, but they do need honest returning.",
+        "ES": "Las amistades no necesitan cercanía constante, pero sí volver de verdad.",
+        "FR": "L'amitié n'a pas besoin d'une présence constante, mais de retours sincères.",
+        "IT": "Le amicizie non hanno bisogno di vicinanza continua, ma di ritorni sinceri.",
+        "PT": "Amizades não precisam de proximidade constante, mas de voltas sinceras.",
+        "TR": "Dostluklar sürekli yakınlık istemez; ama içten geri dönüşler ister."
+      }
+    },
+    {
+      "id": "Q088",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Eine Entschuldigung ohne „aber“ wirkt doppelt.",
+        "EN": "An apology without a \"but\" counts twice.",
+        "ES": "Una disculpa sin «pero» vale el doble.",
+        "FR": "Des excuses sans « mais » valent le double.",
+        "IT": "Delle scuse senza «ma» valgono il doppio.",
+        "PT": "Um pedido de desculpas sem «mas» vale em dobro.",
+        "TR": "\"Ama\"sız bir özür iki kat etkilidir."
+      }
+    },
+    {
+      "id": "Q089",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Krisen zeigen nicht nur, was fehlt, sondern auch, was trägt.",
+        "EN": "Crises show not only what's missing but also what holds you up.",
+        "ES": "Las crisis muestran no solo lo que falta, sino también lo que te sostiene.",
+        "FR": "Les crises montrent non seulement ce qui manque, mais aussi ce qui tient bon.",
+        "IT": "Le crisi mostrano non solo ciò che manca, ma anche ciò che ti sostiene.",
+        "PT": "As crises mostram não só o que falta, mas também o que sustenta.",
+        "TR": "Krizler yalnızca eksik olanı değil, seni ayakta tutanı da gösterir."
+      }
+    },
+    {
+      "id": "Q090",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Du musst nicht wissen, wie alles ausgeht, um den heutigen Tag zu schaffen.",
+        "EN": "You don't need to know how everything will turn out to get through today.",
+        "ES": "No necesitas saber cómo terminará todo para superar el día de hoy.",
+        "FR": "Tu n'as pas besoin de savoir comment tout finira pour traverser la journée d'aujourd'hui.",
+        "IT": "Non devi sapere come andrà a finire tutto per superare la giornata di oggi.",
+        "PT": "Você não precisa saber como tudo vai terminar para dar conta do dia de hoje.",
+        "TR": "Bugünü atlatmak için her şeyin nasıl biteceğini bilmen gerekmez."
+      }
+    },
+    {
+      "id": "Q091",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Spaziergang hat schon mehr Probleme gelöst als manches weitere Meeting.",
+        "EN": "A walk has solved more problems than many an extra meeting.",
+        "ES": "Un paseo ha resuelto más problemas que muchas reuniones adicionales.",
+        "FR": "Une promenade a déjà résolu plus de problèmes que bien des réunions supplémentaires.",
+        "IT": "Una passeggiata ha risolto più problemi di tante riunioni in più.",
+        "PT": "Uma caminhada já resolveu mais problemas do que muita reunião extra.",
+        "TR": "Bir yürüyüş, nice ek toplantıdan daha çok sorun çözmüştür."
+      }
+    },
+    {
+      "id": "Q092",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Fokus entsteht nicht durch mehr Kraft, sondern durch weniger offene Baustellen.",
+        "EN": "Focus doesn't come from more effort but from fewer open loose ends.",
+        "ES": "La concentración no surge de más esfuerzo, sino de menos frentes abiertos.",
+        "FR": "La concentration ne vient pas d'un effort accru, mais de moins de chantiers ouverts.",
+        "IT": "La concentrazione non nasce da più sforzo, ma da meno cantieri aperti.",
+        "PT": "O foco não vem de mais esforço, mas de menos frentes abertas.",
+        "TR": "Odak daha fazla güçle değil, daha az yarım kalmış işle oluşur."
+      }
+    },
+    {
+      "id": "Q093",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Pflanzen und Projekte haben eines gemeinsam: Sie merken, wenn man sie vergisst.",
+        "EN": "Plants and projects have one thing in common: they notice when you forget them.",
+        "ES": "Las plantas y los proyectos tienen algo en común: notan cuando te olvidas de ellos.",
+        "FR": "Les plantes et les projets ont un point commun : ils remarquent quand on les oublie.",
+        "IT": "Piante e progetti hanno una cosa in comune: si accorgono quando li dimentichi.",
+        "PT": "Plantas e projetos têm algo em comum: percebem quando você os esquece.",
+        "TR": "Bitkilerle projelerin bir ortak noktası var: Onları unuttuğunu fark ederler."
+      }
+    },
+    {
+      "id": "Q094",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Irgendwo auf der Welt ist gerade Feierabend. Das ist ein Trost, aber leider kein Argument.",
+        "EN": "Somewhere in the world, the workday is over. That's a comfort, but sadly not an argument.",
+        "ES": "En algún lugar del mundo ya ha terminado la jornada. Es un consuelo, pero por desgracia no un argumento.",
+        "FR": "Quelque part dans le monde, la journée de travail est finie. C'est une consolation, mais hélas pas un argument.",
+        "IT": "Da qualche parte nel mondo la giornata di lavoro è finita. È una consolazione, ma purtroppo non un argomento.",
+        "PT": "Em algum lugar do mundo, o expediente já acabou. É um consolo, mas infelizmente não um argumento.",
+        "TR": "Dünyanın bir yerinde mesai bitti. Bu bir teselli, ama ne yazık ki bir gerekçe değil."
+      }
+    },
+    {
+      "id": "Q095",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Man darf etwas vermissen, das trotzdem nicht gut für einen war.",
+        "EN": "It's okay to miss something that still wasn't good for you.",
+        "ES": "Está bien echar de menos algo que, aun así, no era bueno para ti.",
+        "FR": "On a le droit de regretter quelque chose qui, pourtant, ne nous faisait pas de bien.",
+        "IT": "È lecito sentire la mancanza di qualcosa che comunque non ti faceva bene.",
+        "PT": "Tudo bem sentir falta de algo que, mesmo assim, não era bom para você.",
+        "TR": "Sana iyi gelmemiş bir şeyi özlemek de olabilir."
+      }
+    },
+    {
+      "id": "Q096",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Manche Fragen bleiben offen. Mit der Zeit lernt man, neben ihnen zu leben.",
+        "EN": "Some questions stay open. Over time, you learn to live alongside them.",
+        "ES": "Algunas preguntas quedan abiertas. Con el tiempo, uno aprende a vivir junto a ellas.",
+        "FR": "Certaines questions restent sans réponse. Avec le temps, on apprend à vivre à côté d'elles.",
+        "IT": "Alcune domande restano aperte. Col tempo si impara a vivere accanto a loro.",
+        "PT": "Algumas perguntas ficam em aberto. Com o tempo, a gente aprende a viver ao lado delas.",
+        "TR": "Bazı sorular cevapsız kalır. Zamanla onların yanında yaşamayı öğrenirsin."
+      }
+    },
+    {
+      "id": "Q097",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Vieles, was heute selbstverständlich ist, galt einmal als unmöglich.",
+        "EN": "Much of what is taken for granted today was once considered impossible.",
+        "ES": "Mucho de lo que hoy se da por hecho alguna vez se consideró imposible.",
+        "FR": "Bien des choses qui vont de soi aujourd'hui passaient autrefois pour impossibles.",
+        "IT": "Molto di ciò che oggi è scontato un tempo era considerato impossibile.",
+        "PT": "Muito do que hoje é óbvio já foi considerado impossível.",
+        "TR": "Bugün sıradan sayılan pek çok şey, bir zamanlar imkânsız görülüyordu."
+      }
+    },
+    {
+      "id": "Q098",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Kleine Lichtblicke zählen auch dann, wenn der Himmel noch grau ist.",
+        "EN": "Small bright spots still count, even when the sky is still gray.",
+        "ES": "Los pequeños destellos de luz cuentan, aunque el cielo siga gris.",
+        "FR": "Les petites éclaircies comptent, même quand le ciel est encore gris.",
+        "IT": "Le piccole schiarite contano anche quando il cielo è ancora grigio.",
+        "PT": "Pequenos raios de luz contam, mesmo quando o céu ainda está cinza.",
+        "TR": "Gökyüzü hâlâ griyken bile küçük ışık huzmeleri önemlidir."
+      }
+    },
+    {
+      "id": "Q099",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Stille ist nicht leer. In ihr hört man sich selbst wieder.",
+        "EN": "Silence isn't empty. In it, you can hear yourself again.",
+        "ES": "El silencio no está vacío. En él vuelves a escucharte.",
+        "FR": "Le silence n'est pas vide. En lui, on s'entend de nouveau.",
+        "IT": "Il silenzio non è vuoto. In esso torni a sentire te stesso.",
+        "PT": "O silêncio não é vazio. Nele, você volta a se ouvir.",
+        "TR": "Sessizlik boş değildir. Onun içinde kendini yeniden duyarsın."
+      }
+    },
+    {
+      "id": "Q100",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Langsamer essen, langsamer gehen, langsamer antworten: Kleine Verzögerungen schaffen Abstand.",
+        "EN": "Eat more slowly, walk more slowly, reply more slowly: small delays create distance.",
+        "ES": "Comer más despacio, caminar más despacio, responder más despacio: las pequeñas demoras crean distancia.",
+        "FR": "Manger plus lentement, marcher plus lentement, répondre plus lentement : les petits délais créent de la distance.",
+        "IT": "Mangiare più lentamente, camminare più lentamente, rispondere più lentamente: i piccoli ritardi creano distanza.",
+        "PT": "Comer mais devagar, andar mais devagar, responder mais devagar: pequenas demoras criam distância.",
+        "TR": "Daha yavaş ye, daha yavaş yürü, daha yavaş cevap ver: Küçük gecikmeler mesafe yaratır."
+      }
+    },
+    {
+      "id": "Q101",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Sag öfter „noch nicht“ statt „nicht“.",
+        "EN": "Say \"not yet\" more often instead of \"not\".",
+        "ES": "Di más a menudo «todavía no» en lugar de «no».",
+        "FR": "Dis plus souvent « pas encore » au lieu de « pas ».",
+        "IT": "Di' più spesso «non ancora» invece di «no».",
+        "PT": "Diga «ainda não» com mais frequência, em vez de «não».",
+        "TR": "\"Yapamıyorum\" yerine daha sık \"henüz yapamıyorum\" de."
+      }
+    },
+    {
+      "id": "Q102",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Die schwierigste Aufgabe des Tages wird nicht leichter, wenn sie bis zum Abend wartet.",
+        "EN": "The hardest task of the day doesn't get easier by waiting until evening.",
+        "ES": "La tarea más difícil del día no se vuelve más fácil por esperar hasta la noche.",
+        "FR": "La tâche la plus difficile de la journée ne devient pas plus facile en attendant le soir.",
+        "IT": "Il compito più difficile della giornata non diventa più facile se aspetta fino a sera.",
+        "PT": "A tarefa mais difícil do dia não fica mais fácil esperando até a noite.",
+        "TR": "Günün en zor işi akşamı beklemekle kolaylaşmaz."
+      }
+    },
+    {
+      "id": "Q103",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Manchmal muss man die ehrliche Antwort auf „Wie geht's?“ zuerst sich selbst geben.",
+        "EN": "Sometimes the honest answer to \"How are you?\" has to be given to yourself first.",
+        "ES": "A veces la respuesta sincera a «¿cómo estás?» hay que dártela primero a ti mismo.",
+        "FR": "Parfois, la réponse honnête à « comment ça va ? », il faut d'abord se la donner à soi-même.",
+        "IT": "A volte la risposta sincera a «come stai?» bisogna darla prima a se stessi.",
+        "PT": "Às vezes, a resposta sincera para «como você está?» precisa ser dada primeiro a si mesmo.",
+        "TR": "Bazen \"Nasılsın?\" sorusunun dürüst cevabını önce kendine vermen gerekir."
+      }
+    },
+    {
+      "id": "Q104",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Was du vermeidest, sagt manchmal mehr über dich als das, was du suchst.",
+        "EN": "What you avoid sometimes says more about you than what you seek.",
+        "ES": "Lo que evitas a veces dice más de ti que lo que buscas.",
+        "FR": "Ce que tu évites en dit parfois plus sur toi que ce que tu cherches.",
+        "IT": "Ciò che eviti a volte dice di te più di ciò che cerchi.",
+        "PT": "O que você evita às vezes diz mais sobre você do que aquilo que procura.",
+        "TR": "Kaçındıkların bazen seni, aradıklarından daha iyi anlatır."
+      }
+    },
+    {
+      "id": "Q105",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Andere denken viel weniger über deine Fehler nach, als du glaubst.",
+        "EN": "Other people think about your mistakes far less than you believe.",
+        "ES": "Los demás piensan en tus errores mucho menos de lo que crees.",
+        "FR": "Les autres pensent à tes erreurs bien moins que tu ne le crois.",
+        "IT": "Gli altri pensano ai tuoi errori molto meno di quanto credi.",
+        "PT": "Os outros pensam nos seus erros muito menos do que você imagina.",
+        "TR": "Başkaları senin hatalarını sandığından çok daha az düşünür."
+      }
+    },
+    {
+      "id": "Q106",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Nach vielen Entscheidungen wird jede weitere schlechter. Lege die wichtigen auf den Vormittag.",
+        "EN": "After many decisions, each additional one gets worse. Put the important ones in the morning.",
+        "ES": "Después de muchas decisiones, cada nueva sale peor. Deja las importantes para la mañana.",
+        "FR": "Après beaucoup de décisions, chaque nouvelle est moins bonne. Place les plus importantes le matin.",
+        "IT": "Dopo molte decisioni, ognuna in più viene peggio. Metti quelle importanti al mattino.",
+        "PT": "Depois de muitas decisões, cada nova fica pior. Deixe as importantes para a manhã.",
+        "TR": "Çok sayıda karardan sonra her yeni karar biraz daha kötüleşir. Önemli olanları sabaha koy."
+      }
+    },
+    {
+      "id": "Q107",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Wir sehen oft, was wir erwarten. Es lohnt sich, bewusst nach dem Gegenteil zu suchen.",
+        "EN": "We often see what we expect. It's worth deliberately looking for the opposite.",
+        "ES": "A menudo vemos lo que esperamos. Vale la pena buscar a propósito lo contrario.",
+        "FR": "Nous voyons souvent ce que nous attendons. Cela vaut la peine de chercher délibérément le contraire.",
+        "IT": "Spesso vediamo ciò che ci aspettiamo. Vale la pena cercare di proposito il contrario.",
+        "PT": "Muitas vezes vemos o que esperamos. Vale a pena procurar de propósito o contrário.",
+        "TR": "Çoğu zaman beklediğimizi görürüz. Bilerek tersini aramaya değer."
+      }
+    },
+    {
+      "id": "Q108",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Wer Wissen aus verschiedenen Gebieten verbindet, findet oft Lösungen, auf die kein Fach allein gekommen wäre.",
+        "EN": "Connecting knowledge from different fields often leads to solutions no single field would have found.",
+        "ES": "Quien une conocimientos de distintos campos suele encontrar soluciones a las que ninguna disciplina habría llegado sola.",
+        "FR": "Relier des savoirs de domaines différents mène souvent à des solutions qu'aucune discipline n'aurait trouvées seule.",
+        "IT": "Chi collega conoscenze di campi diversi trova spesso soluzioni a cui nessuna disciplina sarebbe arrivata da sola.",
+        "PT": "Quem conecta conhecimentos de áreas diferentes muitas vezes encontra soluções que nenhuma área encontraria sozinha.",
+        "TR": "Farklı alanlardan bilgileri birleştiren, tek bir alanın tek başına bulamayacağı çözümlere sıkça ulaşır."
+      }
+    },
+    {
+      "id": "Q109",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Lernen fühlt sich selten schnell an, im Rückblick aber fast immer.",
+        "EN": "Learning rarely feels fast, but in hindsight it almost always does.",
+        "ES": "Aprender rara vez parece rápido, pero visto en retrospectiva casi siempre lo es.",
+        "FR": "Apprendre semble rarement rapide, mais avec le recul, presque toujours.",
+        "IT": "Imparare raramente sembra veloce, ma col senno di poi quasi sempre.",
+        "PT": "Aprender raramente parece rápido, mas olhando para trás, quase sempre parece.",
+        "TR": "Öğrenmek nadiren hızlı hissettirir, ama geriye bakınca neredeyse her zaman öyle görünür."
+      }
+    },
+    {
+      "id": "Q110",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Was du heute für eine Kleinigkeit hältst, kann in zehn Jahren eine Erinnerung sein, die du nicht hergeben willst.",
+        "EN": "What seems like a small thing today may be a memory you wouldn't give up in ten years.",
+        "ES": "Lo que hoy te parece una pequeñez puede ser dentro de diez años un recuerdo que no querrás perder.",
+        "FR": "Ce qui te semble un détail aujourd'hui pourrait être, dans dix ans, un souvenir auquel tu tiens.",
+        "IT": "Ciò che oggi ti sembra una piccolezza potrebbe essere, tra dieci anni, un ricordo a cui non vorrai rinunciare.",
+        "PT": "O que hoje parece um detalhe pode ser, daqui a dez anos, uma lembrança da qual você não quer abrir mão.",
+        "TR": "Bugün önemsiz saydığın bir şey, on yıl sonra vazgeçmek istemeyeceğin bir anı olabilir."
+      }
+    },
+    {
+      "id": "Q111",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Zweifel ist unbequem, aber er hält das Denken in Bewegung.",
+        "EN": "Doubt is uncomfortable, but it keeps thinking in motion.",
+        "ES": "La duda es incómoda, pero mantiene el pensamiento en movimiento.",
+        "FR": "Le doute est inconfortable, mais il garde la pensée en mouvement.",
+        "IT": "Il dubbio è scomodo, ma tiene il pensiero in movimento.",
+        "PT": "A dúvida é desconfortável, mas mantém o pensamento em movimento.",
+        "TR": "Şüphe rahatsız edicidir, ama düşünceyi hareket hâlinde tutar."
+      }
+    },
+    {
+      "id": "Q112",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Eine Grenze zu setzen ist kein Angriff. Es ist eine Information.",
+        "EN": "Setting a boundary isn't an attack. It's information.",
+        "ES": "Poner un límite no es un ataque. Es una información.",
+        "FR": "Poser une limite n'est pas une attaque. C'est une information.",
+        "IT": "Porre un limite non è un attacco. È un'informazione.",
+        "PT": "Colocar um limite não é um ataque. É uma informação.",
+        "TR": "Bir sınır koymak saldırı değildir. Bir bilgidir."
+      }
+    },
+    {
+      "id": "Q113",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Manchmal hilft man am meisten, indem man einfach dableibt, ohne eine Lösung anzubieten.",
+        "EN": "Sometimes the most helpful thing is simply to stay, without offering a solution.",
+        "ES": "A veces lo que más ayuda es simplemente quedarse, sin ofrecer una solución.",
+        "FR": "Parfois, ce qui aide le plus, c'est simplement de rester là, sans proposer de solution.",
+        "IT": "A volte la cosa che aiuta di più è semplicemente restare, senza offrire una soluzione.",
+        "PT": "Às vezes, o que mais ajuda é simplesmente ficar, sem oferecer uma solução.",
+        "TR": "Bazen en çok yardım eden şey, bir çözüm sunmadan sadece orada kalmaktır."
+      }
+    },
+    {
+      "id": "Q114",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Kritik an deiner Arbeit ist kein Urteil über deinen Wert als Mensch.",
+        "EN": "Criticism of your work is not a verdict on your worth as a person.",
+        "ES": "Una crítica a tu trabajo no es un juicio sobre tu valor como persona.",
+        "FR": "Une critique de ton travail n'est pas un jugement sur ta valeur en tant que personne.",
+        "IT": "Una critica al tuo lavoro non è un giudizio sul tuo valore come persona.",
+        "PT": "Uma crítica ao seu trabalho não é um julgamento sobre o seu valor como pessoa.",
+        "TR": "İşine yönelik eleştiri, bir insan olarak değerin hakkında bir hüküm değildir."
+      }
+    },
+    {
+      "id": "Q115",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Durchhalten heißt manchmal, den Weg zu ändern, nicht das Ziel.",
+        "EN": "Persevering sometimes means changing the route, not the destination.",
+        "ES": "Perseverar a veces significa cambiar el camino, no la meta.",
+        "FR": "Persévérer, c'est parfois changer de chemin, pas de destination.",
+        "IT": "Perseverare a volte significa cambiare strada, non meta.",
+        "PT": "Perseverar às vezes significa mudar o caminho, não o destino.",
+        "TR": "Sebat etmek bazen hedefi değil, yolu değiştirmek demektir."
+      }
+    },
+    {
+      "id": "Q116",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Wer nur fertige Ergebnisse zeigt, versteckt den interessantesten Teil.",
+        "EN": "Showing only finished results hides the most interesting part.",
+        "ES": "Quien solo muestra resultados terminados esconde la parte más interesante.",
+        "FR": "Ne montrer que des résultats finis, c'est cacher la partie la plus intéressante.",
+        "IT": "Chi mostra solo risultati finiti nasconde la parte più interessante.",
+        "PT": "Quem só mostra resultados prontos esconde a parte mais interessante.",
+        "TR": "Yalnızca bitmiş sonuçları gösteren, en ilginç kısmı saklar."
+      }
+    },
+    {
+      "id": "Q117",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Tiefe Arbeit braucht zusammenhängende Zeit, nicht die Lücken zwischen Terminen.",
+        "EN": "Deep work needs uninterrupted time, not the gaps between appointments.",
+        "ES": "El trabajo profundo necesita tiempo seguido, no los huecos entre citas.",
+        "FR": "Le travail en profondeur demande du temps d'un seul tenant, pas les trous entre deux rendez-vous.",
+        "IT": "Il lavoro profondo ha bisogno di tempo continuo, non dei buchi tra un appuntamento e l'altro.",
+        "PT": "Trabalho profundo precisa de tempo contínuo, não das brechas entre compromissos.",
+        "TR": "Derin çalışma, randevular arasındaki boşlukları değil, kesintisiz zamanı ister."
+      }
+    },
+    {
+      "id": "Q118",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Wer Updates auf später verschiebt, hat später sehr viele Updates.",
+        "EN": "Whoever postpones updates until later will have a lot of updates later.",
+        "ES": "Quien deja las actualizaciones para luego tendrá muchísimas actualizaciones luego.",
+        "FR": "Qui remet les mises à jour à plus tard aura beaucoup de mises à jour plus tard.",
+        "IT": "Chi rimanda gli aggiornamenti a dopo, dopo avrà moltissimi aggiornamenti.",
+        "PT": "Quem deixa as atualizações para depois terá muitas atualizações depois.",
+        "TR": "Güncellemeleri sonraya erteleyenin, sonra çok fazla güncellemesi olur."
+      }
+    },
+    {
+      "id": "Q119",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Montag ist kein schlechter Tag. Er hat nur einen schlechten Ruf.",
+        "EN": "Monday isn't a bad day. It just has a bad reputation.",
+        "ES": "El lunes no es un mal día. Solo tiene mala fama.",
+        "FR": "Le lundi n'est pas un mauvais jour. Il a juste mauvaise réputation.",
+        "IT": "Il lunedì non è un brutto giorno. Ha solo una cattiva reputazione.",
+        "PT": "Segunda-feira não é um dia ruim. Ela só tem má fama.",
+        "TR": "Pazartesi kötü bir gün değildir. Sadece adı çıkmıştır."
+      }
+    },
+    {
+      "id": "Q120",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Weinen ist kein Rückschritt. Manchmal ist es der Moment, in dem etwas losgelassen wird.",
+        "EN": "Crying is not a step backwards. Sometimes it's the moment something is let go.",
+        "ES": "Llorar no es retroceder. A veces es el momento en que algo se suelta.",
+        "FR": "Pleurer n'est pas reculer. C'est parfois le moment où l'on lâche prise.",
+        "IT": "Piangere non è un passo indietro. A volte è il momento in cui si lascia andare qualcosa.",
+        "PT": "Chorar não é retroceder. Às vezes é o momento em que algo é deixado ir.",
+        "TR": "Ağlamak geri adım değildir. Bazen bir şeyin bırakıldığı andır."
+      }
+    },
+    {
+      "id": "Q121",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Trauer verläuft nicht in geraden Linien. Sie kommt in Wellen, manchmal noch Jahre später.",
+        "EN": "Grief doesn't move in straight lines. It comes in waves, sometimes years later.",
+        "ES": "El duelo no avanza en línea recta. Llega en oleadas, a veces años después.",
+        "FR": "Le deuil ne suit pas une ligne droite. Il vient par vagues, parfois des années plus tard.",
+        "IT": "Il lutto non procede in linea retta. Arriva a ondate, a volte anche anni dopo.",
+        "PT": "O luto não segue em linha reta. Ele vem em ondas, às vezes anos depois.",
+        "TR": "Yas düz bir çizgide ilerlemez. Dalga dalga gelir, bazen yıllar sonra bile."
+      }
+    },
+    {
+      "id": "Q122",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Neuanfang muss nicht laut sein. Manchmal ist er nur eine andere Entscheidung an einem gewöhnlichen Morgen.",
+        "EN": "A fresh start doesn't have to be loud. Sometimes it's just a different choice on an ordinary morning.",
+        "ES": "Un nuevo comienzo no tiene por qué ser ruidoso. A veces es solo una decisión distinta en una mañana cualquiera.",
+        "FR": "Un nouveau départ n'a pas besoin d'être bruyant. Parfois, ce n'est qu'un choix différent un matin ordinaire.",
+        "IT": "Un nuovo inizio non deve essere rumoroso. A volte è solo una scelta diversa in una mattina qualunque.",
+        "PT": "Um recomeço não precisa ser barulhento. Às vezes é só uma escolha diferente numa manhã qualquer.",
+        "TR": "Yeni bir başlangıç gürültülü olmak zorunda değildir. Bazen sıradan bir sabah verilen farklı bir karardır."
+      }
+    },
+    {
+      "id": "Q123",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Du bist nicht zu spät dran. Viele Wege beginnen später, als man denkt.",
+        "EN": "You're not too late. Many paths begin later than people think.",
+        "ES": "No llegas tarde. Muchos caminos empiezan más tarde de lo que se cree.",
+        "FR": "Tu n'es pas en retard. Beaucoup de chemins commencent plus tard qu'on ne le pense.",
+        "IT": "Non sei in ritardo. Molte strade iniziano più tardi di quanto si pensi.",
+        "PT": "Você não está atrasado. Muitos caminhos começam mais tarde do que se imagina.",
+        "TR": "Geç kalmadın. Pek çok yol sanıldığından daha geç başlar."
+      }
+    },
+    {
+      "id": "Q124",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Das Handy darf auch mal in einem anderen Zimmer liegen.",
+        "EN": "Your phone is allowed to stay in another room for a while.",
+        "ES": "El móvil también puede quedarse un rato en otra habitación.",
+        "FR": "Ton téléphone a le droit de rester un moment dans une autre pièce.",
+        "IT": "Il telefono può anche restare per un po' in un'altra stanza.",
+        "PT": "O celular também pode ficar um tempo em outro cômodo.",
+        "TR": "Telefonun bir süre başka bir odada kalabilir."
+      }
+    },
+    {
+      "id": "Q125",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Gedanke ist nur ein Gedanke, keine Anweisung.",
+        "EN": "A thought is just a thought, not an instruction.",
+        "ES": "Un pensamiento es solo un pensamiento, no una orden.",
+        "FR": "Une pensée n'est qu'une pensée, pas un ordre.",
+        "IT": "Un pensiero è solo un pensiero, non un ordine.",
+        "PT": "Um pensamento é só um pensamento, não uma ordem.",
+        "TR": "Bir düşünce sadece bir düşüncedir, bir talimat değil."
+      }
+    },
+    {
+      "id": "Q126",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Fleiß sieht von außen oft wie Glück aus.",
+        "EN": "From the outside, hard work often looks like luck.",
+        "ES": "Desde fuera, el esfuerzo a menudo parece suerte.",
+        "FR": "Vu de l'extérieur, le travail acharné passe souvent pour de la chance.",
+        "IT": "Visto da fuori, l'impegno sembra spesso fortuna.",
+        "PT": "Visto de fora, o esforço muitas vezes parece sorte.",
+        "TR": "Dışarıdan bakınca emek çoğu zaman şans gibi görünür."
+      }
+    },
+    {
+      "id": "Q127",
+      "category": "motivation",
+      "type": "original",
+      "translations": {
+        "DE": "Du musst nicht jeden Tag Lust haben. Es hilft aber, zu wissen, wofür du es tust.",
+        "EN": "You don't have to feel like it every day. But it helps to know what you're doing it for.",
+        "ES": "No hace falta que te apetezca cada día. Pero ayuda saber para qué lo haces.",
+        "FR": "Tu n'as pas besoin d'en avoir envie chaque jour. Mais ça aide de savoir pourquoi tu le fais.",
+        "IT": "Non serve averne voglia ogni giorno. Ma aiuta sapere per cosa lo fai.",
+        "PT": "Você não precisa ter vontade todos os dias. Mas ajuda saber por que está fazendo isso.",
+        "TR": "Her gün istekli olman gerekmez. Ama bunu ne için yaptığını bilmek işe yarar."
+      }
+    },
+    {
+      "id": "Q128",
+      "category": "reflection",
+      "type": "original",
+      "translations": {
+        "DE": "Vielleicht schiebst du manches nur auf, weil es gar nicht dein Ziel ist, sondern das von jemand anderem.",
+        "EN": "Maybe you keep putting some things off because they aren't your goal at all, but someone else's.",
+        "ES": "Quizá aplazas algunas cosas porque en realidad no son tu meta, sino la de otra persona.",
+        "FR": "Peut-être repousses-tu certaines choses parce qu'elles ne sont pas ton objectif, mais celui de quelqu'un d'autre.",
+        "IT": "Forse rimandi certe cose perché non sono davvero il tuo obiettivo, ma quello di qualcun altro.",
+        "PT": "Talvez você adie certas coisas porque elas nem são o seu objetivo, mas o de outra pessoa.",
+        "TR": "Belki bazı şeyleri, aslında senin değil de başka birinin hedefi oldukları için erteliyorsundur."
+      }
+    },
+    {
+      "id": "Q129",
+      "category": "psychology",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Lob für die Mühe wirkt länger als ein Lob für Talent.",
+        "EN": "Praise for effort lasts longer than praise for talent.",
+        "ES": "Elogiar el esfuerzo deja más huella que elogiar el talento.",
+        "FR": "Un compliment sur l'effort marque plus durablement qu'un compliment sur le talent.",
+        "IT": "Un elogio per l'impegno dura più di un elogio per il talento.",
+        "PT": "Um elogio ao esforço dura mais do que um elogio ao talento.",
+        "TR": "Emeğe yapılan övgü, yeteneğe yapılan övgüden daha kalıcıdır."
+      }
+    },
+    {
+      "id": "Q130",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Verstehen braucht manchmal einen zweiten Anlauf an einem anderen Tag.",
+        "EN": "Understanding sometimes needs a second attempt on a different day.",
+        "ES": "Entender a veces requiere un segundo intento otro día.",
+        "FR": "Comprendre demande parfois un deuxième essai, un autre jour.",
+        "IT": "Capire a volte richiede un secondo tentativo in un altro giorno.",
+        "PT": "Entender às vezes exige uma segunda tentativa em outro dia.",
+        "TR": "Anlamak bazen başka bir günde ikinci bir deneme gerektirir."
+      }
+    },
+    {
+      "id": "Q131",
+      "category": "knowledge",
+      "type": "original",
+      "translations": {
+        "DE": "Eine Meinung ist schnell gebildet. Eine begründete braucht etwas länger.",
+        "EN": "An opinion forms quickly. A well-founded one takes a little longer.",
+        "ES": "Una opinión se forma rápido. Una bien fundada tarda un poco más.",
+        "FR": "Une opinion se forme vite. Une opinion fondée prend un peu plus de temps.",
+        "IT": "Un'opinione si forma in fretta. Una ben fondata richiede un po' più di tempo.",
+        "PT": "Uma opinião se forma rápido. Uma bem fundamentada leva um pouco mais de tempo.",
+        "TR": "Bir fikir çabuk oluşur. Temellendirilmiş bir fikir biraz daha uzun sürer."
+      }
+    },
+    {
+      "id": "Q132",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Ein Leben, das niemand bewundert, kann trotzdem ein sehr gutes sein.",
+        "EN": "A life that nobody admires can still be a very good one.",
+        "ES": "Una vida que nadie admira puede ser, aun así, una vida muy buena.",
+        "FR": "Une vie que personne n'admire peut tout de même être une très belle vie.",
+        "IT": "Una vita che nessuno ammira può comunque essere una vita molto bella.",
+        "PT": "Uma vida que ninguém admira ainda pode ser uma vida muito boa.",
+        "TR": "Kimsenin hayran olmadığı bir hayat da çok güzel bir hayat olabilir."
+      }
+    },
+    {
+      "id": "Q133",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Besitz braucht Pflege. Manches, was wir haben, hat am Ende uns.",
+        "EN": "Possessions need looking after. Some of what we own ends up owning us.",
+        "ES": "Las posesiones necesitan cuidado. Algunas cosas que tenemos acaban teniéndonos a nosotros.",
+        "FR": "Ce qu'on possède demande de l'entretien. Certaines choses que nous avons finissent par nous posséder.",
+        "IT": "Ciò che possediamo richiede cura. Alcune cose che abbiamo finiscono per possedere noi.",
+        "PT": "Posses exigem cuidado. Algumas coisas que temos acabam nos tendo.",
+        "TR": "Sahip olduklarımız bakım ister. Bazıları sonunda bize sahip olur."
+      }
+    },
+    {
+      "id": "Q134",
+      "category": "philosophy",
+      "type": "original",
+      "translations": {
+        "DE": "Die Grenze zwischen Geduld und Aufschieben ist oft eine Frage der Ehrlichkeit.",
+        "EN": "The line between patience and procrastination is often a question of honesty.",
+        "ES": "La línea entre la paciencia y la procrastinación suele ser una cuestión de honestidad.",
+        "FR": "La frontière entre patience et procrastination est souvent une question d'honnêteté.",
+        "IT": "Il confine tra pazienza e procrastinazione è spesso una questione di onestà.",
+        "PT": "A linha entre paciência e procrastinação costuma ser uma questão de honestidade.",
+        "TR": "Sabırla ertelemek arasındaki çizgi çoğu zaman bir dürüstlük meselesidir."
+      }
+    },
+    {
+      "id": "Q135",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Wer dich nur in deinen besten Momenten mag, kennt dich noch nicht ganz.",
+        "EN": "Someone who only likes you at your best doesn't fully know you yet.",
+        "ES": "Quien solo te quiere en tus mejores momentos todavía no te conoce del todo.",
+        "FR": "Quelqu'un qui ne t'apprécie que dans tes meilleurs moments ne te connaît pas encore vraiment.",
+        "IT": "Chi ti apprezza solo nei tuoi momenti migliori non ti conosce ancora del tutto.",
+        "PT": "Quem só gosta de você nos seus melhores momentos ainda não te conhece por inteiro.",
+        "TR": "Seni yalnızca en iyi anlarında seven biri, seni henüz tam tanımıyordur."
+      }
+    },
+    {
+      "id": "Q136",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Ausgesprochene Dankbarkeit wirkt in beide Richtungen.",
+        "EN": "Gratitude spoken aloud works in both directions.",
+        "ES": "La gratitud dicha en voz alta funciona en ambas direcciones.",
+        "FR": "La gratitude exprimée fait du bien dans les deux sens.",
+        "IT": "La gratitudine espressa a voce fa bene in entrambe le direzioni.",
+        "PT": "A gratidão dita em voz alta faz bem nos dois sentidos.",
+        "TR": "Dile getirilen minnet iki yönde de iyi gelir."
+      }
+    },
+    {
+      "id": "Q137",
+      "category": "relationships",
+      "type": "original",
+      "translations": {
+        "DE": "Ein guter Streit endet nicht mit einem Sieger, sondern mit besserem Verständnis.",
+        "EN": "A good argument doesn't end with a winner but with better understanding.",
+        "ES": "Una buena discusión no termina con un ganador, sino con una mejor comprensión.",
+        "FR": "Une bonne dispute ne se termine pas par un gagnant, mais par une meilleure compréhension.",
+        "IT": "Una buona discussione non finisce con un vincitore, ma con una comprensione migliore.",
+        "PT": "Uma boa discussão não termina com um vencedor, mas com mais compreensão.",
+        "TR": "İyi bir tartışma bir kazananla değil, daha iyi bir anlayışla biter."
+      }
+    },
+    {
+      "id": "Q138",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Es ist in Ordnung, wenn Stärke heute bedeutet, früh schlafen zu gehen.",
+        "EN": "It's okay if strength today means going to bed early.",
+        "ES": "Está bien si hoy ser fuerte significa irte pronto a dormir.",
+        "FR": "C'est normal si, aujourd'hui, être fort veut dire se coucher tôt.",
+        "IT": "Va bene se oggi essere forti significa andare a dormire presto.",
+        "PT": "Tudo bem se hoje ser forte significar ir dormir cedo.",
+        "TR": "Bugün güçlü olmak erken yatmak anlamına geliyorsa, bunda bir sakınca yok."
+      }
+    },
+    {
+      "id": "Q139",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Eine Narbe ist auch der Beweis, dass etwas geheilt ist.",
+        "EN": "A scar is also proof that something has healed.",
+        "ES": "Una cicatriz también es la prueba de que algo ha sanado.",
+        "FR": "Une cicatrice est aussi la preuve que quelque chose a guéri.",
+        "IT": "Una cicatrice è anche la prova che qualcosa è guarito.",
+        "PT": "Uma cicatriz também é a prova de que algo sarou.",
+        "TR": "Bir yara izi, bir şeyin iyileştiğinin de kanıtıdır."
+      }
+    },
+    {
+      "id": "Q140",
+      "category": "resilience",
+      "type": "original",
+      "translations": {
+        "DE": "Unsicherheit auszuhalten ist eine Fähigkeit, die man üben kann.",
+        "EN": "Tolerating uncertainty is a skill you can practice.",
+        "ES": "Soportar la incertidumbre es una habilidad que se puede practicar.",
+        "FR": "Supporter l'incertitude est une compétence qui s'entraîne.",
+        "IT": "Sopportare l'incertezza è un'abilità che si può allenare.",
+        "PT": "Suportar a incerteza é uma habilidade que dá para treinar.",
+        "TR": "Belirsizliğe katlanmak, üzerinde çalışılabilecek bir beceridir."
+      }
+    },
+    {
+      "id": "Q141",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Ein unvollendetes Projekt war trotzdem eine Übungsstunde.",
+        "EN": "An unfinished project was still a practice session.",
+        "ES": "Un proyecto inacabado fue, aun así, una hora de práctica.",
+        "FR": "Un projet inachevé a tout de même été une séance d'entraînement.",
+        "IT": "Un progetto incompiuto è stato comunque un'ora di esercizio.",
+        "PT": "Um projeto inacabado ainda assim foi uma hora de prática.",
+        "TR": "Yarım kalmış bir proje de yine de bir alıştırma saatiydi."
+      }
+    },
+    {
+      "id": "Q142",
+      "category": "creativity",
+      "type": "original",
+      "translations": {
+        "DE": "Kreativität ist weniger ein Geistesblitz als die Gewohnheit, regelmäßig aufzutauchen.",
+        "EN": "Creativity is less a flash of inspiration than the habit of showing up regularly.",
+        "ES": "La creatividad es menos un destello de inspiración que el hábito de presentarse con regularidad.",
+        "FR": "La créativité est moins un éclair de génie que l'habitude d'être là, régulièrement.",
+        "IT": "La creatività è meno un lampo di genio che l'abitudine di presentarsi con regolarità.",
+        "PT": "A criatividade é menos um lampejo de inspiração do que o hábito de aparecer com regularidade.",
+        "TR": "Yaratıcılık bir ilham anından çok, düzenli olarak işin başına geçme alışkanlığıdır."
+      }
+    },
+    {
+      "id": "Q143",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Einen Tab offen zu lassen, um ihn später zu lesen, ist die moderne Form der Hoffnung.",
+        "EN": "Leaving a tab open to read later is the modern form of hope.",
+        "ES": "Dejar una pestaña abierta para leerla más tarde es la forma moderna de la esperanza.",
+        "FR": "Laisser un onglet ouvert pour le lire plus tard, c'est la forme moderne de l'espoir.",
+        "IT": "Lasciare una scheda aperta per leggerla più tardi è la forma moderna della speranza.",
+        "PT": "Deixar uma aba aberta para ler depois é a forma moderna de esperança.",
+        "TR": "Bir sekmeyi sonra okumak üzere açık bırakmak, umudun modern hâlidir."
+      }
+    },
+    {
+      "id": "Q144",
+      "category": "humor",
+      "type": "original",
+      "translations": {
+        "DE": "Kein Gegenstand versteckt sich so gut wie die Brille, die man gerade auf der Nase trägt.",
+        "EN": "No object hides as well as the glasses you're currently wearing.",
+        "ES": "Ningún objeto se esconde tan bien como las gafas que llevas puestas.",
+        "FR": "Aucun objet ne se cache aussi bien que les lunettes qu'on a sur le nez.",
+        "IT": "Nessun oggetto si nasconde bene come gli occhiali che hai sul naso.",
+        "PT": "Nenhum objeto se esconde tão bem quanto os óculos que você está usando.",
+        "TR": "Hiçbir eşya, o an burnunun üstünde duran gözlük kadar iyi saklanamaz."
+      }
+    },
+    {
+      "id": "Q145",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Auch verpasste Chancen gehören zur eigenen Geschichte.",
+        "EN": "Missed chances are part of your story too.",
+        "ES": "Las oportunidades perdidas también forman parte de tu historia.",
+        "FR": "Les occasions manquées font aussi partie de ton histoire.",
+        "IT": "Anche le occasioni perse fanno parte della tua storia.",
+        "PT": "As chances perdidas também fazem parte da sua história.",
+        "TR": "Kaçırılan fırsatlar da senin hikâyenin bir parçasıdır."
+      }
+    },
+    {
+      "id": "Q146",
+      "category": "sadness",
+      "type": "original",
+      "translations": {
+        "DE": "Manchmal ist Müdigkeit eigentlich Traurigkeit, die keinen Platz bekommen hat.",
+        "EN": "Sometimes tiredness is really sadness that was never given any room.",
+        "ES": "A veces el cansancio es en realidad tristeza a la que no se le dio espacio.",
+        "FR": "Parfois, la fatigue est en réalité une tristesse à laquelle on n'a pas laissé de place.",
+        "IT": "A volte la stanchezza è in realtà tristezza a cui non è stato dato spazio.",
+        "PT": "Às vezes o cansaço é, na verdade, tristeza que não ganhou espaço.",
+        "TR": "Bazen yorgunluk aslında kendine yer bulamamış bir hüzündür."
+      }
+    },
+    {
+      "id": "Q147",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Was heute schwer zu lernen ist, ist morgen vielleicht genau das, womit du anderen hilfst.",
+        "EN": "What is hard to learn today may be exactly what you help others with tomorrow.",
+        "ES": "Lo que hoy te cuesta aprender puede ser mañana justo aquello con lo que ayudes a otros.",
+        "FR": "Ce qui est difficile à apprendre aujourd'hui sera peut-être demain ce qui te permettra d'aider les autres.",
+        "IT": "Ciò che oggi è difficile da imparare potrebbe essere domani proprio ciò con cui aiuti gli altri.",
+        "PT": "O que hoje é difícil de aprender pode ser amanhã justamente o que você usa para ajudar os outros.",
+        "TR": "Bugün öğrenmesi zor olan şey, yarın başkalarına tam da onunla yardım ettiğin şey olabilir."
+      }
+    },
+    {
+      "id": "Q148",
+      "category": "hope",
+      "type": "original",
+      "translations": {
+        "DE": "Veränderungen, die man nicht gewählt hat, öffnen manchmal Türen, die man nie gesucht hätte.",
+        "EN": "Changes you didn't choose sometimes open doors you would never have looked for.",
+        "ES": "Los cambios que no elegiste a veces abren puertas que nunca habrías buscado.",
+        "FR": "Les changements qu'on n'a pas choisis ouvrent parfois des portes qu'on n'aurait jamais cherchées.",
+        "IT": "I cambiamenti che non hai scelto a volte aprono porte che non avresti mai cercato.",
+        "PT": "Mudanças que você não escolheu às vezes abrem portas que você nunca teria procurado.",
+        "TR": "Seçmediğin değişimler bazen hiç aramayacağın kapıları açar."
+      }
+    },
+    {
+      "id": "Q149",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Ruhe erreicht man nicht ein für alle Mal. Man kehrt immer wieder zu ihr zurück.",
+        "EN": "You don't reach calm once and for all. You keep returning to it.",
+        "ES": "La calma no se alcanza de una vez para siempre. Se vuelve a ella una y otra vez.",
+        "FR": "On n'atteint pas le calme une fois pour toutes. On y revient encore et encore.",
+        "IT": "La calma non si raggiunge una volta per tutte. Ci si torna sempre di nuovo.",
+        "PT": "A calma não se alcança de uma vez por todas. A gente volta a ela de novo e de novo.",
+        "TR": "Sükûnete bir kez ve sonsuza dek ulaşılmaz. Ona tekrar tekrar dönülür."
+      }
+    },
+    {
+      "id": "Q150",
+      "category": "calm",
+      "type": "original",
+      "translations": {
+        "DE": "Schau für einen Moment aus dem Fenster. Die Aufgaben laufen nicht weg.",
+        "EN": "Look out of the window for a moment. Your tasks won't run away.",
+        "ES": "Mira un momento por la ventana. Las tareas no se van a escapar.",
+        "FR": "Regarde un instant par la fenêtre. Tes tâches ne vont pas s'envoler.",
+        "IT": "Guarda fuori dalla finestra per un momento. I compiti non scappano.",
+        "PT": "Olhe pela janela por um momento. As tarefas não vão fugir.",
+        "TR": "Bir an pencereden dışarı bak. İşlerin kaçıp gitmez."
+      }
+    }
+  ]
+}

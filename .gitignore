@@ -1,0 +1,54 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Build output (PyInstaller, Inno Setup, release packer, update feed)
+dist/
+build/
+latest.json
+
+# User data – never commit. Compago keeps it in %APPDATA%\Compago
+# (compago.db, backups\, fehler.log); copies can land here while testing.
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/backups/
+*.log
+
+# Secrets: Google OAuth client files, API keys, tokens
+client_secret*.json
+client_secrets*.json
+*credentials*.json
+token*.json
+*.pem
+*.key
+*.p12
+.env
+.env.*
+secrets.json
+
+# Personal notes / vault copies
+.obsidian/
+/vault/
+
+# Old screenshots from the NodusOS / pre-creator time (personal names, own PC data).
+# They stay on disk; current pictures live in docs/screenshots/.
+/docs/checklist-run/
+/docs/liquid-glass/
+/docs/ideas/
+/docs/screenshot-*.png
