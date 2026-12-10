@@ -30,7 +30,7 @@ TIMEOUT = 20
 
 
 class GoogleError(Exception):
-    """kind: 'offline', 'expired' (sign in again), 'quota', 'denied', 'other'."""
+    """kind: 'offline', 'expired' (sign in again), 'client' (app key wrong), 'quota', 'denied', 'other'."""
 
     def __init__(self, kind, text):
         super().__init__(text)
@@ -38,6 +38,9 @@ class GoogleError(Exception):
 
 
 EXPLAIN = {"offline": "Keine Verbindung zum Internet.", "expired": "Die Anmeldung ist abgelaufen. Bitte neu verbinden.",
+           "client": "Google kennt diesen App-Schlüssel nicht: Client-ID und Client-Secret passen nicht zusammen oder "
+                     "wurden gelöscht. Bitte beide in der Google Cloud Console (Anmeldedaten) neu kopieren und hier "
+                     "speichern.",
            "quota": "Google hat das Tageslimit für Abfragen erreicht. Morgen geht es weiter.",
            "denied": "Google hat den Zugriff verweigert.", "other": "Google hat einen Fehler gemeldet."}
 
@@ -54,8 +57,12 @@ def _request(url, data=None, headers=None):
         except ValueError:
             payload = {}
         reason = json.dumps(payload)
+        code = payload.get("error") if isinstance(payload.get("error"), str) else ""
+        if code in ("invalid_client", "unauthorized_client", "deleted_client"):
+            # v0.63.1: a wrong client secret also answers 401 – it is not an expired sign-in
+            raise GoogleError("client", tr(EXPLAIN["client"]) + _detail(payload)) from None
         if error.code == 401 or "invalid_grant" in reason:
-            raise GoogleError("expired", tr(EXPLAIN["expired"])) from None
+            raise GoogleError("expired", tr(EXPLAIN["expired"]) + _detail(payload)) from None
         if error.code == 403 and "quota" in reason.lower():
             raise GoogleError("quota", tr(EXPLAIN["quota"])) from None
         if error.code == 403:

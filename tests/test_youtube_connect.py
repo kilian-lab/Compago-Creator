@@ -1,5 +1,6 @@
 """Phase 31: YouTube connection against a local fake Google (never the real one)."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -174,3 +175,39 @@ class FiguresTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TokenErrorTest(unittest.TestCase):
+    """v0.63.1: Google answers 401 for a wrong client secret too – that is not an expired sign-in."""
+
+    def answer(self, status, payload):
+        import http.server, threading
+        body = json.dumps(payload).encode()
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):                                       # noqa: N802
+                self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+        server = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=server.handle_request, daemon=True).start()
+        try:
+            google._request(f"http://127.0.0.1:{server.server_port}/token", {"x": "1"})
+        except GoogleError as error:
+            return error
+        finally:
+            server.server_close()
+
+    def test_wrong_client_is_not_expired(self):
+        error = self.answer(401, {"error": "invalid_client", "error_description": "The OAuth client was not found."})
+        self.assertEqual(error.kind, "client")
+        self.assertIn("Client-Secret", str(error))
+        self.assertIn("not found", str(error))
+
+    def test_revoked_refresh_token_is_expired(self):
+        error = self.answer(400, {"error": "invalid_grant", "error_description": "Token has been expired or revoked."})
+        self.assertEqual(error.kind, "expired")

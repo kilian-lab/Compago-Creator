@@ -4,7 +4,7 @@
 # everything – the Über card, the package name and the git tag. Every larger change (a phase)
 # raises the middle number (0.45 -> 0.46), small fixes the last (0.45.0 -> 0.45.1).
 # The middle number matches the phase: v0.45 = Phase 45. Until a first stable version: "Beta".
-__version__ = "0.63.0"
+__version__ = "0.63.1"
 # Phase 55 (developer, 06.12.2026: "nenne es bitte compago creator"): the name people see.
 # Folders, the database, the Windows autostart value and Compago.exe keep the short name "Compago".
 APP_NAME = "Compago Creator"
