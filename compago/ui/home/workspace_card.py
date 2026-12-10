@@ -7,7 +7,8 @@ card offers the programs found on this PC ("OBS Studio übernehmen").
 
 import os
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, QPointF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QVBoxLayout
 
 from ...core import dates
@@ -80,6 +81,22 @@ def link_text(numbers):
     return "↳ " + " · ".join(parts)
 
 
+def dots_icon(color, size=18, ratio=2.0):
+    """v0.64.1: the "more" button draws its three dots itself. As a font glyph (⋯) it came out as a
+    tiny "---" in Segoe UI and was missing in Monocraft – a drawn icon looks the same in every font."""
+    pixmap = QPixmap(round(size * ratio), round(size * ratio))
+    pixmap.setDevicePixelRatio(ratio)
+    pixmap.fill(Qt.transparent)
+    p = QPainter(pixmap)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(color))
+    for x in (size / 2 - 5, size / 2, size / 2 + 5):
+        p.drawEllipse(QPointF(x, size / 2), 1.6, 1.6)
+    p.end()
+    return QIcon(pixmap)
+
+
 class WorkspaceCard(GlassFrame):
     start_requested = Signal(int)
     stop_requested = Signal(int)
@@ -108,8 +125,10 @@ class WorkspaceCard(GlassFrame):
         self.active_label = label(tr("Aktiv"), "wsActive")
         self.active_label.hide()
         top.addWidget(self.active_label, alignment=Qt.AlignTop)
-        self.more = button(theme.glyph("⋯"), "moreButton", tr("Bearbeiten"))
-        self.more.setFixedSize(26, 26)
+        self.more = button("", "moreButton", tr("Bearbeiten"))
+        self.more.setIcon(dots_icon(theme.MUTED_HEX))
+        self.more.setIconSize(QSize(18, 18))
+        self.more.setFixedSize(28, 28)
         self.more.clicked.connect(
             lambda: self._open_menu(self.more.mapToGlobal(QPoint(0, self.more.height()))))
         top.addWidget(self.more, alignment=Qt.AlignTop)

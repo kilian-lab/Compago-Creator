@@ -194,8 +194,14 @@ class HomeView(QWidget):
             new = button(tr("+  Neuer Workspace"), "newWorkspace")
             new.setMinimumHeight(64)
             new.clicked.connect(self.new_workspace)
+            # v0.64.1: inset like the glass cards (their shadow margin), so the edges line up
+            tile = QWidget()
+            box = QVBoxLayout(tile)
+            m = theme.GLASS_SHADOW_PX
+            box.setContentsMargins(m, m, m, m)
+            box.addWidget(new)
             n = len(spaces)
-            self.grid.addWidget(new, n // self._columns, n % self._columns)
+            self.grid.addWidget(tile, n // self._columns, n % self._columns)
         self._update_statuses()
         self.refresh_overview()
 

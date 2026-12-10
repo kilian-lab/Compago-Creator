@@ -730,17 +730,17 @@ QPushButton#moreButton:hover {{
     color: {TEXT_HEX};
     background: {GLASS_CTRL_HOVER};
 }}
-QPushButton#newWorkspace {{
+QPushButton#newWorkspace {{            /* v0.64.1: solid hairline – Qt draws a dashed one square under a round fill */
     background: rgba(255, 255, 255, 6);
-    border: 1px dashed rgba(255, 255, 255, 60);
-    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 22);
+    border-radius: {min(GLASS_RADIUS, 31)}px;
     font-size: 14px;
     font-weight: 400;
     color: {MUTED_HEX};
 }}
 QPushButton#newWorkspace:hover {{
     background: {GLASS_CTRL};
-    border: 1px dashed rgba({ACCENT_RGB}, 190);
+    border: 1px solid rgba(255, 255, 255, 40);
     color: {TEXT_HEX};
 }}
 
@@ -1210,7 +1210,7 @@ if ROUND != 1.0:
     # (buttons, chips, the command bar: already as round as they can be) stay as they are.
     # Rounder: the small corners (lists, fields, menus, cells) and the large tiles.
     _NO_ROUND = ("QSlider", "QScrollBar", "QProgressBar", "QCheckBox", "kbd")
-    _TILES = ("newWorkspace", "launcher", "wsIcon")
+    _TILES = ("launcher", "wsIcon")          # newWorkspace follows GLASS_RADIUS (already rounded)
 
     def _rounder_block(match):
         selector, body = match.group(1), match.group(2)
