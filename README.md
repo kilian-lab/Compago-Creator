@@ -1,5 +1,7 @@
 # Compago Creator
 
+![Compago Creator – the software that grows with you](docs/social-preview.png)
+
 *The app grows with you*
 
 **Compago Creator** is a Windows desktop app for content creators: plan your posts, keep
