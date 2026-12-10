@@ -39,7 +39,7 @@ TOTAL_STEPS = 3                  # occupation, goals, summary
 def _label(text, name, wrap=False):
     label = QLabel(text)
     label.setObjectName(name)
-    label.setAlignment(Qt.AlignCenter)
+    label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)      # v0.64.2: a left-aligned column
     label.setWordWrap(wrap)
     return label
 
@@ -53,6 +53,7 @@ def _text_button(text):
 
 def _main_button(text):
     button = QPushButton(text)
+    button.setObjectName("startPrimary")
     button.setCursor(Qt.PointingHandCursor)
     button.setMinimumWidth(150)
     return button
@@ -112,7 +113,8 @@ class OnboardingFlow(QWidget):
         self.name_hint.setText("")
         has = auth_store.has_password(self._db_path)
         self.password_input.setPlaceholderText(
-            tr("Neues Passwort (leer = bisheriges behalten)") if has else tr("Passwort (optional)"))
+            tr("Neues Passwort (leer = bisheriges behalten)") if has
+            else tr("Mindestens {n} Zeichen", n=auth_store.MIN_LENGTH))
         self.finish_button.setEnabled(True)
         self.summary_back.setEnabled(True)
         for page in (self.name_page, self.greeting_page, self.occupation_page,
@@ -134,22 +136,29 @@ class OnboardingFlow(QWidget):
     def _build_name_page(self):
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 6, 0, 0)
-        layout.setSpacing(14)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         # Phase 40: the language comes first, so everything after it (and the starter
         # workspaces) is in that language. Texts load at start, hence the restart.
+        # v0.64.2: the box itself sits bottom left on the start page (main_window places it).
         self.language_box = QComboBox()
         for code, name in i18n.LANGUAGES.items():
             self.language_box.addItem(name, code)
         self.language_box.setCurrentIndex(max(0, self.language_box.findData(i18n.language())))
         self.language_box.setToolTip(tr("Sprache"))
         self.language_box.activated.connect(lambda i: self.choose_language(self.language_box.itemData(i)))
-        layout.addWidget(self.language_box, alignment=Qt.AlignRight)
-        layout.addStretch()
-        layout.addWidget(_label(tr("Bitte gib deinen Namen ein"), "subtitle"))
+        layout.addWidget(_label(tr("Richte dein Studio ein"), "startTitle", wrap=True))
+        layout.addSpacing(6)
+        layout.addWidget(_label(tr("Ein Name reicht. Alles andere kannst du später ändern."), "subtitle", wrap=True))
+        layout.addSpacing(28)
+        layout.addWidget(_label(tr("Name"), "fieldLabel"))
+        layout.addSpacing(8)
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText(tr("Dein Name"))
         layout.addWidget(self.name_input)
+        layout.addSpacing(20)
+        layout.addWidget(_label(tr("Passwort (optional)"), "fieldLabel"))
+        layout.addSpacing(8)
         # Optional app password: Compago then asks for it at every start.
         self.password_input = QLineEdit()
         self.password_input.setEchoMode(QLineEdit.Password)
@@ -161,14 +170,16 @@ class OnboardingFlow(QWidget):
         self.password_input.textChanged.connect(
             lambda text: self.password_repeat.setVisible(bool(text)))
         self.name_hint = _label("", "status", wrap=True)
-        for field in (self.password_input, self.password_repeat):
-            layout.addWidget(field)
-            field.returnPressed.connect(self.submit_name)
+        layout.addWidget(self.password_input)
+        self.password_input.returnPressed.connect(self.submit_name)
+        layout.addSpacing(8)
+        layout.addWidget(self.password_repeat)
+        self.password_repeat.returnPressed.connect(self.submit_name)
+        layout.addSpacing(12)
         layout.addWidget(self.name_hint)
-        self.submit_button = QPushButton(tr("Weiter"))
-        self.submit_button.setCursor(Qt.PointingHandCursor)
+        layout.addSpacing(12)
+        self.submit_button = _main_button(tr("Weiter"))
         layout.addWidget(self.submit_button)
-        layout.addStretch()
 
         self.submit_button.clicked.connect(self.submit_name)
         self.name_input.returnPressed.connect(self.submit_name)
@@ -260,8 +271,7 @@ class OnboardingFlow(QWidget):
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(10)
-        dots = "  ".join("●" if i < step else "○" for i in range(TOTAL_STEPS))
-        layout.addWidget(_label(tr("SCHRITT {n} VON {total}", n=step, total=TOTAL_STEPS) + f"   {dots}", "step"))
+        layout.addWidget(_label(tr("Schritt {n} von {total}", n=step, total=TOTAL_STEPS), "step"))
         self._question_label = _label(question, "question", wrap=True)
         layout.addWidget(self._question_label)
         return page, layout

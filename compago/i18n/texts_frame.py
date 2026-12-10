@@ -362,4 +362,9 @@ TEXTS = {
     "Guten Tag": ("Good afternoon", "Buenas tardes", "Bonjour", "Buon pomeriggio", "Boa tarde", "İyi günler"),
     "Guten Abend": ("Good evening", "Buenas noches", "Bonsoir", "Buonasera", "Boa noite", "İyi akşamlar"),
     "Klicken oder Esc zum Schließen": ("Click or Esc to close", "Haz clic o Esc para cerrar", "Clic ou Échap pour fermer", "Clic o Esc per chiudere", "Clique ou Esc para fechar", "Kapatmak için tıkla veya Esc"),
+    # --- first start (v0.64.2)
+    "Richte dein Studio ein": ("Set up your studio", "Configura tu estudio", "Configure ton studio", "Configura il tuo studio", "Configure seu estúdio", "Stüdyonu kur"),
+    "Ein Name reicht. Alles andere kannst du später ändern.": ("A name is enough. You can change everything else later.", "Basta con un nombre. Todo lo demás lo puedes cambiar después.", "Un nom suffit. Tu pourras modifier tout le reste plus tard.", "Basta un nome. Tutto il resto puoi cambiarlo dopo.", "Um nome basta. Todo o resto você pode mudar depois.", "Bir isim yeterli. Geri kalan her şeyi sonra değiştirebilirsin."),
+    "Schritt {n} von {total}": ("Step {n} of {total}", "Paso {n} de {total}", "Étape {n} sur {total}", "Passo {n} di {total}", "Passo {n} de {total}", "Adım {n} / {total}"),
+    "Deine Daten bleiben auf diesem PC": ("Your data stays on this PC", "Tus datos se quedan en este PC", "Tes données restent sur ce PC", "I tuoi dati restano su questo PC", "Seus dados ficam neste PC", "Verilerin bu bilgisayarda kalır"),
 }

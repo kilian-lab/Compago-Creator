@@ -210,6 +210,68 @@ QLabel#status {{
     font-weight: 600;
     color: {ACCENT_HEX};
 }}
+/* ===== first start (v0.64.2): dot field left, a plain column right ===== */
+QWidget#startPage {{
+    background: {BG_HEX};
+}}
+QLabel#brandSmall {{
+    font-family: {BRAND_FAMILY};
+    font-size: 17px;
+    font-weight: 500;
+    color: {TEXT_HEX};
+}}
+QLabel#startTitle {{
+    font-size: 26px;
+    font-weight: 500;
+    color: {TEXT_HEX};
+}}
+QWidget#startPanel QLabel#subtitle, QWidget#startPanel QLabel#subgreeting {{
+    font-size: 14px;
+    color: {MUTED_HEX};
+}}
+QWidget#startPanel QLabel#question, QWidget#startPanel QLabel#greeting {{
+    font-size: 22px;
+    font-weight: 500;
+}}
+QWidget#startPanel QLabel#step {{
+    font-size: 12px;
+    letter-spacing: 0px;
+    color: {LABEL_HEX};
+}}
+QLabel#fieldLabel {{
+    font-size: 13px;
+    font-weight: 500;
+    color: {TEXT_HEX};
+}}
+QWidget#startPanel QLineEdit, QWidget#startPanel QPlainTextEdit {{
+    background: rgba(255, 255, 255, 10);
+    border: 1px solid rgba(255, 255, 255, 10);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+}}
+QWidget#startPanel QLineEdit:focus, QWidget#startPanel QPlainTextEdit:focus {{
+    border: 1px solid rgba(255, 255, 255, 48);
+}}
+QPushButton#startPrimary {{
+    background: {ACCENT_HEX};
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: {BG_HEX};
+}}
+QPushButton#startPrimary:hover {{
+    background: rgba({ACCENT_RGB}, 215);
+}}
+QPushButton#startPrimary:disabled {{
+    background: rgba({ACCENT_RGB}, 90);
+}}
+QLabel#startFoot {{
+    font-size: 12px;
+    color: {DIM_HEX};
+}}
 
 /* glass inputs: translucent fill, faint inner shadow (top line), brighter border on focus */
 QLineEdit, QPlainTextEdit {{
