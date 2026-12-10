@@ -27,6 +27,7 @@ from . import theme
 from compago import APP_NAME
 
 NAME = APP_NAME
+TAGLINE = "Die App wächst mit dir"           # v0.64.0, translated with tr() where it is shown
 SAGE = shapes.LIGHT_COLOR                   # #D5E3BE – the Compago accent
 SAGE_BG = "#0B0E0B"                         # the Figma background
 # the mark's own box inside the Figma frame (both links together)

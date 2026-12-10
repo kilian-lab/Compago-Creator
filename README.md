@@ -1,11 +1,13 @@
 # Compago Creator
 
+*The app grows with you*
+
 **Compago Creator** is a Windows desktop app for content creators: plan your posts, keep
 ideas and projects in one place, follow your channel numbers, write titles and
 descriptions with optional AI help, and control OBS and your video editor – offline
 first, with your data on your own PC.
 
-> Status: **v0.63.2 Beta** (Windows 10/11). The app is available in German, English,
+> Status: **v0.64.0 Beta** (Windows 10/11). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home – the studio dashboard](docs/screenshots/home.png)

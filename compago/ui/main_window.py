@@ -160,6 +160,10 @@ class MainWindow(QMainWindow):
 
         self.wordmark = brand.Wordmark(mark_size=72)       # the Compago logo (Figma, 03.12.2026)
         card_layout.addWidget(self.wordmark, alignment=Qt.AlignHCenter)
+        self.tagline = QLabel(tr(brand.TAGLINE))             # v0.64.0: "The app grows with you"
+        self.tagline.setObjectName("brandTagline")
+        self.tagline.setAlignment(Qt.AlignCenter)
+        card_layout.addWidget(self.tagline, alignment=Qt.AlignHCenter)
 
         self.onboarding = OnboardingFlow(self._db_path)
         self.onboarding.pulse_requested.connect(self.backdrop.pulse)

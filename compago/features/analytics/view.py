@@ -9,8 +9,8 @@ Integrationen. Missing numbers stay empty; nothing is estimated.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
-from PySide6.QtCore import QPointF, QRectF, QRegularExpression, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QRegularExpressionValidator
+from PySide6.QtCore import QRectF, QRegularExpression, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen, QRegularExpressionValidator
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QGridLayout, QHBoxLayout, QLineEdit, QMenu, QMessageBox,
                                QVBoxLayout, QWidget)
 
@@ -19,6 +19,7 @@ from ...integrations import youtube, youtube_public
 from ...storage import stats_store
 from ...ui import motion, theme
 from ...ui.glass import GlassFrame
+from ...ui.widgets.charts import LineChart, RankBars
 from ...ui.widgets.common import Card, FeaturePage, button, clear_list, label, scroll_list
 from ...ui.widgets.forms import DateField, FormDialog
 from compago.i18n import tr
@@ -54,216 +55,32 @@ def change_text(change):
     return ("+" if change > 0 else "±" if change == 0 else "−") + number(abs(change))
 
 
-class HistoryChart(QWidget):
-    """Area chart of one number over the days: dots on real measurements, no invented points.
+class HistoryChart(LineChart):
+    """One number over the days (v0.59: one entry is a point, two and more a line).
 
-    v0.59 (developer: "there are no graphs or smth like that" – with one entry the page showed only a
-    sentence): one entry is drawn as a point with its value, two and more as a smooth area that
-    draws itself in; the mouse shows day and value."""
+    Since v0.64.0 the shared LineChart: thin smooth line, quiet grid, goal as a dashed line."""
 
     def __init__(self, parent=None):
-        super().__init__(parent)
+        super().__init__(parent, empty=tr("Noch keine Zahlen für diese Auswahl."), min_height=200)
         self.points = []                       # [(date, value)]
-        self.color = QColor(theme.ACCENT_HEX)
-        self.goal = None
-        self.progress, self.hover = 1.0, None
-        self.setMinimumHeight(200)
-        self.setMouseTracking(True)
+        self.single_hint = tr("Erst ein Eintrag – ab dem nächsten wird daraus eine Linie. Mit YouTube verbunden "
+                              "kommt jeden Tag einer von selbst dazu.")
 
     def set_data(self, points, color=None, goal=None):
-        new = [(date.fromisoformat(d), v) for d, v in points if v is not None]
-        changed = new != self.points
-        self.points = new
-        self.color = QColor(color or theme.ACCENT_HEX)
-        self.goal = goal
-        self.hover = None
-        if changed:
-            motion.animate(self, "draw", 0.0, 1.0, 900, self._draw)
-        self.update()
-
-    def _draw(self, value):
-        self.progress = value
-        self.update()
-
-    def _frame(self):
-        left, right, top, bottom = 76, 20, 24, 28
-        return QRectF(left, top, self.width() - left - right, self.height() - top - bottom)
-
-    def _scale(self):
-        values = [v for _, v in self.points]          # the goal is not stretched in: the real line stays readable
-        low, high = min(values), max(values)
-        if high == low:
-            pad = max(abs(high) * 0.1, 1)
-            return max(0, low - pad), high + pad
-        pad = (high - low) * 0.12
-        return max(0, low - pad), high + pad
-
-    def _positions(self, r, low, high):
-        first, last = self.points[0][0], self.points[-1][0]
-        span = max((last - first).days, 1)
-
-        def at(day, value):
-            x = r.center().x() if len(self.points) == 1 else r.left() + (day - first).days / span * r.width()
-            return QPointF(x, r.top() + (1 - (value - low) / (high - low)) * r.height())
-        return at, [at(d, v) for d, v in self.points]
-
-    def mouseMoveEvent(self, event):
-        if self.points:
-            r = self._frame()
-            low, high = self._scale()
-            _, pts = self._positions(r, low, high)
-            x = event.position().x()
-            near = min(range(len(pts)), key=lambda i: abs(pts[i].x() - x))
-            if near != self.hover:
-                self.hover = near
-                self.update()
-        super().mouseMoveEvent(event)
-
-    def leaveEvent(self, event):
-        self.hover = None
-        self.update()
-        super().leaveEvent(event)
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        ink = QColor(theme.ink(150))
-        p.setPen(ink)
-        if not self.points:
-            p.drawText(self.rect(), Qt.AlignCenter, tr("Noch keine Zahlen für diese Auswahl."))
-            p.end()
-            return
-        r = self._frame()
-        low, high = self._scale()
-        at, pts = self._positions(r, low, high)
-        grid = QColor(theme.ink(24))
-        for i in range(4):                                   # horizontal grid + value labels
-            value = low + (high - low) * i / 3
-            y = r.top() + (1 - i / 3) * r.height()
-            p.setPen(QPen(grid, 1, Qt.DashLine))
-            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
-            p.setPen(ink)
-            p.drawText(QRectF(0, y - 9, r.left() - 10, 18), Qt.AlignRight | Qt.AlignVCenter,
-                       axis_number(value, (high - low) / 3))
-        first, last = self.points[0][0], self.points[-1][0]
-        if len(self.points) == 1:
-            p.drawText(QRectF(r.left(), r.bottom() + 6, r.width(), 18), Qt.AlignHCenter, f"{first:%d.%m.%Y}")
-        else:
-            p.drawText(QRectF(r.left(), r.bottom() + 6, 120, 18), Qt.AlignLeft, f"{first:%d.%m.%Y}")
-            p.drawText(QRectF(r.right() - 120, r.bottom() + 6, 120, 18), Qt.AlignRight, f"{last:%d.%m.%Y}")
-        if self.goal and low <= self.goal <= high:           # goal line from Integrationen
-            y = at(first, self.goal).y()
-            p.setPen(QPen(QColor(theme.ink(90)), 1, Qt.DashLine))
-            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
-            p.setPen(ink)
-            p.drawText(QRectF(r.left() + 6, y - 20, 200, 18), Qt.AlignLeft, tr("Ziel") + " " + number(self.goal))
-
-        if len(pts) > 1:
-            line = QPainterPath(pts[0])
-            for a, b in zip(pts, pts[1:]):                   # smooth through the real points
-                mid = (a.x() + b.x()) / 2
-                line.cubicTo(QPointF(mid, a.y()), QPointF(mid, b.y()), b)
-            p.save()
-            p.setClipRect(QRectF(0, 0, r.left() + r.width() * self.progress + 4, self.height()))
-            fill = QPainterPath(line)
-            fill.lineTo(pts[-1].x(), r.bottom())
-            fill.lineTo(pts[0].x(), r.bottom())
-            grad = QLinearGradient(0, r.top(), 0, r.bottom())
-            grad.setColorAt(0, theme.with_alpha(self.color, 90))
-            grad.setColorAt(1, theme.with_alpha(self.color, 0))
-            p.fillPath(fill, grad)
-            p.setPen(QPen(self.color, 2.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-            p.drawPath(line)
-            p.restore()
-        grow = min(1.0, self.progress * 1.6)
-        for i, pt in enumerate(pts):                         # the measurements
-            if pt.x() > r.left() + r.width() * self.progress + 4 and len(pts) > 1:
-                continue
-            size = (6 if len(pts) == 1 else 3.5) * (grow if len(pts) == 1 else 1)
-            if len(pts) == 1:
-                p.setPen(Qt.NoPen)
-                p.setBrush(theme.with_alpha(self.color, 50))
-                p.drawEllipse(pt, size * 2.6, size * 2.6)
-            p.setPen(QPen(QColor(theme.PANEL_HEX), 2))
-            p.setBrush(self.color)
-            p.drawEllipse(pt, size, size)
-        if len(pts) == 1:
-            p.setPen(ink)
-            p.drawText(QRectF(r.left(), pts[0].y() + 22, r.width(), 36), Qt.AlignHCenter | Qt.TextWordWrap,
-                       tr("Erst ein Eintrag – ab dem nächsten wird daraus eine Linie. Mit YouTube verbunden "
-                          "kommt jeden Tag einer von selbst dazu."))
-        shown = self.hover if self.hover is not None else (0 if len(pts) == 1 else None)
-        if shown is not None and self.progress >= 1:
-            pt = pts[shown]
-            if len(pts) > 1:
-                p.setPen(QPen(QColor(theme.ink(60)), 1))
-                p.drawLine(QPointF(pt.x(), r.top()), QPointF(pt.x(), r.bottom()))
-            day, value = self.points[shown]
-            text = f"{day:%d.%m.%Y}  ·  {number(value)}"
-            font = QFont(self.font())
-            font.setPixelSize(theme.font_px(12))
-            font.setWeight(QFont.DemiBold)
-            p.setFont(font)
-            w = p.fontMetrics().horizontalAdvance(text) + 22
-            box = QRectF(min(max(pt.x() - w / 2, 0), self.width() - w), max(pt.y() - 40, 0), w, 26)
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(theme.TEXT_HEX))
-            p.drawRoundedRect(box, 13, 13)
-            p.setPen(QColor(theme.PANEL_HEX))
-            p.drawText(box, Qt.AlignCenter, text)
-        p.end()
+        self.points = [(date.fromisoformat(d), v) for d, v in points if v is not None]
+        self.set_series([("", self.points)], goal=goal, colors=[color] if color else None)
 
 
-class PlatformBars(QWidget):
-    """Latest number per platform as horizontal bars that grow in – works from the first entry."""
+class PlatformBars(RankBars):
+    """Latest number per platform, largest first – works from the first entry."""
 
     def __init__(self, parent=None):
-        super().__init__(parent)
-        self.rows, self.progress = [], 1.0              # [(name, color, value)]
-        self.setMinimumHeight(150)
+        super().__init__(parent, empty=tr("Noch keine Zahlen."))
+        self.rows = []                         # [(name, color, value)]
 
     def set_rows(self, rows):
-        if rows != self.rows:
-            self.rows = rows
-            motion.animate(self, "grow", 0.0, 1.0, 900, self._grow)
-        self.setMinimumHeight(max(150, 40 * len(rows) + 20))
-        self.update()
-
-    def _grow(self, value):
-        self.progress = value
-        self.update()
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        if not self.rows:
-            p.setPen(QColor(theme.ink(150)))
-            p.drawText(self.rect(), Qt.AlignCenter, tr("Noch keine Zahlen."))
-            p.end()
-            return
-        top = max(v for _, _, v in self.rows) or 1
-        name_w, value_w, y = 92, 90, 8
-        track = QRectF(name_w, 0, self.width() - name_w - value_w - 8, 14)
-        for i, (name, color, value) in enumerate(self.rows):
-            late = 0.25 * i / max(len(self.rows) - 1, 1)       # one after the other
-            grow = min(1.0, max(0.0, (self.progress - late) / 0.75))
-            row = QRectF(track.left(), y + 4, track.width(), 14)
-            p.setPen(QColor(theme.TEXT_HEX))
-            p.drawText(QRectF(0, y, name_w - 10, 22), Qt.AlignVCenter | Qt.AlignLeft, name)
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(theme.ink(18)))
-            p.drawRoundedRect(row, 7, 7)
-            bar = QRectF(row.left(), row.top(), max(row.height(), row.width() * value / top * grow), row.height())
-            grad = QLinearGradient(bar.topLeft(), bar.topRight())
-            grad.setColorAt(0, QColor(color).darker(115))
-            grad.setColorAt(1, QColor(color))
-            p.setBrush(grad)
-            p.drawRoundedRect(bar, 7, 7)
-            p.setPen(QColor(theme.MUTED_HEX))
-            p.drawText(QRectF(self.width() - value_w, y, value_w, 22), Qt.AlignVCenter | Qt.AlignRight,
-                       number(round(value * grow)))
-            y += 40
-        p.end()
+        self.rows = rows
+        self.set_items([(name, value, color) for name, color, value in rows])
 
 
 class GoalRing(QWidget):

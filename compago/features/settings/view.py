@@ -9,8 +9,8 @@ close-to-tray and quiet hours (core/user_settings.py).
 
 from datetime import date
 
-from PySide6.QtCore import QRectF, Qt, QTime, QUrl, Signal
-from PySide6.QtGui import QColor, QDesktopServices, QPainter
+from PySide6.QtCore import Qt, QTime, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLineEdit,
                                QScrollArea, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
 
@@ -18,7 +18,8 @@ from ... import i18n
 from ...core import achievements, stats, user_settings
 from ...storage import auth_store, backup, notification_store, profile_store
 from ...system import autostart
-from ...ui import appearance, brand, motion, theme
+from ...ui import appearance, brand, motion
+from ...ui.widgets.charts import BarChart
 from ...ui.widgets.common import Card, FeaturePage, button, de_number, label
 from compago import APP_NAME, version_label
 from compago.i18n import tr
@@ -58,49 +59,20 @@ def _date(d):
     return f"{d:%d.%m.%Y}" if d else "–"
 
 
-class DayChart(QWidget):
-    """Hours per day as soft bars (the last 30 days); today in the accent colour."""
+class DayChart(BarChart):
+    """Hours per day (the last 30 days), today in the accent – the shared BarChart (v0.64.0)."""
 
     def __init__(self):
-        super().__init__()
+        super().__init__(empty="", min_height=150)
         self.days = []
-        self.setMinimumHeight(150)
 
     def set_days(self, days):
         self.days = days
-        self.update()
+        self.set_bars([(d.isoformat(), s / 3600) for d, s in days], highlight="today", fmt=_hours)
 
-    def paintEvent(self, event):
-        if not self.days:
-            return
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        font = p.font()
-        font.setPixelSize(theme.font_px(11))
-        p.setFont(font)
-        left = 34                                   # room for the hour labels
-        w, h = self.width() - left, self.height()
-        base, top_pad = h - 20, 16
-        top = max(max(s for _, s in self.days), 3600)
-        step = w / len(self.days)
-        p.setPen(theme.with_alpha(theme.TEXT_HEX, 24))
-        for hours in range(1, int(top // 3600) + 1, max(1, int(top // 3600) // 3 or 1)):
-            y = base - (base - top_pad) * hours * 3600 / top
-            p.setPen(theme.with_alpha(theme.TEXT_HEX, 24))
-            p.drawLine(left, round(y), left + w, round(y))
-            p.setPen(theme.with_alpha(theme.TEXT_HEX, 110))
-            p.drawText(QRectF(0, y - 7, left - 6, 14), Qt.AlignRight | Qt.AlignVCenter, f"{hours} h")
-        for i, (day, seconds) in enumerate(self.days):
-            bar_h = (base - top_pad) * seconds / top
-            x = left + i * step + step * 0.18
-            color = theme.ACCENT_HEX if i == len(self.days) - 1 else theme.with_alpha(theme.ACCENT_HEX, 120)
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(color) if isinstance(color, str) else color)
-            if seconds > 0:
-                p.drawRoundedRect(QRectF(x, base - max(bar_h, 3), step * 0.64, max(bar_h, 3)), 3, 3)
-            if day.weekday() == 0 or i == len(self.days) - 1:
-                p.setPen(theme.with_alpha(theme.TEXT_HEX, 120))
-                p.drawText(QRectF(x - 10, base + 4, 44, 14), Qt.AlignLeft, f"{day:%d.%m.}")
+
+def _hours(value):
+    return f"{value:.0f} h" if float(value).is_integer() or value >= 10 else f"{value:.1f} h".replace(".", ",")
 
 
 def _stat_line(text, meta, reached):
@@ -634,6 +606,7 @@ class SettingsView(FeaturePage):
         head.addWidget(brand.Wordmark(mark_size=56, vertical=False))
         head.addStretch()
         card.body.addLayout(head)
+        card.body.addWidget(label(tr(brand.TAGLINE), "brandTagline"))
         card.body.addWidget(label(f"{APP_NAME} {version_label()} – " + tr("dein Desktop für Projekte, Zeit und Ideen. "
                                                          "Alles läuft lokal auf deinem PC."), "rowMeta", wrap=True))
         col.addWidget(card)

@@ -18,6 +18,7 @@ from .. import theme
 from ..widgets.common import Card, button, label
 from .overview_cards import ListCard, RowButton
 from .workspace_card import day_text, duration_text
+from ..widgets.charts import RankBars
 from compago.i18n import tr
 
 FOCUS_MINUTES = 25
@@ -340,43 +341,16 @@ class DayPlanCard(Card):
 
 
 # ================================================================= Wochenbilanz
-class Bars(QWidget):
-    """Horizontal bars: name, bar, duration."""
+class Bars(RankBars):
+    """Where the time went: name · thin bar · duration – the shared RankBars (v0.64.0)."""
 
     def __init__(self):
         super().__init__()
         self.rows = []
-        self.setMinimumHeight(40)
 
     def set_rows(self, rows):
         self.rows = rows
-        self.setMinimumHeight(max(40, 22 * len(rows)))
-        self.update()
-
-    def paintEvent(self, event):
-        if not self.rows:
-            return
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        font = p.font()
-        font.setPixelSize(theme.font_px(12))
-        p.setFont(font)
-        top = max(s for _, s in self.rows) or 1
-        name_w, value_w = min(150, self.width() * 0.35), 78
-        bar_w = max(20.0, self.width() - name_w - value_w - 12)
-        for i, (name, seconds) in enumerate(self.rows):
-            y = i * 22
-            p.setPen(theme.ink(200))
-            p.drawText(QRectF(0, y, name_w - 6, 20), Qt.AlignVCenter | Qt.AlignLeft,
-                       p.fontMetrics().elidedText(name, Qt.ElideRight, int(name_w - 6)))
-            p.setPen(Qt.NoPen)
-            p.setBrush(theme.ink(14))
-            p.drawRoundedRect(QRectF(name_w, y + 6, bar_w, 8), 4, 4)
-            p.setBrush(theme.with_alpha(theme.ACCENT_HEX, 170))
-            p.drawRoundedRect(QRectF(name_w, y + 6, max(4.0, bar_w * seconds / top), 8), 4, 4)
-            p.setPen(theme.ink(150))
-            p.drawText(QRectF(name_w + bar_w + 8, y, value_w, 20), Qt.AlignVCenter | Qt.AlignLeft,
-                       duration_text(seconds))
+        self.set_items([(name, seconds) for name, seconds in rows], fmt=duration_text)
 
 
 class WeekCard(Card):

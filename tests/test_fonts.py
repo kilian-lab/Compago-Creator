@@ -53,7 +53,7 @@ class BundledFontTest(unittest.TestCase):
 
 # Symbols Monocraft does not draw; Qt takes them from the next font of the stack (Segoe UI /
 # Segoe UI Symbol). A new character outside this list needs a decision: stand-in or fallback.
-FALLBACK_OK = set("↕↳↺↻≤⋯─└■▴▸▾◂☐☑⚙⚠✓✕⠿⧉")
+FALLBACK_OK = set("↗↘↕↳↺↻≤⋯─└■▴▸▾◂☐☑⚙⚠✓✕⠿⧉")
 
 
 class PixelGridTest(unittest.TestCase):

@@ -11,15 +11,14 @@ background thread, network). They only run while Home or this page is visible.
 from collections import deque
 
 import psutil
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
-from PySide6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLineEdit,
-                               QProgressBar, QScrollArea, QTableWidget, QTableWidgetItem,
-                               QHeaderView, QVBoxLayout, QWidget)
+from PySide6.QtCore import Qt, QTimer
+from PySide6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QLineEdit, QProgressBar,
+                               QScrollArea, QTableWidget, QTableWidgetItem, QHeaderView, QVBoxLayout, QWidget)
 
 from ...system import details
 from ...system.network import format_rate
 from ...ui import theme
+from ...ui.widgets import charts
 from ...ui.widgets.common import Card, FeaturePage, button, de_number, label
 from compago.i18n import tr
 
@@ -27,42 +26,16 @@ HISTORY = 120                 # samples (2 minutes at 1 s)
 INTERVALS = [(1000, "1 s"), (2000, "2 s"), (5000, "5 s")]
 
 
-class Sparkline(QWidget):
-    """A small history graph: line + soft fill, 0 … max (or auto for rates)."""
+class Sparkline(charts.Sparkline):
+    """A small live history (the last HISTORY samples, new ones come in from the right):
+    0 … maximum, or automatic for rates (maximum 0). The shared sparkline (v0.64.0)."""
 
     def __init__(self, maximum=100.0, color=None):
-        super().__init__()
-        self.values, self.maximum = [], maximum
-        self.color = QColor(color or theme.ACCENT_HEX)
+        super().__init__(color=color, maximum=maximum or None, window=HISTORY, height=None)
         self.setMinimumHeight(54)
 
-    def set_values(self, values):
-        self.values = list(values)
-        self.update()
-
-    def paintEvent(self, event):
-        if len(self.values) < 2:
-            return
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        w, h = self.width(), self.height() - 2
-        top = self.maximum or max(max(self.values), 1.0)
-        step = w / (HISTORY - 1)
-        start = w - step * (len(self.values) - 1)
-        points = [QPointF(start + i * step, h - min(v / top, 1.0) * (h - 2) + 1)
-                  for i, v in enumerate(self.values)]
-        path = QPainterPath(points[0])
-        for pt in points[1:]:
-            path.lineTo(pt)
-        fill = QPainterPath(path)
-        fill.lineTo(points[-1].x(), h + 1)
-        fill.lineTo(points[0].x(), h + 1)
-        soft = QColor(self.color)
-        soft.setAlpha(36)
-        p.fillPath(fill, soft)
-        p.setPen(QPen(self.color, 1.6))
-        p.drawPath(path)
-        p.end()
+    def set_values(self, values, animate=False):
+        super().set_values(values, animate=False)
 
 
 class MetricCard(Card):

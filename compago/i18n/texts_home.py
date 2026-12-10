@@ -4,6 +4,19 @@ German -> (English, Español, Français, Italiano, Português, Türkçe).
 """
 
 TEXTS = {
+    # --- v0.64.0: tagline ---
+    "Die App wächst mit dir": ("The app grows with you", "La app crece contigo", "L'app grandit avec toi",
+                               "L'app cresce con te", "O app cresce com você", "Uygulama seninle büyür"),
+    # --- v0.64.0: shared charts ---
+    "Follower, alle Plattformen": ("Followers, all platforms", "Seguidores, todas las plataformas",
+                                   "Abonnés, toutes les plateformes", "Follower, tutte le piattaforme",
+                                   "Seguidores, todas as plataformas", "Takipçiler, tüm platformlar"),
+    "Aufrufe, alle Plattformen": ("Views, all platforms", "Visualizaciones, todas las plataformas",
+                                  "Vues, toutes les plateformes", "Visualizzazioni, tutte le piattaforme",
+                                  "Visualizações, todas as plataformas", "Görüntülenmeler, tüm platformlar"),
+    "Die 30 Tage davor": ("The 30 days before", "Los 30 días anteriores", "Les 30 jours précédents",
+                          "I 30 giorni precedenti", "Os 30 dias anteriores", "Önceki 30 gün"),
+    "seit {day}": ("since {day}", "desde {day}", "depuis le {day}", "dal {day}", "desde {day}", "{day} tarihinden beri"),
     # --- item types, actions, runs (shared)
     "Projekt": ("Project", "Proyecto", "Projet", "Progetto", "Projeto", "Proje"),
     "Aufgabe": ("Task", "Tarea", "Tâche", "Attività", "Tarefa", "Görev"),

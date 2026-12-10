@@ -15,14 +15,15 @@ switches it all off. Numbers come from the Content-Planer and Analytics.
 
 from datetime import date, timedelta
 
-from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ...core import platforms
 from ...storage import post_store, stats_store
 from .. import motion, theme
 from ..glass import GlassFrame
+from ..widgets import charts
 from ..widgets.common import Card, button, label
 from compago.i18n import tr
 
@@ -130,53 +131,8 @@ class CountLabel(_PlayOnShow, QLabel):
         self.setText(_number(value))
 
 
-class Sparkline(_PlayOnShow, QWidget):
-    """A tiny line with a soft fill, drawn from left to right."""
-
-    def __init__(self, color=None):
-        super().__init__()
-        self.values, self.progress, self._color = [], 1.0, color
-        self.setFixedHeight(36)
-        self.setMinimumWidth(60)
-
-    def set_values(self, values):
-        if values == self.values:
-            return
-        self.values = list(values)
-        self._play_later_or_now(lambda: motion.animate(self, "draw", 0.0, 1.0, DRAW_MS, self._draw))
-        self.update()
-
-    def _draw(self, value):
-        self.progress = value
-        self.update()
-
-    def paintEvent(self, event):
-        if len(self.values) < 2:
-            return
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        color = QColor(self._color or theme.ACCENT_HEX)
-        r = QRectF(self.rect()).adjusted(2, 4, -2, -3)
-        low, high = min(self.values), max(self.values)
-        span = (high - low) or 1
-        step = r.width() / (len(self.values) - 1)
-        pts = [QPointF(r.left() + i * step, r.bottom() - (v - low) / span * r.height())
-               for i, v in enumerate(self.values)]
-        line = QPainterPath(pts[0])
-        for a, b in zip(pts, pts[1:]):                     # smooth: curves through the midpoints
-            mid = (a.x() + b.x()) / 2
-            line.cubicTo(QPointF(mid, a.y()), QPointF(mid, b.y()), b)
-        p.setClipRect(QRectF(0, 0, self.width() * self.progress, self.height()))
-        fill = QPainterPath(line)
-        fill.lineTo(pts[-1].x(), r.bottom())
-        fill.lineTo(pts[0].x(), r.bottom())
-        grad = QLinearGradient(0, r.top(), 0, r.bottom())
-        grad.setColorAt(0, theme.with_alpha(color, 70))
-        grad.setColorAt(1, theme.with_alpha(color, 0))
-        p.fillPath(fill, grad)
-        p.setPen(QPen(color, 2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-        p.drawPath(line)
-        p.end()
+class Sparkline(charts.Sparkline):
+    """A tiny line in the KPI tiles – the shared sparkline (v0.64.0)."""
 
 
 class Lift(QWidget):
@@ -464,122 +420,17 @@ class HeroCard(Card):
         self.ring.set_value(week["published"] / total if total else 0.0)
 
 
-class AreaChart(_PlayOnShow, QWidget):
-    """Values over days as a filled curve. Draws itself in; the mouse shows day and value."""
+class AreaChart(charts.LineChart):
+    """Values over days – the shared LineChart (v0.64.0): thin smooth line, hover shows day and value."""
 
     def __init__(self):
-        super().__init__()
-        self.points, self.progress, self.hover = [], 1.0, None
-        self.empty = tr("Noch keine Zahlen. Trag sie unter Analytics ein oder verbinde YouTube.")
-        self.setMinimumHeight(200)
-        self.setMouseTracking(True)
+        super().__init__(empty=tr("Noch keine Zahlen. Trag sie unter Analytics ein oder verbinde YouTube."))
+        self.points = []
 
-    def set_points(self, points):
-        if points == self.points:
-            return
+    def set_points(self, points, before=None):
+        """`before`: the same number for the period before – grey, mirrored under the line."""
         self.points = list(points)
-        self.hover = None
-        self._play_later_or_now(lambda: motion.animate(self, "draw", 0.0, 1.0, DRAW_MS, self._draw))
-        self.update()
-
-    def _draw(self, value):
-        self.progress = value
-        self.update()
-
-    def _area(self):
-        return QRectF(self.rect()).adjusted(44, 12, -12, -26)
-
-    def _xy(self):
-        r = self._area()
-        values = [v for _, v in self.points]
-        low, high = min(values), max(values)
-        pad = (high - low) * 0.15 or max(high * 0.1, 1)
-        low, high = max(0, low - pad), high + pad
-        step = r.width() / max(len(values) - 1, 1)
-        return low, high, [QPointF(r.left() + i * step, r.bottom() - (v - low) / (high - low) * r.height())
-                           for i, v in enumerate(values)]
-
-    def mouseMoveEvent(self, event):
-        if len(self.points) > 1:
-            r = self._area()
-            i = round((event.position().x() - r.left()) / (r.width() / (len(self.points) - 1)))
-            i = max(0, min(i, len(self.points) - 1))
-            if i != self.hover:
-                self.hover = i
-                self.update()
-        super().mouseMoveEvent(event)
-
-    def leaveEvent(self, event):
-        self.hover = None
-        self.update()
-        super().leaveEvent(event)
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        if len(self.points) < 2:
-            p.setPen(QColor(theme.DIM_HEX))
-            p.drawText(self.rect(), Qt.AlignCenter | Qt.TextWordWrap, self.empty)
-            return
-        r = self._area()
-        low, high, pts = self._xy()
-        font = QFont(self.font())
-        font.setPixelSize(theme.font_px(10))
-        p.setFont(font)
-        for i in range(4):                                        # faint grid with values
-            y = r.bottom() - r.height() * i / 3
-            p.setPen(QPen(theme.ink(16), 1, Qt.DashLine))
-            p.drawLine(QPointF(r.left(), y), QPointF(r.right(), y))
-            p.setPen(QColor(theme.MUTED_HEX))
-            p.drawText(QRectF(0, y - 8, 38, 16), Qt.AlignRight | Qt.AlignVCenter, _number(low + (high - low) * i / 3))
-        for i in (0, len(self.points) // 2, len(self.points) - 1):  # three dates under it
-            d = date.fromisoformat(self.points[i][0])
-            align = Qt.AlignLeft if i == 0 else Qt.AlignRight if i == len(self.points) - 1 else Qt.AlignHCenter
-            x = pts[i].x() - (0 if i == 0 else 60 if i == len(self.points) - 1 else 30)
-            p.drawText(QRectF(x, r.bottom() + 8, 60, 14), align, f"{d:%d.%m.}")
-        color = QColor(theme.ACCENT_HEX)
-        line = QPainterPath(pts[0])
-        for a, b in zip(pts, pts[1:]):
-            mid = (a.x() + b.x()) / 2
-            line.cubicTo(QPointF(mid, a.y()), QPointF(mid, b.y()), b)
-        p.save()
-        p.setClipRect(QRectF(0, 0, r.left() + r.width() * self.progress + 2, self.height()))
-        fill = QPainterPath(line)
-        fill.lineTo(pts[-1].x(), r.bottom())
-        fill.lineTo(pts[0].x(), r.bottom())
-        grad = QLinearGradient(0, r.top(), 0, r.bottom())
-        grad.setColorAt(0, theme.with_alpha(color, 90))
-        grad.setColorAt(1, theme.with_alpha(color, 0))
-        p.fillPath(fill, grad)
-        p.setPen(QPen(color, 2.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-        p.drawPath(line)
-        p.restore()
-        if self.progress < 1:                                    # the pen tip while drawing
-            x = r.left() + r.width() * self.progress
-            tip = min(range(len(pts)), key=lambda i: abs(pts[i].x() - x))
-            p.setPen(Qt.NoPen)
-            p.setBrush(color)
-            p.drawEllipse(pts[tip], 4, 4)
-        if self.hover is not None and self.progress >= 1:
-            pt = pts[self.hover]
-            p.setPen(QPen(theme.ink(60), 1))
-            p.drawLine(QPointF(pt.x(), r.top()), QPointF(pt.x(), r.bottom()))
-            p.setPen(QPen(QColor(theme.PANEL_HEX), 2))
-            p.setBrush(color)
-            p.drawEllipse(pt, 5, 5)
-            day, value = self.points[self.hover]
-            text = f"{date.fromisoformat(day):%d.%m.}  ·  {_number(value)}"
-            font.setPixelSize(theme.font_px(12))
-            font.setWeight(QFont.DemiBold)
-            p.setFont(font)
-            w = p.fontMetrics().horizontalAdvance(text) + 20
-            box = QRectF(min(max(pt.x() - w / 2, 0), self.width() - w), max(pt.y() - 38, 0), w, 26)
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(theme.TEXT_HEX))
-            p.drawRoundedRect(box, 13, 13)
-            p.setPen(QColor(theme.PANEL_HEX))
-            p.drawText(box, Qt.AlignCenter, text)
-        p.end()
+        self.set_series([("", self.points)], ghost=before or None, ghost_label=tr("Die 30 Tage davor") if before else "")
 
 
 class GrowthChartCard(Card):
@@ -597,15 +448,8 @@ class GrowthChartCard(Card):
             chip.clicked.connect(lambda _=False, k=key: self.show_kind(k))
             self.header.addWidget(chip)
             self.chips[key] = chip
-        top = QHBoxLayout()
-        self.total = CountLabel("bigName")
-        top.addWidget(self.total)
-        self.badge = QLabel("")
-        self.badge.setFixedHeight(20)
-        top.addSpacing(6)
-        top.addWidget(self.badge, 0, Qt.AlignVCenter)
-        top.addStretch()
-        self.body.addLayout(top)
+        self.head = charts.ChartHeader()                   # label · big figure · change (v0.64.0)
+        self.body.addWidget(self.head)
         self.chart = AreaChart()
         self.body.addWidget(self.chart, 1)
         self._db = None
@@ -619,16 +463,16 @@ class GrowthChartCard(Card):
         for key, chip in self.chips.items():
             chip.setChecked(key == self.kind)
         points = daily_total(self.kind, db_path)
-        self.chart.set_points(points)
+        earlier = [(d, v) for d, v in daily_total(self.kind, db_path, days=60) if d < points[0][0]] if points else []
+        known = [v for _, v in earlier if v]
+        self.chart.set_points(points, earlier if len(set(known)) > 1 else None)
+        self.head.set_label(tr("Follower, alle Plattformen") if self.kind == "followers"
+                            else tr("Aufrufe, alle Plattformen"))
         if points:
-            self.total.set_number(points[-1][1])
-            text, style = _badge(points[-1][1] - points[0][1])
+            change = points[-1][1] - points[0][1] if len(points) > 1 else None
+            self.head.set_value(points[-1][1], change, tr("seit {day}").format(day=charts.date_label(points[0][0], 0)))
         else:
-            self.total.set_number(None)
-            text, style = "", ""
-        self.badge.setText(text)
-        self.badge.setStyleSheet(style)
-        self.badge.setVisible(bool(text))
+            self.head.set_value(None)
 
 
 class Donut(_PlayOnShow, QWidget):

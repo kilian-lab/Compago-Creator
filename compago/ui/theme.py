@@ -355,6 +355,25 @@ QLabel#lockDate {{
     font-size: 15px;
     color: {MUTED_HEX};
 }}
+QLabel#brandTagline {{              /* v0.64.0: "The app grows with you" */
+    font-size: 14px;
+    color: {MUTED_HEX};
+}}
+QLabel#chartLabel {{                /* shared charts (widgets/charts.py): label · figure · change */
+    font-size: 13px;
+    color: {MUTED_HEX};
+}}
+QLabel#chartFigure {{
+    font-size: 30px;
+    font-weight: 600;
+    color: {BRIGHT_HEX if not LIGHT else TEXT_HEX};
+}}
+QLabel#chartChange {{
+    font-size: 12px;
+    color: {MUTED_HEX};
+}}
+QLabel#chartChange[trend="up"] {{ color: {"#2E8B57" if LIGHT else "#6FCF97"}; }}
+QLabel#chartChange[trend="down"] {{ color: {"#B5473F" if LIGHT else "#E5847E"}; }}
 QLabel#lockDate[dots="true"] {{      /* caption under the dot-matrix clock */
     font-family: {FONT_FAMILY if _fonts.grid(opt("font")) else MONO_FAMILY};
     font-size: 13px;
