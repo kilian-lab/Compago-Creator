@@ -13,6 +13,7 @@ from PySide6.QtGui import QColor
 
 from . import appearance as _appearance
 from . import appearance_options as _options
+from . import fonts as _fonts
 
 # Appearance overrides (ui/appearance.py). Empty = the original Liquid Glass look.
 # appearance.apply() fills them and reloads this module, so every token below and the
@@ -1228,3 +1229,48 @@ FONT_SCALE = float(_T.get("font_scale", 1.0))
 if FONT_SCALE != 1.0:
     STYLESHEET = re.sub(r"font-size: (\d+)px",
                         lambda m: f"font-size: {max(9, round(int(m.group(1)) * FONT_SCALE))}px", STYLESHEET)
+
+# --- pixel fonts (Monocraft): every size on the font's pixel grid ----------------------------
+# v0.63.2: Monocraft at 13 px or 20 px looked smeared and uneven – its pixels fell between the
+# screen's pixels. Sizes now snap to the grid (9, 18, 27 … px at 100 %), letter spacing becomes
+# whole pixels. Rules that set another family (wordmark, code font) keep their sizes.
+PIXEL_GRID = _fonts.grid(opt("font"))
+_HEADING_GRID = _fonts.grid(opt("heading_font")) if opt("heading_font") else PIXEL_GRID
+SCREEN_RATIO = _fonts.screen_ratio() if (PIXEL_GRID or _HEADING_GRID) else 1.0
+
+
+def font_px(px):
+    """A pixel size for QPainter text: unchanged for normal fonts, on the grid for pixel fonts."""
+    return _fonts.snap(px, PIXEL_GRID, SCREEN_RATIO)
+
+
+def glyph(text):
+    """`text` with the characters the chosen font lacks swapped for ones it has (⋯ -> •••)."""
+    return _fonts.stand_in(text, opt("font"))
+
+
+def _pixel_block(match):
+    selector, body = match.group(1), match.group(2)
+    family = re.search(r"font-family: ([^;]*);", body)
+    if family is None:
+        step = PIXEL_GRID
+    else:
+        first = family.group(1).split(",")[0].strip().strip('"')
+        step = _fonts.grid(first)
+    if not step:
+        return match.group(0)
+    body = re.sub(r"font-size: (\d+)px", lambda m: f"font-size: {_fonts.snap(int(m.group(1)), step, SCREEN_RATIO)}px",
+                  body)
+    body = re.sub(r"letter-spacing: ([\d.]+)px", lambda m: f"letter-spacing: {round(float(m.group(1)))}px", body)
+    return selector + "{" + body + "}"
+
+
+if PIXEL_GRID or _HEADING_GRID:
+    STYLESHEET = re.sub(r"([^{}]+)\{([^}]*)\}", _pixel_block, STYLESHEET)
+    if PIXEL_GRID:
+        # widgets without a size of their own (dialogs, message boxes, tooltips) would use the
+        # system's 9 pt = 12 px – off the grid; the ••• stand-in for ⋯ at one grid step fits
+        # the 26 px menu button. The QWidget rule goes first: later rules of the same weight
+        # (QLabel { … }) must still win.
+        STYLESHEET = (f"QWidget {{ font-size: {font_px(12)}px; }}\n" + STYLESHEET
+                      + f"\nQPushButton#moreButton {{ font-size: {font_px(PIXEL_GRID)}px; }}\n")

@@ -212,7 +212,7 @@ def _badge(change, unit=""):
     color = UP_HEX if change > 0 else DOWN_HEX
     text = f"{'+' if change > 0 else '−'}{_number(abs(change))}{unit}"
     return text, (f"color: {color}; background: {theme.with_alpha(color, 30).name(QColor.HexArgb)};"
-                  " border-radius: 10px; padding: 0 8px; font-size: 11px; font-weight: 600;")
+                  f" border-radius: 10px; padding: 0 8px; font-size: {theme.font_px(11)}px; font-weight: 600;")
 
 
 class KpiTile(GlassFrame):
@@ -345,12 +345,12 @@ class HeroRing(_PlayOnShow, QWidget):
             p.setPen(QPen(self.ink, 11, Qt.SolidLine, Qt.RoundCap))
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
         font = QFont(self.font())
-        font.setPixelSize(28)
+        font.setPixelSize(theme.font_px(28))
         font.setWeight(QFont.DemiBold)
         p.setFont(font)
         p.setPen(self.ink)
         p.drawText(self.rect().adjusted(0, -10, 0, -10), Qt.AlignCenter, f"{self.shown * 100:.0f}%")
-        font.setPixelSize(11)
+        font.setPixelSize(theme.font_px(11))
         font.setWeight(QFont.Normal)
         p.setFont(font)
         p.setPen(theme.with_alpha(self.ink, 190))
@@ -378,18 +378,18 @@ class HeroCard(Card):
         left.setSpacing(10)
         self.pill = QLabel("")
         self.pill.setStyleSheet(f"color: {ink}; background: {theme.with_alpha(self.ink, 34).name(QColor.HexArgb)};"
-                                " border-radius: 12px; padding: 4px 12px; font-size: 12px;")
+                                f" border-radius: 12px; padding: 4px 12px; font-size: {theme.font_px(12)}px;")
         pill_row = QHBoxLayout()
         pill_row.addWidget(self.pill)
         pill_row.addStretch()
         left.addLayout(pill_row)
         self.headline = QLabel("")
         self.headline.setWordWrap(True)
-        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: 28px; font-weight: 600;")
+        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(28)}px; font-weight: 600;")
         left.addWidget(self.headline)
         self.line = QLabel("")
         self.line.setWordWrap(True)
-        self.line.setStyleSheet(f"color: {soft}; background: transparent; font-size: 14px;")
+        self.line.setStyleSheet(f"color: {soft}; background: transparent; font-size: {theme.font_px(14)}px;")
         left.addWidget(self.line)
         left.addStretch()
         buttons = QHBoxLayout()
@@ -398,13 +398,13 @@ class HeroCard(Card):
         self.plan_button = QPushButton(tr("Beitrag planen"))
         self.plan_button.setStyleSheet(
             f"QPushButton {{ background: {ink}; color: {back}; border: none; border-radius: 16px;"
-            " padding: 0 20px; min-width: 0; font-size: 13px; font-weight: 600; }"
+            f" padding: 0 20px; min-width: 0; font-size: {theme.font_px(13)}px; font-weight: 600; }}"
             f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 225).name(QColor.HexArgb)}; }}")
         self.idea_button = QPushButton(tr("Neue Idee"))
         self.idea_button.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {ink}; border-radius: 16px;"
             f" border: 1px solid {theme.with_alpha(self.ink, 120).name(QColor.HexArgb)};"
-            " padding: 0 20px; font-size: 13px; font-weight: 600; }"
+            f" padding: 0 20px; font-size: {theme.font_px(13)}px; font-weight: 600; }}"
             f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 30).name(QColor.HexArgb)}; }}")
         for b in (self.plan_button, self.idea_button):
             b.setCursor(Qt.PointingHandCursor)
@@ -524,7 +524,7 @@ class AreaChart(_PlayOnShow, QWidget):
         r = self._area()
         low, high, pts = self._xy()
         font = QFont(self.font())
-        font.setPixelSize(10)
+        font.setPixelSize(theme.font_px(10))
         p.setFont(font)
         for i in range(4):                                        # faint grid with values
             y = r.bottom() - r.height() * i / 3
@@ -569,7 +569,7 @@ class AreaChart(_PlayOnShow, QWidget):
             p.drawEllipse(pt, 5, 5)
             day, value = self.points[self.hover]
             text = f"{date.fromisoformat(day):%d.%m.}  ·  {_number(value)}"
-            font.setPixelSize(12)
+            font.setPixelSize(theme.font_px(12))
             font.setWeight(QFont.DemiBold)
             p.setFont(font)
             w = p.fontMetrics().horizontalAdvance(text) + 20
@@ -668,12 +668,12 @@ class Donut(_PlayOnShow, QWidget):
                     p.drawArc(box, int((angle - gap / 2) * 16), int(-draw * 16))
                 angle -= span
         font = QFont(self.font())
-        font.setPixelSize(26)
+        font.setPixelSize(theme.font_px(26))
         font.setWeight(QFont.DemiBold)
         p.setFont(font)
         p.setPen(QColor(theme.TEXT_HEX))
         p.drawText(self.rect().adjusted(0, -8, 0, -8), Qt.AlignCenter, str(round(total * self.sweep)))
-        font.setPixelSize(11)
+        font.setPixelSize(theme.font_px(11))
         font.setWeight(QFont.Normal)
         p.setFont(font)
         p.setPen(QColor(theme.MUTED_HEX))

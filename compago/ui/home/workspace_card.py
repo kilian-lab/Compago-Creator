@@ -108,7 +108,7 @@ class WorkspaceCard(GlassFrame):
         self.active_label = label(tr("Aktiv"), "wsActive")
         self.active_label.hide()
         top.addWidget(self.active_label, alignment=Qt.AlignTop)
-        self.more = button("⋯", "moreButton", tr("Bearbeiten"))
+        self.more = button(theme.glyph("⋯"), "moreButton", tr("Bearbeiten"))
         self.more.setFixedSize(26, 26)
         self.more.clicked.connect(
             lambda: self._open_menu(self.more.mapToGlobal(QPoint(0, self.more.height()))))

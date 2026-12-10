@@ -46,8 +46,11 @@ class Chart(QWidget):
         low, high = min(0.0, min(ys)), max(ys)
         if high == low:
             high = low + 1
-        font = QFont()
-        font.setPointSizeF(8)
+        font = QFont(self.font())                   # the chosen font (was the system default)
+        if theme.PIXEL_GRID:
+            font.setPixelSize(theme.font_px(11))
+        else:
+            font.setPointSizeF(8)
         p.setFont(font)
         for i in range(5):                                         # grid + y labels
             y = rect.bottom() - rect.height() * i / 4

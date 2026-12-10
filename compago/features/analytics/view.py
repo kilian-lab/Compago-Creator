@@ -201,7 +201,7 @@ class HistoryChart(QWidget):
             day, value = self.points[shown]
             text = f"{day:%d.%m.%Y}  ·  {number(value)}"
             font = QFont(self.font())
-            font.setPixelSize(12)
+            font.setPixelSize(theme.font_px(12))
             font.setWeight(QFont.DemiBold)
             p.setFont(font)
             w = p.fontMetrics().horizontalAdvance(text) + 22
@@ -307,12 +307,12 @@ class GoalRing(QWidget):
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
             p.setPen(QPen(self.color, 12, Qt.SolidLine, Qt.RoundCap))
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
-        font.setPixelSize(30)
+        font.setPixelSize(theme.font_px(30))
         font.setWeight(QFont.DemiBold)
         p.setFont(font)
         p.setPen(QColor(theme.TEXT_HEX))
         p.drawText(self.rect().adjusted(0, -12, 0, -12), Qt.AlignCenter, f"{self.shown * 100:.0f}%")
-        font.setPixelSize(11)
+        font.setPixelSize(theme.font_px(11))
         font.setWeight(QFont.Normal)
         p.setFont(font)
         p.setPen(QColor(theme.MUTED_HEX))

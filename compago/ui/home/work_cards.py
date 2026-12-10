@@ -239,7 +239,7 @@ class Timeline(QWidget):
         line = theme.ink(26)
         text = QColor(theme.MUTED_HEX)
         font = p.font()
-        font.setPixelSize(10)
+        font.setPixelSize(theme.font_px(10))
         p.setFont(font)
         for hour in range(self.first, self.last + 1):
             x = self._x(hour, left, width)
@@ -359,7 +359,7 @@ class Bars(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         font = p.font()
-        font.setPixelSize(12)
+        font.setPixelSize(theme.font_px(12))
         p.setFont(font)
         top = max(s for _, s in self.rows) or 1
         name_w, value_w = min(150, self.width() * 0.35), 78

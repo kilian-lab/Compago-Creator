@@ -54,7 +54,7 @@ class Ring(QWidget):
             p.drawArc(box, 90 * 16, span)
 
         font = QFont(self.font())
-        font.setPixelSize(17)
+        font.setPixelSize(theme.font_px(17))
         font.setWeight(QFont.DemiBold)
         p.setFont(font)
         p.setPen(theme.TEXT)

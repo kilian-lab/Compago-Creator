@@ -76,7 +76,7 @@ class DayChart(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         font = p.font()
-        font.setPixelSize(11)
+        font.setPixelSize(theme.font_px(11))
         p.setFont(font)
         left = 34                                   # room for the hour labels
         w, h = self.width() - left, self.height()
