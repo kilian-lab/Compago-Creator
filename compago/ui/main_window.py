@@ -141,8 +141,9 @@ class MainWindow(QMainWindow):
             self.show_onboarding()
 
     def _build_welcome(self):
-        """v0.64.2: the first start as a split screen – the mark as a dot field on the left, the
-        questions in a plain column on the right (Kilian's reference, 10.12.2026)."""
+        """The first start as a split screen: the questions in a column on the left, the mark as
+        a dot emblem on the right (v0.64.2; v0.64.3 swapped the sides and uses Compago's own
+        fields, buttons and colours)."""
         page = QWidget()
         page.setObjectName("startPage")
         page.setAttribute(Qt.WA_StyledBackground)
@@ -150,20 +151,20 @@ class MainWindow(QMainWindow):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
 
-        self.dot_field = DotField()
-        left = QVBoxLayout(self.dot_field)
-        left.setContentsMargins(32, 28, 32, 28)
+        left = QWidget()
+        left.setObjectName("startPanel")
+        column = QVBoxLayout(left)
+        column.setContentsMargins(40, 28, 40, 28)
+        top = QHBoxLayout()
         self.wordmark = brand.Wordmark(mark_size=28, vertical=False, name="brandSmall")
-        left.addWidget(self.wordmark, alignment=Qt.AlignLeft | Qt.AlignTop)
-        left.addStretch()
-        row.addWidget(self.dot_field, 11)
-
-        right = QWidget()
-        right.setObjectName("startPanel")
-        column = QVBoxLayout(right)
-        column.setContentsMargins(48, 48, 48, 40)
-        column.addStretch(4)
+        top.addWidget(self.wordmark)
+        top.addStretch()
         self.onboarding = OnboardingFlow(self._db_path)
+        language = self.onboarding.language_box          # the language sits top right of the column
+        language.setFixedWidth(150)
+        top.addWidget(language)
+        column.addLayout(top)
+        column.addStretch(4)
         self.onboarding.setFixedWidth(360)
         self.onboarding.pulse_requested.connect(self.backdrop.pulse)
         self.onboarding.finished.connect(self.show_app)
@@ -171,15 +172,13 @@ class MainWindow(QMainWindow):
         self.onboarding.restart_requested.connect(self.restart_app)
         column.addWidget(self.onboarding, 0, Qt.AlignHCenter)
         column.addStretch(5)
-        self.tagline = QLabel(tr("Deine Daten bleiben auf diesem PC"))
+        self.tagline = QLabel(tr(brand.TAGLINE) + "  ·  " + tr("Deine Daten bleiben auf diesem PC"))
         self.tagline.setObjectName("startFoot")
         column.addWidget(self.tagline, 0, Qt.AlignHCenter)
-        row.addWidget(right, 9)
+        row.addWidget(left, 9)
 
-        # the language sits bottom left on the picture, like a footer
-        language = self.onboarding.language_box
-        language.setFixedWidth(160)
-        left.addWidget(language, alignment=Qt.AlignLeft | Qt.AlignBottom)
+        self.dot_field = DotField()
+        row.addWidget(self.dot_field, 11)
         return page
 
     def show_onboarding(self):

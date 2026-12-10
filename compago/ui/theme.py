@@ -243,31 +243,6 @@ QLabel#fieldLabel {{
     font-weight: 500;
     color: {TEXT_HEX};
 }}
-QWidget#startPanel QLineEdit, QWidget#startPanel QPlainTextEdit {{
-    background: rgba(255, 255, 255, 10);
-    border: 1px solid rgba(255, 255, 255, 10);
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 14px;
-}}
-QWidget#startPanel QLineEdit:focus, QWidget#startPanel QPlainTextEdit:focus {{
-    border: 1px solid rgba(255, 255, 255, 48);
-}}
-QPushButton#startPrimary {{
-    background: {ACCENT_HEX};
-    border: none;
-    border-radius: 10px;
-    padding: 12px 20px;
-    font-size: 14px;
-    font-weight: 500;
-    color: {BG_HEX};
-}}
-QPushButton#startPrimary:hover {{
-    background: rgba({ACCENT_RGB}, 215);
-}}
-QPushButton#startPrimary:disabled {{
-    background: rgba({ACCENT_RGB}, 90);
-}}
 QLabel#startFoot {{
     font-size: 12px;
     color: {DIM_HEX};
