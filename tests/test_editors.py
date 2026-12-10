@@ -9,6 +9,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from compago.integrations import editors                           # noqa: E402
 from compago.storage import settings_store                          # noqa: E402
+from compago.system import desktop                                  # noqa: E402
 from compago.ui.qt import application                               # noqa: E402
 
 app = application()
@@ -44,7 +45,7 @@ class EditorsTest(unittest.TestCase):
         self.assertEqual(editors.open_in(self.video, self.db, calls.append, self.roots), "DaVinci Resolve")
         self.assertEqual(len(calls), 2)                          # Resolve ignores files: start it + Explorer
         self.assertTrue(calls[0][0].endswith("Resolve.exe"))
-        self.assertEqual(calls[1], ["explorer", f"/select,{self.video}"])
+        self.assertEqual(calls[1], desktop.reveal_command(self.video))
         calls.clear()
         editors.choose("shotcut", self.db)
         self.assertEqual(editors.open_in(self.video, self.db, calls.append, self.roots), "Shotcut")
@@ -57,6 +58,7 @@ class EditorsTest(unittest.TestCase):
             editors.set_custom(str(self.video), self.db)          # not a program
         exe = Path(self._tmp.name) / "MyCutter.exe"
         exe.write_bytes(b"MZ")
+        exe.chmod(0o755)                                          # Linux/macOS: a program is executable
         editors.set_custom(str(exe), self.db)
         self.assertEqual(editors.chosen(self.db, none)[:2], ("custom", "MyCutter"))
         exe.unlink()                                              # uninstalled later: falls back quietly
@@ -91,7 +93,7 @@ class EditorsTest(unittest.TestCase):
             self.assertEqual(card.cut_last(calls.append), "DaVinci Resolve")
         finally:
             editors._roots = original
-        self.assertEqual(calls[-1], ["explorer", f"/select,{self.video}"])
+        self.assertEqual(calls[-1], desktop.reveal_command(self.video))
         self.assertEqual(settings_store.get(obs_card.LAST_KEY, None, self.db), str(self.video))
         card.close()
 

@@ -6,7 +6,9 @@ A suggestion is (kind, name, path); kind "focus" means "start a focus session of
 
 import glob
 import os
+
 from compago.i18n import tr
+from compago.system import desktop
 
 # (name, [patterns below one of the program folders]) – a * covers version numbers
 PROGRAMS = {
@@ -31,6 +33,31 @@ PROGRAMS = {
     "zoom": ("Zoom", [r"Zoom\bin\Zoom.exe"]),
     "obsidian": ("Obsidian", [r"Programs\Obsidian\Obsidian.exe", r"Obsidian\Obsidian.exe"]),
     "notion": ("Notion", [r"Programs\Notion\Notion.exe"]),
+}
+
+# v0.65 Linux and macOS: command names (PATH), Flatpak ids and fixed install places per program.
+# Programs without a Linux/macOS version (Premiere, Office, …) are simply never found there.
+OTHER_SYSTEMS = {
+    "obs": ["obs", "com.obsproject.Studio", "/Applications/OBS.app"],
+    "streamlabs": ["/Applications/Streamlabs Desktop.app"],
+    "audacity": ["audacity", "org.audacityteam.Audacity", "/Applications/Audacity.app"],
+    "resolve": ["/opt/resolve/bin/resolve", "/Applications/DaVinci Resolve/DaVinci Resolve.app"],
+    "premiere": [],
+    "capcut": ["/Applications/CapCut.app"],
+    "shotcut": ["shotcut", "org.shotcut.Shotcut", "/Applications/Shotcut.app"],
+    "photoshop": [],
+    "vscode": ["code", "com.visualstudio.code", "/Applications/Visual Studio Code.app"],
+    "chrome": ["google-chrome", "google-chrome-stable", "com.google.Chrome", "/Applications/Google Chrome.app"],
+    "edge": ["microsoft-edge", "microsoft-edge-stable", "com.microsoft.Edge", "/Applications/Microsoft Edge.app"],
+    "firefox": ["firefox", "org.mozilla.firefox", "/Applications/Firefox.app"],
+    "word": ["/Applications/Microsoft Word.app"],
+    "excel": ["/Applications/Microsoft Excel.app"],
+    "outlook": ["/Applications/Microsoft Outlook.app"],
+    "thunderbird": ["thunderbird", "org.mozilla.Thunderbird", "/Applications/Thunderbird.app"],
+    "teams": ["/Applications/Microsoft Teams.app"],
+    "zoom": ["zoom", "us.zoom.Zoom", "/Applications/zoom.us.app"],
+    "obsidian": ["obsidian", "md.obsidian.Obsidian", "/Applications/Obsidian.app"],
+    "notion": ["/Applications/Notion.app"],
 }
 
 # workspace name -> what fits. A key matches when it, or its translation, is part of the
@@ -70,7 +97,12 @@ def program_roots():
 
 
 def find(program, roots=None):
-    """Full path of an installed program (newest version first), or None."""
+    """Full path of an installed program (newest version first), or None.
+
+    Windows: `roots` are program folders (default: program_roots()). Linux/macOS: `roots` are the
+    folders searched for command names (default: PATH and Flatpak, see system/desktop.py)."""
+    if not desktop.WINDOWS:
+        return desktop.find_program(OTHER_SYSTEMS.get(program, []), roots)
     _, patterns = PROGRAMS[program]
     for root in roots if roots is not None else program_roots():
         for pattern in patterns:

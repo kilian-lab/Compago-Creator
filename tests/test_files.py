@@ -53,7 +53,8 @@ class FileRulesTest(unittest.TestCase):
         db = self.dir / "f.db"
         path = make(self.dir, "Skript.md", b"# Folge 3")
         fid = file_store.add_file(path, db)
-        self.assertEqual(file_store.add_file(str(path).upper(), db), fid)        # same file, same id
+        if os.name == "nt":                                                     # Windows ignores case
+            self.assertEqual(file_store.add_file(str(path).upper(), db), fid)    # same file, same id
         with self.assertRaises(ValueError):
             file_store.add_file(self.dir / "nope.txt", db)
         pid = project_store.add_project("Kanal", db)
@@ -108,7 +109,7 @@ class FilesPageTest(unittest.TestCase):
         copy = self.page.export_copy(str(folder))
         self.assertTrue(copy.exists() and self.thumb.exists())                # original stays
 
-        with mock.patch("os.startfile") as start:
+        with mock.patch("compago.system.desktop.open_path") as start:
             self.page.open_selected()
             start.assert_called_once()
         self.assertEqual(len(file_store.list_files(self.db, recent=True)), 1)

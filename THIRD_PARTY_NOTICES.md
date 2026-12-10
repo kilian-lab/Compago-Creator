@@ -11,6 +11,7 @@ not under Compago's license.
 | psutil | 7.2.2 | BSD-3-Clause | https://github.com/giampaolo/psutil |
 | anthropic (Claude Python SDK) and its dependencies (httpx, pydantic, anyio, …) | 2.17.0 | MIT (dependencies: MIT / BSD / Apache-2.0) | https://github.com/anthropics/anthropic-sdk-python |
 | Python runtime (bundled by PyInstaller) | 3.12 | PSF License | https://www.python.org |
+| keyring and its dependencies (SecretStorage, jeepney, cryptography, jaraco.*) – Linux AppImage only | 25.7.0 | MIT (cryptography: Apache-2.0 / BSD) | https://github.com/jaraco/keyring |
 | Monocraft font (Regular, Bold – `compago/assets/fonts/`, licence text next to it) | 4.2.1 | SIL Open Font License 1.1 | https://github.com/IdreesInc/Monocraft |
 
 ### Qt / PySide6 (LGPL-3.0)
@@ -27,6 +28,7 @@ https://code.qt.io/cgit/pyside/pyside-setup.git/.
 |---|---|---|
 | PyInstaller (bootloader is included in Compago.exe) | GPL-2.0 with bootloader exception – allows distributing the built app under any license | https://pyinstaller.org |
 | Inno Setup (builds the Setup.exe) | Inno Setup License (free, also for commercial use) | https://jrsoftware.org/isinfo.php |
+| appimagetool and the AppImage runtime (the runtime is part of the Linux AppImage) | MIT | https://github.com/AppImage/appimagetool |
 
 ## Services Compago can talk to (only when the user connects them)
 

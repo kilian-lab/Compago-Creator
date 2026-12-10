@@ -4,6 +4,7 @@ Phase 51: the Setup installs a packed Compago.exe (PyInstaller) without Python. 
 `sys.frozen` is set and the exe itself is the program; from source it is pythonw + main.py.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -15,6 +16,11 @@ def frozen():
 def start_command():
     """[program, arguments …] that starts Compago like a double click."""
     if frozen():
+        # Linux AppImage: sys.executable lies in a temporary mount that changes with every start;
+        # the AppImage file itself is in $APPIMAGE
+        appimage = os.environ.get("APPIMAGE")
+        if appimage and os.path.isfile(appimage):
+            return [appimage]
         return [sys.executable]
     exe = Path(sys.executable)
     windowless = exe.with_name("pythonw.exe")

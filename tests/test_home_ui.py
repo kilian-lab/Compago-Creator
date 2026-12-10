@@ -1,4 +1,4 @@
-"""Headless Home (Workspaces) test. Nothing is really launched: os.startfile is mocked."""
+"""Headless Home (Workspaces) test. Nothing is really launched: desktop.open_path is mocked."""
 
 import os
 import tempfile
@@ -58,7 +58,7 @@ class HomeUiTest(unittest.TestCase):
         self.assertEqual(card.items_label.full_text(), "Aufnahmen")
         self.assertFalse(card.is_active())
 
-        with mock.patch("os.startfile", create=True) as startfile:
+        with mock.patch("compago.system.desktop.open_path") as startfile:
             card.start_button.click()
         startfile.assert_called_once_with(self.folder)        # the launch call
         self.assertTrue(self.home.is_active(aufnahme["id"]))
@@ -86,7 +86,7 @@ class HomeUiTest(unittest.TestCase):
         bar = self.home.command_bar
         QTest.keyClicks(bar.edit, "spot")
         self.assertEqual(bar.matches()[0].name, "Spotify")
-        with mock.patch("os.startfile", create=True) as startfile:
+        with mock.patch("compago.system.desktop.open_path") as startfile:
             QTest.keyClick(bar.edit, Qt.Key_Return)
         startfile.assert_called_once_with(r"C:\nirgendwo\Spotify.exe")
 

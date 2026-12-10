@@ -6,6 +6,8 @@ and the page shows "–".
 
 import os
 import platform
+import subprocess
+import sys
 import time
 from datetime import datetime, timedelta
 
@@ -16,8 +18,26 @@ from compago import APP_NAME
 GB = 1024 ** 3
 
 
+def _cpu_model_unix():
+    try:
+        if sys.platform == "darwin":
+            out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True,
+                                 text=True, timeout=3).stdout.strip()
+            return out or None
+        with open("/proc/cpuinfo", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.lower().startswith(("model name", "hardware")):
+                    return line.split(":", 1)[1].strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return None
+
+
 def cpu_model():
-    """'AMD Ryzen 7 5800X 8-Core Processor' from the Windows registry; platform fallback."""
+    """'AMD Ryzen 7 5800X 8-Core Processor' from the Windows registry (Linux: /proc/cpuinfo,
+    macOS: sysctl); platform fallback."""
+    if not sys.platform.startswith("win"):
+        return _cpu_model_unix() or platform.processor() or None
     try:
         import winreg
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
@@ -144,4 +164,5 @@ def report(stats=None, gpu=None, processes=(), now=None):
 
 
 def startfile_safe(path):
-    os.startfile(path)  # noqa: S606 – opens the report the user just saved
+    from .desktop import open_path
+    open_path(path)     # opens the report the user just saved

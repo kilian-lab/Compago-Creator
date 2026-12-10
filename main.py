@@ -27,6 +27,8 @@ def main():
     errors.install()                   # unexpected errors: log file + a plain message
     windows_app_id()
     app = application(sys.argv)        # QApplication with a clean shutdown
+    if sys.platform.startswith("linux"):
+        app.setDesktopFileName("compago")   # Linux: taskbar/dock icon from compago.desktop (Wayland too)
     try:
         backup.auto_daily()            # first start of the day: a copy of all data (newest 14 kept)
     except Exception as error:         # a failed backup must never stop the app from starting

@@ -4,12 +4,12 @@
 
 *The app grows with you*
 
-**Compago Creator** is a Windows desktop app for content creators: plan your posts, keep
+**Compago Creator** is a desktop app for Windows and Linux for content creators: plan your posts, keep
 ideas and projects in one place, follow your channel numbers, write titles and
 descriptions with optional AI help, and control OBS and your video editor – offline
 first, with your data on your own PC.
 
-> Status: **v0.64.0 Beta** (Windows 10/11). The app is available in German, English,
+> Status: **v0.65.0 Beta** (Windows 10/11 and Linux). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home – the studio dashboard](docs/screenshots/home.png)
@@ -75,8 +75,25 @@ Download `Compago-Creator-Setup-v<version>-beta.exe` from the
 The Setup is not code-signed yet, so Windows SmartScreen may warn you: click
 *More info → Run anyway*.
 
+### Linux: AppImage
+Download `Compago-Creator-v<version>-beta-x86_64.AppImage` from the
+[Releases](https://github.com/kilian-lab/Compago-Creator/releases) page, make it executable and start it.
+No installing, no Python needed. Runs on 64-bit Linux with glibc 2.35 or newer (Ubuntu 22.04+,
+Debian 12+, Fedora 36+, Linux Mint 21+, openSUSE Leap 15.6+ and their relatives), on X11 and Wayland.
+
+```bash
+chmod +x Compago-Creator-v*-x86_64.AppImage
+./Compago-Creator-v*-x86_64.AppImage
+```
+
+Or right-click the file → *Properties* → *Allow executing as program*, then double-click it.
+Updates work like on Windows (*Settings → About Compago → Check for updates*): Compago replaces the
+AppImage file in place, so keep it in a folder you can write to (for example `~/Applications`).
+On Windows-only features: the Wi-Fi name is not shown on Linux, and programs without a Linux
+version (Premiere Pro, CapCut, Office …) are simply not offered.
+
 ### Option 2: From source
-Requirements: Windows 10/11 and Python 3.12.
+Requirements: Windows 10/11 or Linux, and Python 3.12.
 
 ```powershell
 git clone https://github.com/kilian-lab/Compago-Creator.git Compago
@@ -86,11 +103,15 @@ python -m venv .venv
 .venv\Scripts\python main.py
 ```
 
+On Linux: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/python main.py`.
+
 ## Where your data lives
 
 Everything you enter is stored locally in `%APPDATA%\Compago\compago.db` (SQLite), with
-automatic backups in `%APPDATA%\Compago\backups\`. API keys, OAuth tokens and the OBS
-password are encrypted with Windows DPAPI for your user account. Nothing is sent anywhere
+automatic backups in `%APPDATA%\Compago\backups\`. On Linux the folder is
+`~/.local/share/Compago/`. API keys, OAuth tokens and the OBS password are encrypted with Windows
+DPAPI for your user account; on Linux they go into the system keyring (GNOME Keyring or KWallet).
+Without a keyring they are kept in a file only your user can read. Nothing is sent anywhere
 unless you connect a service yourself. Compago ships **no** API keys or OAuth client
 files – every user brings their own.
 
@@ -106,7 +127,7 @@ database (useful for testing).
 | AI assistant – cloud | An Anthropic API key (console.anthropic.com, needs API credit) |
 | AI assistant – local | Ollama installed, e.g. `ollama pull llama3.1:8b` |
 | OBS Studio | OBS 28+ with *Tools → WebSocket Server Settings* enabled (host, port, password) |
-| Video editor | Nothing – installed editors are found automatically, or pick any `.exe` |
+| Video editor | Nothing – installed editors are found automatically (on Linux: DaVinci Resolve, Kdenlive, Shotcut, Lightworks, also as Flatpak), or pick any program |
 
 ## Development
 
@@ -118,7 +139,10 @@ $env:APPDATA = (New-Item -ItemType Directory -Force "$env:TEMP\compago-test").Fu
 
 - `docs/ARCHITECTURE.md` explains how the app is built, `docs/CHANGELOG.md` lists every version.
 - `tools/make_setup.py` builds the Setup (needs PyInstaller and Inno Setup 6);
-  `tools/make_release.py` builds a source zip.
+  `tools/make_release.py` builds a source zip; `tools/make_appimage.py` builds the Linux AppImage.
+- Linux: GitHub Actions (`.github/workflows/linux.yml`) runs all tests on Ubuntu for every push and,
+  when a release is published, builds the AppImage and attaches it with `latest-linux.json`.
+  Locally: `QT_QPA_PLATFORM=offscreen python -m pytest -q`.
 - Layout: `compago/features/` (one package per page), `compago/storage/` (SQLite stores and
   migrations), `compago/integrations/` (YouTube, AI, OBS, editors, updater), `compago/ui/`
   (shell, theme, widgets), `compago/i18n/` (translations), `tests/` (unittest).

@@ -2,6 +2,7 @@
 
 import os
 import re
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt
@@ -9,6 +10,7 @@ from PySide6.QtWidgets import (QFileDialog, QGridLayout, QMenu, QMessageBox, QPu
                                QVBoxLayout, QWidget)
 
 from ...storage import launcher_store
+from ...system import desktop
 from ...ui.widgets.common import Card, FeaturePage, button, label
 from compago.i18n import tr
 
@@ -80,7 +82,7 @@ class QuickStartCard(Card):
 
     def launch(self, path):
         try:
-            os.startfile(path)          # Windows opens it like a double-click
+            desktop.open_path(path)     # like a double-click (Windows, Linux, macOS)
         except OSError as error:
             QMessageBox.warning(self, tr("Konnte nicht öffnen"),
                                 f"{path}\n\n{error.strerror or error}")
@@ -107,7 +109,7 @@ class QuickStartCard(Card):
 
     def _pick_program(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, tr("Programm wählen"), "", tr("Programme (*.exe *.lnk);;Alle Dateien (*)"))
+            self, tr("Programm wählen"), "", tr("Programme (*.exe *.lnk);;Alle Dateien (*)") if sys.platform == "win32" else "")
         if path:
             self.add_launcher(Path(path).stem, os.path.normpath(path))
 

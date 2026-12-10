@@ -10,6 +10,9 @@ How it works:
   %APPDATA%\\Compago is never touched. Afterwards Compago starts again by itself.
 - Only https addresses (or this PC, for tests) are accepted; a file whose checksum does not
   match is deleted and never started.
+- Linux (v0.65): the release also carries `latest-linux.json` and the AppImage. Compago downloads
+  the new AppImage, checks it the same way, puts it in place of the running one ($APPIMAGE) and
+  starts it. Data in ~/.local/share/Compago is never touched.
 No Qt here (runs in a worker thread).
 """
 
@@ -24,7 +27,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from .. import UPDATE_FEED, __version__
+from .. import UPDATE_FEED, UPDATE_FEED_LINUX, __version__
 from ..i18n import tr
 from ..storage import settings_store
 
@@ -49,8 +52,12 @@ def newer(candidate, current=__version__):
     return parse(candidate) > parse(current)
 
 
+def linux():
+    return sys.platform.startswith("linux")
+
+
 def feed_url():
-    return os.environ.get("COMPAGO_UPDATE_FEED") or UPDATE_FEED
+    return os.environ.get("COMPAGO_UPDATE_FEED") or (UPDATE_FEED_LINUX if linux() else UPDATE_FEED)
 
 
 def auto_check(db_path=None):
@@ -92,14 +99,19 @@ def check(url=None, opener=_open):
     setup = urljoin(url, str(info["file"]))
     if not _allowed(setup):
         raise UpdateError(tr("Die Update-Adresse ist nicht sicher (nur https)."))
-    return {"version": version, "url": setup, "sha256": sha, "size": int(info.get("size") or 0),
+    name = os.path.basename(urlparse(setup).path)
+    return {"version": version, "url": setup, "file": name, "sha256": sha, "size": int(info.get("size") or 0),
             "notes": str(info.get("notes") or "")[:2000]}
 
 
 def download(release, folder=None, progress=None, opener=_open):
     """Fetch the Setup and check its SHA-256; returns its path. Raises UpdateError."""
     folder = Path(folder or tempfile.mkdtemp(prefix="compago-update-"))
-    target = folder / f"Compago-Creator-Setup-v{release['version']}.exe"
+    name = release.get("file") or ""
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", name) or sys.platform == "win32":
+        name = (f"Compago-Creator-Setup-v{release['version']}.exe" if sys.platform == "win32"
+                else f"Compago-Creator-v{release['version']}.AppImage")
+    target = folder / name
     digest, done = hashlib.sha256(), 0
     try:
         with opener(release["url"], timeout=60) as answer, open(target, "wb") as out:
@@ -122,9 +134,41 @@ def download(release, folder=None, progress=None, opener=_open):
     return target
 
 
+def appimage():
+    """The running AppImage file (Linux), or None."""
+    path = os.environ.get("APPIMAGE")
+    return path if path and os.path.isfile(path) else None
+
+
 def installed():
-    """True when this is the installed app (Compago.exe from the Setup), not a run from source."""
-    return bool(getattr(sys, "frozen", False)) and sys.platform == "win32"
+    """True when this is the installed app (Compago.exe from the Setup, or the Linux AppImage),
+    not a run from source."""
+    if not getattr(sys, "frozen", False):
+        return False
+    return sys.platform == "win32" or (linux() and appimage() is not None)
+
+
+def replace_appimage(new_file, target=None):
+    """Put the downloaded AppImage in place of the running one (Linux). Returns the target path.
+
+    Copied next to the target first and then renamed over it, so a full disk or a crash never
+    leaves half a file. The running Compago keeps its own copy open until it quits."""
+    target = Path(target or appimage() or "")
+    if not str(target) or not target.is_file():
+        raise UpdateError(tr("Compago läuft nicht als AppImage – bitte die neue Version von GitHub laden."))
+    tmp = target.with_name(f".{target.name}.update")
+    try:
+        with open(new_file, "rb") as src, open(tmp, "wb") as out:
+            while chunk := src.read(1024 * 1024):
+                out.write(chunk)
+        os.chmod(tmp, 0o755)
+        os.replace(tmp, target)
+    except OSError:
+        Path(tmp).unlink(missing_ok=True)
+        raise UpdateError(tr("Die neue Version konnte nicht gespeichert werden. Liegt die AppImage in einem "
+                             "Ordner, in den du schreiben darfst?")) from None
+    Path(new_file).unlink(missing_ok=True)
+    return target
 
 
 def _ps(text):
@@ -146,4 +190,4 @@ def install_command(setup_path, app_exe=None):
 
 
 __all__ = ["UpdateError", "AUTO_KEY", "SKIP_KEY", "parse", "newer", "feed_url", "auto_check", "set_auto_check",
-           "check", "download", "installed", "install_command"]
+           "check", "download", "installed", "install_command", "appimage", "replace_appimage", "linux"]

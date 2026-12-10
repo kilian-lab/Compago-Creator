@@ -1,5 +1,7 @@
 """Phase 62: "Videoschnitt" on the Integrations page – which editing program gets the recordings."""
 
+import sys
+
 from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout
 
 from ...integrations import editors
@@ -50,7 +52,7 @@ class EditorCard(Card):
 
     def pick_program(self, path=None):
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(self, tr("Schnittprogramm wählen"), "", tr("Programme (*.exe)"))
+            path, _ = QFileDialog.getOpenFileName(self, tr("Schnittprogramm wählen"), "", tr("Programme (*.exe)") if sys.platform == "win32" else "")
         if not path:
             return False
         try:

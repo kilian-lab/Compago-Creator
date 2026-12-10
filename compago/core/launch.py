@@ -1,20 +1,21 @@
-"""Open apps, folders and web links the way Windows would on a double-click."""
+"""Open apps, folders and web links the way the system would on a double-click."""
 
-import os
 import webbrowser
+
+from ..system import desktop
 
 
 def launch_item(kind, path):
     """Start one item. Returns None on success, or an error message (German) to show.
 
-    Apps/shortcuts/folders use os.startfile (Windows' own "open");
-    URLs open in the default browser.
+    Apps/shortcuts/folders open like a double-click (os.startfile on Windows, xdg-open or the
+    program itself on Linux, `open` on macOS); URLs open in the default browser.
     """
     try:
         if kind == "url":
             webbrowser.open(path)
         else:
-            os.startfile(path)
+            desktop.open_path(path)
         return None
     except OSError as error:
         return f"{path}: {error.strerror or error}"

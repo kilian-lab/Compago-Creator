@@ -111,6 +111,17 @@ class UpdatePanel(Card):
         self._progress = value
 
     def start_setup(self, path):
+        if updater.linux():
+            try:
+                target = updater.replace_appimage(path)
+            except updater.UpdateError as error:
+                self.status.setText(str(error))
+                return
+            self.status.setText(tr("{v} ist installiert – Compago startet neu …").format(v=self.release["version"]))
+            from ..system import desktop
+            desktop.spawn([str(target)])
+            QTimer.singleShot(400, QApplication.quit)
+            return
         self.status.setText(tr("Installiert {v} – Compago startet in etwa einer Minute von selbst neu.").format(v=self.release["version"]))
         subprocess.Popen(updater.install_command(path), close_fds=True,   # noqa: S603 (checked file)
                          creationflags=updater.LAUNCH_FLAGS)

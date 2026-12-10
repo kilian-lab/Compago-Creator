@@ -149,6 +149,10 @@ class FakeObs:
         return False, {}
 
     def close(self):
+        try:
+            self.server.shutdown(socket.SHUT_RDWR)      # Linux: wakes the thread waiting in accept()
+        except OSError:
+            pass
         self.server.close()
 
 

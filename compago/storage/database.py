@@ -19,13 +19,21 @@ def default_db_path():
 
     1. The COMPAGO_DB environment variable, if set (used for screenshots/demos,
        so the user's real data is never touched).
-    2. Otherwise %APPDATA%\\Compago\\compago.db (falls back to ~/.compago elsewhere).
+    2. Otherwise compago.db in the data folder of this system (system/desktop.py):
+       %APPDATA%\\Compago on Windows, ~/.local/share/Compago on Linux,
+       ~/Library/Application Support/Compago on macOS.
+    Before v0.65, Linux and macOS used ~/.compago; a database still there is used as it is.
     """
     override = os.environ.get("COMPAGO_DB")
     if override:
         return Path(override)
+    from ..system.desktop import WINDOWS, data_dir
+    if not WINDOWS and not os.environ.get("APPDATA"):
+        old = Path.home() / ".compago" / "compago.db"
+        if old.exists():
+            return old
     base = os.environ.get("APPDATA")
-    folder = Path(base) / "Compago" if base else Path.home() / ".compago"
+    folder = Path(base) / "Compago" if base else data_dir()
     return folder / "compago.db"
 
 
