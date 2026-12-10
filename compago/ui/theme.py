@@ -355,6 +355,11 @@ QLabel#lockDate {{
     font-size: 15px;
     color: {MUTED_HEX};
 }}
+QLabel#lockDate[dots="true"] {{      /* caption under the dot-matrix clock */
+    font-family: {FONT_FAMILY if _fonts.grid(opt("font")) else MONO_FAMILY};
+    font-size: 13px;
+    letter-spacing: 1px;
+}}
 QLabel#muted {{
     font-size: 13px;
     color: {MUTED_HEX};

@@ -68,6 +68,8 @@ OPTIONS = [
 
     Option("schrift", "font", tr("Schrift"), "font", ""), Option("schrift", "heading_font", tr("Überschriften"), "font", ""),
     Option("schrift", "mono", tr("Feste Breite (Code, Uhr)"), "font", ""),
+    Option("schrift", "clock_style", tr("Uhr auf Sperr- und Startbildschirm"), "choice", "dots",
+           choices=(("dots", tr("Punktmatrix")), ("classic", tr("Klassisch")))),
     _s("schrift", "heading", tr("Überschriften-Größe"), 1.0, 0.8, 1.4),
     Option("schrift", "weight", tr("Stärke"), "choice", 400, choices=((300, tr("Leicht")), (400, "Normal"), (500, tr("Mittel")),
                                                                  (600, tr("Kräftig")))),

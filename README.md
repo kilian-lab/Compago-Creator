@@ -119,6 +119,11 @@ $env:APPDATA = (New-Item -ItemType Directory -Force "$env:TEMP\compago-test").Fu
   migrations), `compago/integrations/` (YouTube, AI, OBS, editors, updater), `compago/ui/`
   (shell, theme, widgets), `compago/i18n/` (translations), `tests/` (unittest).
 
+## Built with Claude
+
+Compago Creator is built with **Claude** (Anthropic) as co-developer. Commits written together
+carry the trailer `Co-Authored-By: Claude <noreply@anthropic.com>`.
+
 ## License
 
 Copyright © 2026 Compago. All rights reserved – see [LICENSE](LICENSE).

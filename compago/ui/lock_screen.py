@@ -20,9 +20,9 @@ from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QSizePolicy, QVBox
 
 from ..core import greeting as greeting_text
 from ..core import user_settings
-from ..core.calendar import MONTHS, WEEKDAYS
 from ..storage import auth_store, profile_store, settings_store
 from . import brand, live, motion, theme
+from .dot_clock import ClockBlock
 from .glass import GlassFrame
 from compago.i18n import tr
 
@@ -84,19 +84,15 @@ class LockScreen(QWidget):
         outer = QVBoxLayout(self)
         outer.setSpacing(4)
         outer.addStretch(1)
-        self.clock = _label("", "lockClock")
-        self.date = _label("", "lockDate")
-        for label in (self.clock, self.date):
-            label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
-            outer.addWidget(label)
+        self.clock_block = ClockBlock(step=12)          # v0.63.2: dot matrix or classic (Darstellung)
+        self.clock, self.date = self.clock_block.classic, self.clock_block.caption
+        outer.addWidget(self.clock_block, alignment=Qt.AlignHCenter)
         outer.addSpacing(30)
         self.card = GlassFrame(radius=26, tint=theme.GLASS_TINT_STRONG)
         self.card.setFixedSize(440, 470)
         self.card.shimmer_always = True        # a slow light runs around its edge
         outer.addWidget(self.card, alignment=Qt.AlignHCenter)
         outer.addStretch(1)
-        self._clock_timer = QTimer(self)
-        self._clock_timer.timeout.connect(self._update_clock)
 
         layout = QVBoxLayout(self.card)
         layout.setContentsMargins(36, 30, 36, 26)
@@ -221,11 +217,7 @@ class LockScreen(QWidget):
         motion.animate(self.card, "float", 0.0, 1.0, FLOAT_MS, step, motion.EXIT, done)
 
     def _update_clock(self):
-        now = datetime.now()
-        self.clock.setText(now.strftime("%H:%M"))
-        self.date.setText(tr("{weekday}, {day}. {month}", weekday=WEEKDAYS[now.weekday()], day=now.day,
-                             month=MONTHS[now.month - 1]))
-        self._clock_timer.start(1000 - now.microsecond // 1000 + 5)   # next full second
+        self.clock_block.tick()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -255,6 +247,6 @@ class LockScreen(QWidget):
 
     def hideEvent(self, event):
         self._countdown.stop()           # no timer ticking while the app is unlocked
-        self._clock_timer.stop()
+        self.clock_block.stop()
         self.unlock_button.setEnabled(True)
         super().hideEvent(event)

@@ -23,6 +23,7 @@ from ..system.recording_guard import RecordingGuard
 from ..storage import auth_store, profile_store, settings_store
 from . import brand, glass, live, theme
 from .glass import Backdrop, GlassFrame
+from .dot_clock import ClockBlock
 from .lock_screen import LockScreen
 from . import titlebar
 from .onboarding import OnboardingFlow
@@ -147,6 +148,10 @@ class MainWindow(QMainWindow):
         self.card = GlassFrame(radius=26, tint=theme.GLASS_TINT_STRONG)
         self.card.setFixedSize(468, 540)
         self.card.shimmer_always = True              # the start card: a slow light along its edge
+        # v0.63.2: the clock above the start card – only when the window has room for both
+        self.welcome_clock = ClockBlock(step=10, room=760)
+        outer.addWidget(self.welcome_clock, alignment=Qt.AlignHCenter)
+        outer.addSpacing(18)
         outer.addWidget(self.card)
 
         card_layout = QVBoxLayout(self.card)
