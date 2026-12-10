@@ -14,7 +14,8 @@ from datetime import datetime
 
 from PySide6.QtCore import QEvent, QProcess, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QMenu, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMenu, QStackedWidget, QVBoxLayout,
+                               QWidget)
 
 from .. import APP_NAME, version_label
 from ..core import user_settings
@@ -23,7 +24,7 @@ from ..system.recording_guard import RecordingGuard
 from ..storage import auth_store, profile_store, settings_store
 from . import brand, glass, live, theme
 from .glass import Backdrop, GlassFrame
-from .dot_clock import ClockBlock
+from .dot_field import DotField
 from .lock_screen import LockScreen
 from . import titlebar
 from .onboarding import OnboardingFlow
@@ -140,45 +141,52 @@ class MainWindow(QMainWindow):
             self.show_onboarding()
 
     def _build_welcome(self):
-        # Transparent page (the backdrop shows through); the glass card sits centred.
+        """v0.64.2: the first start as a split screen – the mark as a dot field on the left, the
+        questions in a plain column on the right (Kilian's reference, 10.12.2026)."""
         page = QWidget()
-        outer = QVBoxLayout(page)
-        outer.setAlignment(Qt.AlignCenter)
+        page.setObjectName("startPage")
+        page.setAttribute(Qt.WA_StyledBackground)
+        row = QHBoxLayout(page)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
 
-        self.card = GlassFrame(radius=26, tint=theme.GLASS_TINT_STRONG)
-        self.card.setFixedSize(468, 540)
-        self.card.shimmer_always = True              # the start card: a slow light along its edge
-        # v0.63.2: the clock above the start card – only when the window has room for both
-        self.welcome_clock = ClockBlock(step=10, room=760)
-        outer.addWidget(self.welcome_clock, alignment=Qt.AlignHCenter)
-        outer.addSpacing(18)
-        outer.addWidget(self.card)
+        self.dot_field = DotField()
+        left = QVBoxLayout(self.dot_field)
+        left.setContentsMargins(32, 28, 32, 28)
+        self.wordmark = brand.Wordmark(mark_size=28, vertical=False, name="brandSmall")
+        left.addWidget(self.wordmark, alignment=Qt.AlignLeft | Qt.AlignTop)
+        left.addStretch()
+        row.addWidget(self.dot_field, 11)
 
-        card_layout = QVBoxLayout(self.card)
-        card_layout.setContentsMargins(36, 32, 36, 30)
-        card_layout.setSpacing(12)
-
-        self.wordmark = brand.Wordmark(mark_size=72)       # the Compago logo (Figma, 03.12.2026)
-        card_layout.addWidget(self.wordmark, alignment=Qt.AlignHCenter)
-        self.tagline = QLabel(tr(brand.TAGLINE))             # v0.64.0: "The app grows with you"
-        self.tagline.setObjectName("brandTagline")
-        self.tagline.setAlignment(Qt.AlignCenter)
-        card_layout.addWidget(self.tagline, alignment=Qt.AlignHCenter)
-
+        right = QWidget()
+        right.setObjectName("startPanel")
+        column = QVBoxLayout(right)
+        column.setContentsMargins(48, 48, 48, 40)
+        column.addStretch(4)
         self.onboarding = OnboardingFlow(self._db_path)
+        self.onboarding.setFixedWidth(360)
         self.onboarding.pulse_requested.connect(self.backdrop.pulse)
         self.onboarding.finished.connect(self.show_app)
         self.onboarding.recovery_key_created.connect(self._show_recovery_key)
         self.onboarding.restart_requested.connect(self.restart_app)
-        card_layout.addWidget(self.onboarding)
+        column.addWidget(self.onboarding, 0, Qt.AlignHCenter)
+        column.addStretch(5)
+        self.tagline = QLabel(tr("Deine Daten bleiben auf diesem PC"))
+        self.tagline.setObjectName("startFoot")
+        column.addWidget(self.tagline, 0, Qt.AlignHCenter)
+        row.addWidget(right, 9)
+
+        # the language sits bottom left on the picture, like a footer
+        language = self.onboarding.language_box
+        language.setFixedWidth(160)
+        left.addWidget(language, alignment=Qt.AlignLeft | Qt.AlignBottom)
         return page
 
     def show_onboarding(self):
         """First start, or "Profil neu einrichten" (answers prefilled)."""
         self.onboarding.start(profile_store.load_profile(self._db_path))
         self.screens.setCurrentWidget(self.welcome)
-        self.backdrop.set_fps(theme.BACKDROP_FPS_START)
-        self.backdrop.set_animated(True)
+        self.backdrop.set_animated(False)        # v0.64.2: the start page is opaque, nothing to animate
 
     # ---------------------------------------------------------------- lock
     def is_locked(self):
@@ -301,6 +309,8 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self._place_version_tag()
+        if hasattr(self, "dot_field"):
+            self.dot_field.setVisible(self.width() >= 880)      # narrow window: only the questions
 
     def _place_version_tag(self):
         """Bottom right, inside the round window corner, above every page."""
