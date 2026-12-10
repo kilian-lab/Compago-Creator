@@ -1,4 +1,8 @@
-"""The left half of the first start: the Compago mark, very large, drawn as a field of dots.
+"""One half of the first start: the Compago mark, large, drawn as a field of dots.
+
+v0.64.3 (Kilian: "ein bisschen verändern, damit es wie bei uns aussieht"): the picture moved to the
+right, shows the whole mark in its own sage colours on a staggered raster with a faint halo – an
+emblem, not a cropped shape. The notes below describe the first version.
 
 v0.64.2 (Kilian, 10.12.2026: the first start "so ähnlich" like a split sign-in screen with a
 dot-matrix picture on the left). The mark already carries a dot raster, and the clock on the lock
@@ -22,9 +26,9 @@ from . import brand, theme
 
 STEP = 7                 # px between dot centres
 MAX_R = 2.4              # radius of a fully covered cell
-LIGHT_ALPHA = 150        # the light link: brighter dots …
-DARK_ALPHA = 78          # … the dark link: dimmer ones
-HAZE_ALPHA = 34          # the faint field around the mark
+LIGHT_ALPHA = 200        # the light link: brighter dots …
+DARK_ALPHA = 120          # … the dark link: dimmer ones
+HAZE_ALPHA = 60          # the faint field around the mark
 
 
 def _mask(path, transform, cols, rows):
@@ -70,12 +74,12 @@ class DotField(QWidget):
 
     # ---------------------------------------------------------------------------------
     def _transform(self, cols, rows):
-        """Grid coordinates of the mark: about 1.25 window heights tall, its lower left part
-        running past the left and bottom edges (a crop, not a centred logo)."""
+        """Grid coordinates of the mark: the whole mark, centred, about 70 % of the height
+        (v0.64.3: an emblem in Compago's colours, no longer a cropped giant shape)."""
         box = brand.BOX
-        scale = rows * 1.25 / box.height()
+        scale = min(rows * 0.7 / box.height(), cols * 0.7 / box.width())
         t = QTransform()
-        t.translate(cols * 0.56 - box.center().x() * scale, rows * 0.58 - box.center().y() * scale)
+        t.translate(cols / 2 - box.center().x() * scale, rows / 2 - box.center().y() * scale)
         t.scale(scale, scale)
         return t
 
@@ -89,30 +93,33 @@ class DotField(QWidget):
         light, dark = brand._paths()
         transform = self._transform(cols, rows)
         light_mask, dark_mask = _mask(light, transform, cols, rows), _mask(dark, transform, cols, rows)
-        ink = QColor(theme.TEXT_HEX)
+        light_ink, _, dark_ink = brand.colors()           # the mark's own colours (sage in the default look)
+        ink = QColor()
         p = QPainter(pixmap)
         p.setRenderHint(QPainter.Antialiasing)
         p.setPen(Qt.NoPen)
+        reach = math.hypot(cols, rows) / 2
         for gy in range(rows):
+            shift = STEP / 2 if gy % 2 else 0                      # staggered rows, like a print raster
             for gx in range(cols):
                 dark_cover = dark_mask.pixelColor(gx, gy).red() / 255   # the dark link lies on top
                 light_cover = light_mask.pixelColor(gx, gy).red() / 255 * (1 - dark_cover)
-                fade = max(0.0, 1 - gx / cols * 1.15)                    # quieter towards the form
                 if dark_cover or light_cover:
                     cover = dark_cover + light_cover
+                    color = light_ink if light_cover >= dark_cover else dark_ink
                     alpha = (DARK_ALPHA * dark_cover + LIGHT_ALPHA * light_cover) / cover
                     radius = MAX_R * (0.55 + 0.45 * cover)
                 else:
-                    # the haze: denser near the mark's lower left, a few random gaps like a print
-                    if _noise(gx, gy) > 0.55 + 0.4 * (1 - fade):
+                    # a faint halo around the emblem, thinning out towards the edges
+                    near = max(0.0, 1 - math.hypot(gx - cols / 2, gy - rows / 2) / reach)
+                    if _noise(gx, gy) > near * 0.9:
                         continue
-                    alpha, radius = HAZE_ALPHA * fade, MAX_R * 0.5
-                alpha *= max(0.0, min(1.0, (cols - 2 - gx) / (cols * 0.4))) ** 1.6   # soft edge to the form
+                    color, alpha, radius = dark_ink, HAZE_ALPHA * near, MAX_R * 0.45
                 if alpha < 4:
                     continue
-                ink.setAlpha(round(alpha))
+                ink.setRgb(color.red(), color.green(), color.blue(), round(alpha))
                 p.setBrush(ink)
-                p.drawEllipse(QPointF(gx * STEP + STEP / 2, gy * STEP + STEP / 2), radius, radius)
+                p.drawEllipse(QPointF(gx * STEP + STEP / 2 + shift, gy * STEP + STEP / 2), radius, radius)
         p.end()
         return pixmap
 
