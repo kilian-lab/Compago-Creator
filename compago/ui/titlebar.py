@@ -20,7 +20,7 @@ import ctypes
 import sys
 from ctypes import wintypes
 
-from PySide6.QtCore import QPoint, QRectF, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPoint, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QCursor, QGuiApplication, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
@@ -251,11 +251,85 @@ class TitleBar(QWidget):
         return child is None or child is self.mark
 
 
+# --- Linux and macOS: resizing at the edges (v0.65) ----------------------------------------
+EDGE = 6                     # px along the window border that resize instead of click
+
+
+def edges_at(rect, pos, margin=EDGE):
+    """The Qt.Edges under `pos` (window coordinates) in a window of size `rect`, or 0."""
+    edges = Qt.Edges()
+    if pos.x() <= margin:
+        edges |= Qt.LeftEdge
+    elif pos.x() >= rect.width() - margin:
+        edges |= Qt.RightEdge
+    if pos.y() <= margin:
+        edges |= Qt.TopEdge
+    elif pos.y() >= rect.height() - margin:
+        edges |= Qt.BottomEdge
+    return edges
+
+
+_CURSORS = {Qt.LeftEdge: Qt.SizeHorCursor, Qt.RightEdge: Qt.SizeHorCursor, Qt.TopEdge: Qt.SizeVerCursor,
+            Qt.BottomEdge: Qt.SizeVerCursor}
+
+
+def _cursor(edges):
+    if edges in (Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.BottomEdge):
+        return Qt.SizeFDiagCursor
+    if edges in (Qt.RightEdge | Qt.TopEdge, Qt.LeftEdge | Qt.BottomEdge):
+        return Qt.SizeBDiagCursor
+    for edge, shape in _CURSORS.items():
+        if edges == edge:
+            return shape
+    return None
+
+
+class EdgeResizer(QObject):
+    """Without the native Windows frame the window manager draws no border, so the frameless
+    window could not be resized. This watches the mouse near the window's edge, shows the
+    resize cursor and hands the drag to the window manager (startSystemResize – works on X11
+    and Wayland)."""
+
+    def __init__(self, window):
+        super().__init__(window)
+        self._window = window
+        self._shaped = False
+        QGuiApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        if kind not in (QEvent.MouseMove, QEvent.MouseButtonPress, QEvent.HoverMove):
+            return False
+        w = self._window
+        if not w.isVisible() or w.isMaximized() or _fullscreen(w) or not hasattr(event, "globalPosition"):
+            return False
+        if not hasattr(obj, "window") or obj.window() is not w:
+            return False
+        pos = w.mapFromGlobal(event.globalPosition().toPoint())
+        edges = edges_at(w.rect(), pos)
+        if kind == QEvent.MouseButtonPress:
+            if edges and event.button() == Qt.LeftButton and w.windowHandle() is not None:
+                w.windowHandle().startSystemResize(edges)
+                return True
+            return False
+        shape = _cursor(edges) if edges else None
+        if shape is not None:
+            w.setCursor(shape)
+            self._shaped = True
+        elif self._shaped:
+            w.unsetCursor()
+            self._shaped = False
+        return False
+
+
 # --- Windows: frame without a caption ------------------------------------------------------
 def install_frame(window, see_through=False, own_corners=False):
     """Give the frameless window back its native styles (Snap, shadow, animations), round
-    corners and – for Matt-Glas – the frosted desktop behind the whole window."""
+    corners and – for Matt-Glas – the frosted desktop behind the whole window.
+    Linux/macOS (a real desktop, not the offscreen test platform): resizing at the edges."""
     if not native_frames():
+        if QGuiApplication.platformName() not in ("offscreen", "minimal", "windows"):
+            window._edge_resizer = EdgeResizer(window)
         return
     hwnd = int(window.winId())
     user32 = ctypes.windll.user32

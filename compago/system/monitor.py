@@ -15,7 +15,9 @@ GB = 1024 ** 3
 
 
 def system_drive():
-    """The Windows system drive, normally 'C:\\'."""
+    """The system drive: normally 'C:\\' on Windows, the root '/' on Linux and macOS."""
+    if os.name != "nt":
+        return "/"
     return os.environ.get("SystemDrive", "C:") + "\\"
 
 

@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import sys
 import tempfile
 import time
 import unittest
@@ -102,6 +103,7 @@ class DownloadTest(unittest.TestCase):
             updater.download(release, self.folder, opener=server)
         self.assertEqual(list(self.folder.iterdir()), [])
 
+    @unittest.skipUnless(sys.platform == "win32", "PowerShell + Setup.exe")
     def test_install_command_is_silent_and_relaunches(self):
         cmd = updater.install_command(Path("C:/O'Neil/setup.exe"), "C:/apps/Compago.exe")
         self.assertEqual(cmd[0], "powershell.exe")
@@ -110,6 +112,44 @@ class DownloadTest(unittest.TestCase):
         self.assertIn("'/SILENT'", script)
         self.assertTrue(script.endswith("Start-Process -FilePath 'C:/apps/Compago.exe'"))   # then Compago again
         self.assertFalse(updater.installed())                        # tests run from source
+
+    def test_linux_has_its_own_feed(self):
+        with mock.patch.dict(os.environ, {"COMPAGO_UPDATE_FEED": ""}), \
+                mock.patch.object(sys, "platform", "linux"):
+            self.assertTrue(updater.feed_url().endswith("/latest-linux.json"))
+        with mock.patch.dict(os.environ, {"COMPAGO_UPDATE_FEED": ""}), \
+                mock.patch.object(sys, "platform", "win32"):
+            self.assertTrue(updater.feed_url().endswith("/latest.json"))
+
+    def test_appimage_is_downloaded_under_its_name_and_put_in_place(self):
+        body = b"\x7fELF fake appimage " * 500
+        server = FakeServer(file="Compago-Creator-v9.9.9-beta-x86_64.AppImage", body=body)
+        release = updater.check(FEED, opener=server)
+        self.assertEqual(release["file"], "Compago-Creator-v9.9.9-beta-x86_64.AppImage")
+        with mock.patch.object(sys, "platform", "linux"):
+            path = updater.download(release, self.folder, opener=server)
+        self.assertEqual(path.name, "Compago-Creator-v9.9.9-beta-x86_64.AppImage")
+        running = self.folder / "Compago.AppImage"
+        running.write_bytes(b"old version")
+        target = updater.replace_appimage(path, running)
+        self.assertEqual(target, running)
+        self.assertEqual(running.read_bytes(), body)
+        self.assertTrue(os.access(running, os.X_OK) or os.name == "nt")
+        self.assertFalse(path.exists())                               # the download is cleaned up
+        self.assertEqual(sorted(p.name for p in self.folder.iterdir()), ["Compago.AppImage"])
+
+    def test_replacing_without_an_appimage_says_why(self):
+        with mock.patch.dict(os.environ, {"APPIMAGE": ""}):
+            with self.assertRaises(updater.UpdateError):
+                updater.replace_appimage(self.folder / "new.AppImage")
+
+    def test_strange_file_names_from_the_feed_are_not_used(self):
+        server = FakeServer(file="../../evil name.sh")
+        release = updater.check(FEED, opener=server)
+        with mock.patch.object(sys, "platform", "linux"):
+            path = updater.download(release, self.folder, opener=server)
+        self.assertEqual(path.parent, self.folder)
+        self.assertTrue(path.name.endswith(".AppImage"))
 
 
 def wait(panel, seconds=5):
@@ -149,6 +189,7 @@ class PanelTest(unittest.TestCase):
         real = updater.download
         with mock.patch.object(updater, "download", lambda r, f, p: real(r, self._tmp.name, p, opener=server)), \
                 mock.patch.object(update_panel.subprocess, "Popen") as popen, \
+                mock.patch.object(updater, "linux", return_value=False), \
                 mock.patch.object(update_panel.QTimer, "singleShot") as later:
             panel.install()
             wait(panel)
@@ -196,7 +237,8 @@ class PanelTest(unittest.TestCase):
         self.assertIn(release["version"], items[0]["title"])
 
     def test_no_start_check_without_source_or_when_off(self):
-        with mock.patch.dict(os.environ, {"COMPAGO_UPDATE_FEED": ""}), mock.patch.object(updater, "UPDATE_FEED", ""):
+        with mock.patch.dict(os.environ, {"COMPAGO_UPDATE_FEED": ""}), mock.patch.object(updater, "UPDATE_FEED", ""), \
+                mock.patch.object(updater, "UPDATE_FEED_LINUX", ""):
             self.assertIsNone(update_panel.check_on_start(None, self.db))
         updater.set_auto_check(False, self.db)
         with mock.patch.dict(os.environ, {"COMPAGO_UPDATE_FEED": FEED}):

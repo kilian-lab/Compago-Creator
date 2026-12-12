@@ -10,11 +10,10 @@ Only reads the disk; nothing is installed or changed. No Qt here.
 
 import glob
 import os
-import subprocess
-import sys
 from pathlib import Path
 
 from ..storage import settings_store
+from ..system import desktop
 
 CHOSEN_KEY = "editor_chosen"            # id of the editor to use
 CUSTOM_KEY = "editor_custom"            # path of a program picked by hand
@@ -22,11 +21,15 @@ VIDEO = (".mp4", ".mkv", ".mov", ".avi", ".flv", ".webm", ".m4v", ".ts")
 
 
 class Editor:
-    def __init__(self, id, name, patterns, takes_file):       # noqa: A002
+    def __init__(self, id, name, patterns, takes_file, other=()):       # noqa: A002
         self.id, self.name, self.patterns, self.takes_file = id, name, patterns, takes_file
+        self.other = list(other)        # v0.65: Linux/macOS – command names, Flatpak ids, fixed paths
 
 
 def _roots():
+    """Windows program folders; None on Linux/macOS, where `Editor.other` is looked up instead."""
+    if not desktop.WINDOWS:
+        return None
     env = os.environ
     return {"pf": env.get("ProgramFiles", r"C:\Program Files"),
             "pf86": env.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
@@ -34,16 +37,21 @@ def _roots():
 
 
 EDITORS = [
-    Editor("resolve", "DaVinci Resolve", [r"{pf}\Blackmagic Design\DaVinci Resolve\Resolve.exe"], False),
+    Editor("resolve", "DaVinci Resolve", [r"{pf}\Blackmagic Design\DaVinci Resolve\Resolve.exe"], False,
+           ["/opt/resolve/bin/resolve", "/Applications/DaVinci Resolve/DaVinci Resolve.app"]),
     Editor("premiere", "Adobe Premiere Pro", [r"{pf}\Adobe\Adobe Premiere Pro*\Adobe Premiere Pro.exe"], False),
-    Editor("capcut", "CapCut", [r"{local}\CapCut\Apps\CapCut.exe", r"{pf}\CapCut\Apps\CapCut.exe"], False),
+    Editor("capcut", "CapCut", [r"{local}\CapCut\Apps\CapCut.exe", r"{pf}\CapCut\Apps\CapCut.exe"], False,
+           ["/Applications/CapCut.app"]),
     Editor("filmora", "Wondershare Filmora", [r"{pf}\Wondershare\Wondershare Filmora*\Wondershare Filmora*.exe",
                                               r"{pf}\Wondershare\Filmora*\Filmora*.exe"], True),
     Editor("vegas", "VEGAS Pro", [r"{pf}\VEGAS\VEGAS Pro*\vegas*.exe"], True),
-    Editor("shotcut", "Shotcut", [r"{pf}\Shotcut\shotcut.exe"], True),
-    Editor("kdenlive", "Kdenlive", [r"{pf}\kdenlive\bin\kdenlive.exe"], True),
+    Editor("shotcut", "Shotcut", [r"{pf}\Shotcut\shotcut.exe"], True,
+           ["shotcut", "org.shotcut.Shotcut", "/Applications/Shotcut.app"]),
+    Editor("kdenlive", "Kdenlive", [r"{pf}\kdenlive\bin\kdenlive.exe"], True,
+           ["kdenlive", "org.kde.kdenlive", "/Applications/kdenlive.app"]),
     Editor("hitfilm", "HitFilm", [r"{pf}\FXHOME\HitFilm*\HitFilm*.exe"], False),
-    Editor("lightworks", "Lightworks", [r"{pf}\Lightworks\lightworks.exe"], False),
+    Editor("lightworks", "Lightworks", [r"{pf}\Lightworks\lightworks.exe"], False,
+           ["lightworks", "/Applications/Lightworks.app"]),
 ]
 
 
@@ -59,8 +67,11 @@ def _find(editor, roots):
 
 
 def installed(roots=None):
-    """[(editor, exe path)] of the editors found on this PC, in the order above."""
+    """[(editor, exe path)] of the editors found on this PC, in the order above.
+    `roots` (Windows folders) are for tests; without them Linux/macOS look up `Editor.other`."""
     roots = roots or _roots()
+    if roots is None:
+        return [(e, exe) for e in EDITORS if (exe := desktop.find_program(e.other))]
     out = []
     for editor in EDITORS:
         exe = _find(editor, roots)
@@ -71,12 +82,12 @@ def installed(roots=None):
 
 def custom(db_path=None):
     path = settings_store.get(CUSTOM_KEY, "", db_path) or ""
-    return path if path and os.path.isfile(path) else ""
+    return path if path and (os.path.isfile(path) or desktop.is_program(path)) else ""
 
 
 def set_custom(path, db_path=None):
     path = (path or "").strip()
-    if path and (not os.path.isfile(path) or not path.lower().endswith(".exe")):
+    if path and not desktop.is_program(path):
         raise ValueError("not a program")
     settings_store.set(CUSTOM_KEY, path, db_path)
     if path:
@@ -107,8 +118,8 @@ def commands(choice, video):
     """The commands that hand `video` to the editor: [[editor, file?], [explorer /select, file]?]."""
     _, _, exe, takes_file = choice
     if takes_file:
-        return [[exe, str(video)]]
-    return [[exe], ["explorer", f"/select,{video}"]]
+        return [desktop.program_command(exe, str(video))]
+    return [desktop.program_command(exe), desktop.reveal_command(video)]
 
 
 def open_in(video, db_path=None, launcher=None, roots=None):
@@ -123,15 +134,13 @@ def open_in(video, db_path=None, launcher=None, roots=None):
 
 
 def _launch(command):
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen(command, creationflags=flags if sys.platform == "win32" else 0,    # noqa: S603
-                     close_fds=True)
+    desktop.spawn(command)
 
 
 def show_in_folder(path, launcher=None):
-    """Explorer with the file selected."""
+    """The file manager at the file (Explorer with it selected on Windows)."""
     if path:
-        (launcher or _launch)(["explorer", f"/select,{path}"])
+        (launcher or _launch)(desktop.reveal_command(path))
 
 
 def is_video(path):

@@ -61,7 +61,7 @@ class CommandMatchingTest(unittest.TestCase):
 
 class LaunchTest(unittest.TestCase):
     def test_launch_uses_startfile_and_browser(self):
-        with mock.patch("os.startfile", create=True) as startfile, \
+        with mock.patch("compago.system.desktop.open_path") as startfile, \
              mock.patch("webbrowser.open") as browser:
             errors = launch.launch_workspace(WORKSPACES[2] | {"items": WORKSPACES[0]["items"] + WORKSPACES[2]["items"]})
         self.assertEqual(errors, [])
@@ -69,7 +69,7 @@ class LaunchTest(unittest.TestCase):
         browser.assert_called_once_with("https://studio.youtube.com")
 
     def test_launch_reports_missing_path(self):
-        with mock.patch("os.startfile", create=True, side_effect=FileNotFoundError(2, "Nicht gefunden")):
+        with mock.patch("compago.system.desktop.open_path", side_effect=FileNotFoundError(2, "Nicht gefunden")):
             message = launch.launch_item("app", r"C:\gibtsnicht.exe")
         self.assertIn("gibtsnicht", message)
 

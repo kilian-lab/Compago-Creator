@@ -130,10 +130,24 @@ class AutostartTest(unittest.TestCase):
     def test_on_and_off_without_touching_the_real_registry(self):
         reg = FakeReg()
         with mock.patch.object(autostart, "_winreg", return_value=reg), \
-                mock.patch.object(autostart, "supported", return_value=True):
+                mock.patch.object(autostart, "supported", return_value=True), \
+                mock.patch.object(autostart.sys, "platform", "win32"):
             self.assertFalse(autostart.is_enabled())
             self.assertTrue(autostart.set_enabled(True))
             self.assertIn("main.py", reg.values["Compago"])
+            self.assertFalse(autostart.set_enabled(False))
+            self.assertFalse(autostart.set_enabled(False))                # twice is fine
+
+    def test_linux_desktop_file_in_autostart(self):
+        with tempfile.TemporaryDirectory() as config, \
+                mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": config}), \
+                mock.patch.object(autostart.sys, "platform", "linux"):
+            self.assertTrue(autostart.supported())
+            self.assertFalse(autostart.is_enabled())
+            self.assertTrue(autostart.set_enabled(True))
+            entry = (Path(config) / "autostart" / "compago.desktop").read_text(encoding="utf-8")
+            self.assertIn("[Desktop Entry]", entry)
+            self.assertIn("main.py", entry)
             self.assertFalse(autostart.set_enabled(False))
             self.assertFalse(autostart.set_enabled(False))                # twice is fine
 

@@ -84,6 +84,7 @@ class LogicTest(unittest.TestCase):
         self.assertEqual(link_text({"project_name": None}), "")
         self.assertIn("3 offen", link_text({"project_name": "P", "open_tasks": 3, "next_due": None}))
 
+    @unittest.skipUnless(os.name == "nt", "Windows install folders")
     def test_app_finder_only_suggests_installed_programs(self):
         with tempfile.TemporaryDirectory() as root:
             self.assertEqual(app_finder.suggestions("Aufnahme", roots=[root]), [])
@@ -94,6 +95,17 @@ class LogicTest(unittest.TestCase):
                              [("app", "OBS Studio", os.path.normpath(str(exe)))])
         self.assertEqual(app_finder.suggestions("Upload", roots=[])[0][0], "url")
         self.assertEqual(app_finder.suggestions("Fokus", roots=[]), [("focus", "Fokus-Session 25 min", 25)])
+
+    @unittest.skipIf(os.name == "nt", "Linux/macOS: programs by command name")
+    def test_app_finder_on_linux_finds_commands_and_flatpaks(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(app_finder.suggestions("Aufnahme", roots=[root]), [])
+            obs = Path(root) / "com.obsproject.Studio"          # how Flatpak exports OBS
+            obs.write_text("#!/bin/sh\n")
+            obs.chmod(0o755)
+            self.assertEqual(app_finder.suggestions("Aufnahme", roots=[root]), [("app", "OBS Studio", str(obs))])
+            (Path(root) / "audacity").write_text("not a program")       # not executable: ignored
+            self.assertEqual(len(app_finder.suggestions("Aufnahme", roots=[root])), 1)
 
     def test_untouched_old_standard_is_upgraded_changed_one_not(self):
         old = {"active": 0, "boards": [{"name": "Standard",

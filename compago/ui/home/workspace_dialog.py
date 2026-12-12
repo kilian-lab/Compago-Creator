@@ -2,6 +2,7 @@
 focus session and minimum free space."""
 
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -121,7 +122,7 @@ class WorkspaceDialog(QDialog):
 
     def _add_app(self):
         path, _ = QFileDialog.getOpenFileName(
-            self, tr("Programm wählen"), "", tr("Programme (*.exe *.lnk);;Alle Dateien (*)"))
+            self, tr("Programm wählen"), "", tr("Programme (*.exe *.lnk);;Alle Dateien (*)") if sys.platform == "win32" else "")
         if path:
             self.add_item("app", Path(path).stem, os.path.normpath(path))
 

@@ -415,7 +415,7 @@ class SettingsView(FeaturePage):
         self.greeting_box = QCheckBox(tr("Begrüßung und Spruch beim Entsperren zeigen"))
         self.greeting_box.toggled.connect(lambda on: self._save("greeting", on))
         start.body.addWidget(self.greeting_box)
-        self.autostart_box = QCheckBox(tr("Mit Windows starten"))
+        self.autostart_box = QCheckBox(tr("Mit Windows starten") if autostart.WINDOWS_LABEL else tr("Beim Anmelden starten"))
         self.autostart_box.setToolTip(tr("Trägt Compago in den Windows-Autostart ein (nur für dich, ohne Adminrechte)."))
         self.autostart_box.toggled.connect(self.set_autostart)
         self.autostart_box.setVisible(autostart.supported())

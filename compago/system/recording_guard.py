@@ -13,7 +13,6 @@ a second, sharper one when space is really low.
 """
 
 import configparser
-import os
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -21,13 +20,16 @@ from pathlib import Path
 import psutil
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from . import desktop
 from .gpu import GpuMonitor
 from compago.i18n import tr
 
 CHECK_MS = 15_000
 RECORDERS = {"obs64.exe": "OBS", "obs32.exe": "OBS", "obs.exe": "OBS",
              "streamlabs obs.exe": "Streamlabs", "streamlabs desktop.exe": "Streamlabs",
-             "xsplit.core.exe": "XSplit", "bandicam.exe": "Bandicam", "bdcam.exe": "Bandicam"}
+             "xsplit.core.exe": "XSplit", "bandicam.exe": "Bandicam", "bdcam.exe": "Bandicam",
+             # v0.65 Linux and macOS: OBS' process is just "obs"; Streamlabs Desktop exists for macOS
+             "obs": "OBS", "streamlabs desktop": "Streamlabs"}
 FREE_CHOICES = (10, 20, 50, 100)            # GB
 HEAT_CHOICES = (75, 80, 85, 90)             # °C
 
@@ -62,7 +64,7 @@ def _read_ini(path):
 
 def obs_record_folder(appdata=None):
     """OBS' recording folder from its own settings (read only), or None."""
-    root = Path(appdata or os.environ.get("APPDATA", "")) / "obs-studio"
+    root = (Path(appdata) if appdata else desktop.config_dir()) / "obs-studio"   # ~/.config/obs-studio on Linux
     glob = _read_ini(root / "global.ini")
     if glob is None:
         return None
@@ -83,8 +85,10 @@ def record_folder():
     folder = obs_record_folder()
     if folder and Path(folder).exists():
         return folder
-    videos = Path.home() / "Videos"
-    return str(videos if videos.exists() else Path.home())
+    for videos in (Path.home() / "Videos", Path.home() / "Movies"):          # macOS: Movies
+        if videos.exists():
+            return str(videos)
+    return str(Path.home())
 
 
 def free_gb(folder):
