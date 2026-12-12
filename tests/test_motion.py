@@ -245,6 +245,43 @@ class MotionTest(_Window):
         if picture.rect().contains(double):
             self.assertLess(picture.pixelColor(double).lightness(), 120)
 
+    def test_arrived_parts_are_live_at_once(self):
+        """v0.65.4: a part that has arrived is handed back to the real page (no 1 s wait)."""
+        task_store.add_task("A", self.db)
+        self.shell.show_view("time")
+        for _ in range(60):
+            QTest.qWait(30)
+            if not self.covers():
+                break
+        self.shell.show_view("home")
+        cover = self.covers()[0]
+        self.assertGreater(len(cover.parts), 3)
+        cover._step(0.45)                          # the first parts are there, the last still glide
+        self.assertIn(0, cover.handed)
+        self.assertNotIn(max(step for _, step in cover.parts), cover.handed)
+        first = next(region for region, step in cover.parts if step == 0)
+        self.assertTrue(cover.mask().intersected(first).isEmpty())   # the real page shows there
+        start = time.perf_counter()
+        while self.covers() and time.perf_counter() - start < 3:
+            QTest.qWait(10)
+        self.assertLess(time.perf_counter() - start, 0.6 / theme.MOTION_SPEED)
+        self.assertFalse(motion.busy())
+
+    def test_a_click_ends_the_glide(self):
+        self.shell.show_view("tasks")
+        self.assertEqual(len(self.covers()), 1)
+        QTest.mousePress(self.window.pages["tasks"], Qt.LeftButton, pos=QPoint(5, 5))
+        self.assertEqual(self.covers(), [])        # at once, not after the animation
+        QTest.mouseRelease(self.window.pages["tasks"], Qt.LeftButton, pos=QPoint(5, 5))
+        self.shell.show_view("ideas")
+        self.assertEqual(len(self.covers()), 1)
+        QTest.keyClick(self.window.pages["ideas"], Qt.Key_Shift)
+        self.assertEqual(self.covers(), [])
+
+    def test_whole_glide_stays_short(self):
+        steps = motion.MAX_STAGGER * motion.STAGGER_MS
+        self.assertLessEqual(steps, 200)           # the last card is not held back for long
+
     def test_rules_from_the_tutorials(self):
         self.assertLess(motion.travel_ms(50), motion.travel_ms(400))  # further = longer …
         self.assertLessEqual(motion.travel_ms(5000), 300)             # … but never long

@@ -8,11 +8,14 @@ docs/research/smooth-animation.md.
 - `reveal` lets a whole page glide in. The page is drawn ONCE into a picture; only that
   picture moves, on an opaque cover. Fading the real page would redraw every glass panel
   on every frame – that is what made such effects stutter.
+- v0.65.4 (Kilian: buttons only react after ~1 s on a new page): the cover hands every part
+  back to the real page the moment it has arrived (no visible step left), so hover and press
+  work there at once; a click, key or scroll ends the whole glide at once.
 """
 
 import time
 
-from PySide6.QtCore import QEasingCurve, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QPainter, QPixmap, QRegion
 from shiboken6 import isValid
 from PySide6.QtWidgets import QWidget
@@ -21,8 +24,9 @@ from . import theme
 
 PRESS_MS, HOVER_MS, LEAVE_MS, SMALL_MS, DATA_MS = 70, 110, 140, 150, 500
 PAGE_MS = 420                   # one part of a page (v0.64.4, Kilian: "langsamer wie bei Apple")
-STAGGER_MS = 55                 # each further card starts this much later …
-MAX_STAGGER = 6                 # … but never more than this many steps
+STAGGER_MS = 45                 # each further card starts this much later …
+MAX_STAGGER = 4                 # … but never more than this many steps (v0.65.4: was 55 × 6)
+HANDOVER = 0.985                # a part this far in is handed to the real page (< 0.5 px and 1.5 % left)
 RISE_PX = 24
 
 
@@ -206,6 +210,8 @@ class _Cover(QWidget):
         self.raise_()
         steps = max(step for _, step in self.parts)
         self.total = PAGE_MS + steps * STAGGER_MS
+        self.handed, self.ended = set(), False             # steps the real page shows again
+        QGuiApplication.instance().installEventFilter(self)  # a click, key or scroll ends the glide
         linear = QEasingCurve(QEasingCurve.Linear)           # the clock; every part has its own curve
         animate(self, "reveal", 0.0, 1.0, self.total, self._step, linear, self._end)
 
@@ -237,9 +243,41 @@ class _Cover(QWidget):
 
     def _step(self, value):
         self.progress = value
+        arrived = {step for _, step in self.parts if self.part_progress(step) >= HANDOVER}
+        if arrived != self.handed:
+            self.handed = arrived
+            waiting = QRegion()
+            for region, step in self.parts:
+                if step not in arrived:
+                    waiting += region
+            if waiting.isEmpty():                  # everything arrived: the page is fully live
+                self._end()
+                return
+            self.setMask(waiting)                  # arrived parts: the real page shows through
         self.update()
 
+    def eventFilter(self, obj, event):
+        try:
+            if (not self.ended and event.type() in self._INPUT and isinstance(obj, QWidget)
+                    and obj.window() is self.window()):
+                self._end()                        # the user acts: show the real page now
+        except RuntimeError:                       # never let an exception out of a Qt override
+            pass
+        return False
+
+    _INPUT = (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick, QEvent.Wheel, QEvent.KeyPress)
+
     def _end(self):
+        if self.ended:
+            return
+        self.ended = True
+        app = QGuiApplication.instance()
+        if app is not None:
+            app.removeEventFilter(self)
+        anim = self.__dict__.get("_animations", {}).pop("reveal", None)
+        if anim is not None and isValid(anim):
+            anim.stop()                            # off the frame clock at once (busy() is False)
+            anim.deleteLater()
         self.hide()
         self.deleteLater()
 
@@ -253,7 +291,7 @@ class _Cover(QWidget):
             by_step[step] = by_step.get(step, QRegion()) + region
         for step, region in by_step.items():
             done = self.part_progress(step)
-            if done <= 0.0:
+            if done <= 0.0 or step in self.handed:
                 continue
             shift = round(RISE_PX * theme.MOTION_AMOUNT * (1 - done))
             p.setClipRegion(region.translated(0, shift))
@@ -269,8 +307,7 @@ def reveal(widget):
         return None
     parent = widget.parentWidget()
     for old in parent.findChildren(_Cover, "motionCover", Qt.FindDirectChildrenOnly):
-        old.hide()
-        old.deleteLater()
+        old._end()
     if widget.layout() is not None:
         widget.layout().activate()
     return _Cover(widget, backdrop)
