@@ -457,6 +457,39 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
     _paint_surface(painter, path, g, radius, tint, glow)
 
 
+def paint_wash(painter, rect, radius, color):
+    """A soft light in `color`: strong in the top-left corner, gone by two thirds of the card, a faint
+    echo from the bottom right and an edge that is brightest on top. Kilian (12.12.2026): "mehr
+    Farbverlauf" – the colour lives in the cards, the background stays neutral graphite."""
+    path = QPainterPath()
+    path.addRoundedRect(rect, radius, radius)
+    painter.save()
+    painter.setRenderHint(QPainter.Antialiasing)
+    wash = QLinearGradient(rect.topLeft(), rect.bottomRight())
+    for at, alpha in ((0.0, 64), (0.35, 22), (0.7, 0)):
+        c = QColor(color)
+        c.setAlpha(alpha)
+        wash.setColorAt(at, c)
+    painter.fillPath(path, wash)
+    glow = QRadialGradient(rect.bottomRight(), max(rect.width(), rect.height()) * 0.6)
+    for at, alpha in ((0.0, 26), (1.0, 0)):
+        c = QColor(color)
+        c.setAlpha(alpha)
+        glow.setColorAt(at, c)
+    painter.fillPath(path, glow)
+    edge = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+    top = QColor(color)
+    top.setAlpha(90)
+    end = QColor(color)
+    end.setAlpha(0)
+    edge.setColorAt(0.0, top)
+    edge.setColorAt(0.5, end)
+    painter.setPen(QPen(QBrush(edge), 1))
+    painter.setBrush(Qt.NoBrush)
+    painter.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+    painter.restore()
+
+
 _surfaces = OrderedDict()       # key -> QPixmap, oldest first
 _surface_bytes = 0
 SURFACE_BUDGET = 64 * 1024 * 1024
@@ -544,6 +577,7 @@ class GlassFrame(QFrame):
         self._hover = 0.0
         self._hoverable = False
         self.shimmer_always = False             # start/lock screen: the edge light never stops
+        self.wash = None                        # v0.65.1: a colour that lights the card from the top left
 
     def set_hoverable(self, on=True):
         """Light up softly under the mouse (for things that can be clicked)."""
@@ -596,10 +630,18 @@ class GlassFrame(QFrame):
         self._glow = on
         self.update()
 
+    def set_wash(self, color):
+        """Light the card in its own colour (Apple's widgets: each kind of thing has a colour)."""
+        self.wash = QColor(color) if color else None
+        self.update()
+
     def paintEvent(self, event):
         painter = QPainter(self)
         paint_glass(painter, self, radius=self._radius, tint=self._tint,
                     glow=self._glow, shadow=self._shadow, behind=self._behind)
+        if self.wash is not None:
+            m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
+            paint_wash(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, self.wash)
         if self._hover:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             painter.setPen(QPen(theme.ink(int(70 * self._hover)), 1))

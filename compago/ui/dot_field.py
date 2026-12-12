@@ -60,7 +60,7 @@ def _mix(a, b, t):
                   round(a.blue() + (b.blue() - a.blue()) * t))
 
 
-def _vivid(color):
+def vivid(color):
     """A richer version of a pale colour for light washes (sage #D5E3BE -> a fuller green)."""
     c = QColor(color)
     h, sat, light, _ = c.getHsl()
@@ -196,7 +196,7 @@ class DotField(QWidget):
 
         # 1 · views, the large widget with the dot chart
         data = views()
-        r = self._card(p, big, 0, _vivid(accent))
+        r = self._card(p, big, 0, vivid(accent))
         self._label(p, r, accent, tr("Aufrufe"), tr("Letzte 30 Tage"))
         count = round(sum(data) * _phase(self.progress, 0.05, 0.75))
         self._figure(p, r.left() + 20, r.top() + 92, locale.toString(count), tr("Aufrufe"))

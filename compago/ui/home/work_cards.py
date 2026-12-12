@@ -422,19 +422,19 @@ class FirstStepsCard(Card):
 
     def __init__(self):
         super().__init__(tr("Erste Schritte"))
-        self.title_label.setObjectName("sectionLabel")
         self.count_label = label("", "dim")
         self.header.addWidget(self.count_label)
         self.intro = label("", "muted", wrap=True)
         self.body.addWidget(self.intro)
         self.grid = QGridLayout()
-        self.grid.setHorizontalSpacing(8)
-        self.grid.setVerticalSpacing(4)
+        self.grid.setHorizontalSpacing(12)
+        self.grid.setVerticalSpacing(2)
         self.body.addLayout(self.grid)
         self.buttons = {}
         for i, (key, _title, _hint) in enumerate(first_steps.STEPS):
-            b = button("", "ghostButton")
+            b = button("", "stepRow")
             b.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+            b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda checked=False, k=key: self.run(k))
             self.grid.addWidget(b, i // 2, i % 2)
             self.buttons[key] = b
@@ -456,7 +456,7 @@ class FirstStepsCard(Card):
         self.hide_button.setText(tr("Schließen") if finished else tr("Ausblenden"))
         for key, title, hint, ok in steps:
             b = self.buttons[key]
-            b.setText(("✓  " if ok else "○  ") + title)
+            b.setText(("✓   " if ok else "○   ") + title)
             b.setToolTip(hint)
             b.setProperty("done", ok)
             b.setEnabled(not ok)

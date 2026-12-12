@@ -480,11 +480,11 @@ QFrame#glassCard, QFrame#commandPopup {{
     background: transparent;
     border: none;
 }}
-QLabel#cardTitle {{
-    font-size: 11px;
+QLabel#cardTitle {{                /* v0.65.1: Apple-style widget title, sentence case, no tracking */
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 1.5px;
-    color: {LABEL_HEX};
+    letter-spacing: 0px;
+    color: {TEXT_HEX};
 }}
 QLabel#bigMuted {{
     font-size: 17px;
@@ -779,10 +779,10 @@ QLabel#wsActive {{
     font-size: 12px;
     color: {MUTED_HEX};
 }}
-QPushButton#wsStart {{                  /* secondary: clear glass pill */
+QPushButton#wsStart {{                  /* secondary: clear glass, rounded rectangle (v0.65.1) */
     background: {GLASS_CTRL};
     border: 1px solid {GLASS_LINE_STRONG};
-    border-radius: 18px;
+    border-radius: 12px;
     padding: 0;
     font-size: 13px;
     font-weight: 600;
@@ -861,10 +861,28 @@ QPushButton#colorDot:checked {{
     border: 2px solid {BRIGHT_HEX};
 }}
 QLabel#sectionLabel {{
-    font-size: 11px;
+    font-size: 15px;
     font-weight: 600;
-    letter-spacing: 1.2px;
-    color: {LABEL_HEX};
+    letter-spacing: 0px;
+    color: {TEXT_HEX};
+}}
+QPushButton#stepRow {{                 /* v0.65.1: "Erste Schritte" as a list, not a wall of pills */
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 0 12px;
+    min-height: 40px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 400;
+    color: {TEXT_HEX};
+}}
+QPushButton#stepRow:hover {{
+    background: {GLASS_CTRL_HOVER};
+}}
+QPushButton#stepRow:disabled {{
+    background: transparent;
+    color: {DIM_HEX};
 }}
 QLabel#ringLabel {{
     font-size: 12px;

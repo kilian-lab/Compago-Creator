@@ -214,7 +214,7 @@ class BoardTest(unittest.TestCase):
         w["config"] = dialog.config()
         self.board.save()
         card = self.card("text")
-        self.assertEqual((card.title_label.text(), card.text.text()), ("MOTTO", "Einfach machen"))
+        self.assertEqual((card.title_label.text(), card.text.text()), ("Motto", "Einfach machen"))
         for i in range(6):
             task_store.add_task(f"T{i}", self.db, due_date=date.today().isoformat())
         self.board.add_widget("tasks")

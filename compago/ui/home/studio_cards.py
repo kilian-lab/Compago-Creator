@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QPushButton, QVB
 from ...core import platforms
 from ...storage import post_store, stats_store
 from .. import motion, theme
+from ..dot_field import vivid
 from ..glass import GlassFrame
 from ..widgets import charts
 from ..widgets.common import Card, button, label
@@ -216,6 +217,7 @@ class KpiCard(Card):
     feature_requested = Signal(str)
     PARTS = (("followers", tr("Follower")), ("views", tr("Aufrufe")),
              ("published", tr("Veröffentlicht")), ("planned", tr("Geplant")))
+    WASHES = {"followers": "#64D2FF", "views": "accent", "published": "#30D158", "planned": "#FF9F0A"}
 
     def __init__(self):
         super().__init__(tr("Kennzahlen"))
@@ -227,6 +229,8 @@ class KpiCard(Card):
         self.tiles, self.lifts = {}, []
         for key, title in self.PARTS:
             tile = KpiTile(title)
+            wash = self.WASHES[key]
+            tile.set_wash(vivid(theme.ACCENT_HEX) if wash == "accent" else wash)
             tile.clicked.connect(lambda k=key: self._open(k))
             self.tiles[key] = tile
             self.lifts.append(Lift(tile))
@@ -341,7 +345,10 @@ class HeroCard(Card):
         left.addLayout(pill_row)
         self.headline = QLabel("")
         self.headline.setWordWrap(True)
-        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(28)}px; font-weight: 600;")
+        heading = theme.opt("heading_font")
+        family = f'font-family: "{heading}";' if heading else ""
+        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(26)}px;"
+                                    f" font-weight: 600; {family}")
         left.addWidget(self.headline)
         self.line = QLabel("")
         self.line.setWordWrap(True)

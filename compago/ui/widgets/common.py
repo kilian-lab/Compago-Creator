@@ -138,7 +138,7 @@ class FeaturePage(QWidget):
 
 
 class Card(GlassFrame):
-    """Glass panel with a small uppercase title row.
+    """Glass panel with a title row (sentence case since v0.65.1, like Apple's widget titles).
 
     Subclasses add their content to `self.body`; extra header widgets (buttons,
     counters) go into `self.header` after the stretch.
@@ -152,7 +152,7 @@ class Card(GlassFrame):
         self.body.setSpacing(12)
         self.header = QHBoxLayout()
         self.header.setSpacing(8)
-        self.title_label = label(title.upper(), "cardTitle")
+        self.title_label = label(title, "cardTitle")
         self.header.addWidget(self.title_label)
         self.header.addStretch()
         self.body.addLayout(self.header)
