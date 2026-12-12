@@ -44,10 +44,12 @@ class BundledFontTest(unittest.TestCase):
             page = AppearanceView(Path(tmp) / "t.db")
             combos = [c for c in page.findChildren(QComboBox) if c.findData("Monocraft") >= 0]
             self.assertTrue(combos)
-            for combo in combos:
-                self.assertEqual(combo.itemData(1), "Monocraft")
-                self.assertEqual(combo.itemText(1), "Monocraft (Minecraft)")
-                self.assertEqual(combo.findData("Monocraft"), 1)        # not listed twice
+            for combo in combos:                                       # v0.65.1: Geist, Monocraft, Unbounded
+                bundled = [combo.itemData(i) for i in (1, 2, 3)]
+                self.assertEqual(sorted(bundled), ["Geist", "Monocraft", "Unbounded"])
+                i = combo.findData("Monocraft")
+                self.assertEqual(combo.itemText(i), "Monocraft (Minecraft)")
+                self.assertEqual([combo.itemData(k) for k in range(combo.count())].count("Monocraft"), 1)
             page.deleteLater()
 
 
