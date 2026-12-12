@@ -39,7 +39,7 @@ PRESETS = {
         "blobs": ["#FFFFFF:5", "#8E8E94:10", "#2A2A2D:22", "accent:5"],
         # v0.64.4 (Kilian picked it): Unbounded for headings and big figures, Geist for text,
         # both bundled (assets/fonts, SIL OFL). A font chosen in Darstellung still wins.
-        "preset_options": {"font": "Geist", "heading_font": "Unbounded"}}},
+        "preset_options": {"font": "Geist", "heading_font": "Unbounded", "rail_icon": 20}}},
     # Phase 54: light grey base, white glass cards, dark text and a dark grey accent
     "grey_white": {"label": tr("Grau-Weiß"), "tokens": {
         "accent": "#2E3136", "bg": "#E4E5E8", "text": "#1C1E22", "muted": "#555860", "label": "#62656C",

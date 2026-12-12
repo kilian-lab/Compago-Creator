@@ -284,6 +284,7 @@ class AppShell(QWidget):
         if key in self.CACHED_PAGES:
             self._shown_stamp[key] = self._stamp()
         self._light_page(key, page)
+        motion.glide_groups(page)
         self.views.setCurrentWidget(page)
         self.rail.set_current(key)
         if changed:

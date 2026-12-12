@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QButtonGroup, QFrame, QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from . import brand, motion, theme
+from . import brand, motion, symbols, theme
 from .glass import paint_glass
 from .pills import make_pill
 from .widgets.common import button, label
@@ -13,7 +13,7 @@ from compago import APP_NAME
 
 RAIL_WIDTH = 76
 CAPSULE_X = 10        # gap between the window edge and the glass capsule
-ICON_PX = 36          # drawn at 2x for sharpness, shown at 18 px
+ICON_PX = 40          # drawn at 2x for sharpness, shown at 20 px
 
 
 def _icon(draw):
@@ -26,7 +26,8 @@ def _icon(draw):
         pix.fill(Qt.transparent)
         p = QPainter(pix)
         p.setRenderHint(QPainter.Antialiasing)
-        draw(p, ICON_PX, color)
+        # v0.65.3: the chosen page shows the filled symbol, the others the line one (like SF Symbols)
+        (getattr(draw, "filled", draw) if state == QIcon.On else draw)(p, ICON_PX, color)
         p.end()
         icon.addPixmap(pix, QIcon.Normal, state)
     return icon
@@ -146,6 +147,7 @@ class Rail(QFrame):
         self.pillars = {f.id: f.pillar for f in features}
         self.group_lines = []                  # Phase 55: lines between Erstellen / Verwalten / Wachsen
         for key, tip, draw in entries:
+            draw = symbols.for_feature(key) or draw
             btn = _RailButton()
             btn.setObjectName("railButton")
             make_pill(btn)                       # Phase 53b: round rail buttons

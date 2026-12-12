@@ -312,7 +312,7 @@ class MotionTest(_Window):
                                           "item_type": None, "item_id": None})
         toast = self.shell.toast
         self.assertTrue(toast.isVisible())
-        end = toast.parentWidget().width() - toast.width() - 28
+        end = toast.parentWidget().width() - toast.width() - 20          # v0.65.3: top right
         for _ in range(60):
             QTest.qWait(20)
             if toast.x() == end:

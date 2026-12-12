@@ -123,7 +123,8 @@ class Notifier(QObject):
 
 
 class Toast(GlassFrame):
-    """Glass card in the bottom-right corner of the window. Click opens the item."""
+    """Glass card in the top-right corner of the window, like a macOS notification (v0.65.3; it used to
+    sit bottom right, over the content). Click opens the item."""
     clicked = Signal(dict)
 
     def __init__(self, parent):
@@ -169,13 +170,13 @@ class Toast(GlassFrame):
         self.body.setText(row["body"])
         self.adjustSize()
         parent = self.parentWidget()
-        end = QPoint(parent.width() - self.width() - 28, parent.height() - self.height() - 28)
+        end = QPoint(parent.width() - self.width() - 20, 20)
         arriving = not self.isVisible()
         self.move(QPoint(parent.width(), end.y()) if arriving and motion.enabled() else end)
         self.show()
         self.raise_()
         if arriving:                                   # glides in from the right
-            motion.animate(self, "slide", self.pos(), end, 280, self.move)
+            motion.animate(self, "slide", self.pos(), end, motion.SPRING_MS, self.move, motion.SPRING)
         self._hide.start(TOAST_MS)
 
     def _leave(self):

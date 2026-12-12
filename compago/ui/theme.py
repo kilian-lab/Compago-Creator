@@ -357,6 +357,13 @@ QPushButton#chip:checked {{
     border: 1px solid rgba({ACCENT_RGB}, 200);
     color: {BRIGHT_HEX};
 }}
+QPushButton#chip[glide="true"], QPushButton#chip[glide="true"]:checked {{   /* the pill slides under it */
+    background: transparent;
+    border: 1px solid transparent;
+}}
+QPushButton#chip[glide="true"]:hover {{
+    background: {GLASS_CTRL};
+}}
 
 /* plain text buttons such as "Zurück" */
 QPushButton#textButton {{
@@ -844,6 +851,10 @@ QPushButton#settingsNav:checked {{
     border: 1px solid rgba({ACCENT_RGB}, 90);
     color: {BRIGHT_HEX};
 }}
+QPushButton#settingsNav[glide="true"]:checked {{
+    background: transparent;
+    border: 1px solid transparent;
+}}
 QLabel#statValue {{                      /* big numbers in "Deine Bilanz" */
     font-size: 24px;
     font-weight: 600;
@@ -1193,11 +1204,28 @@ QFrame#dayCell {{
 QFrame#dayCell[other="true"] {{
     background: transparent;
 }}
-QFrame#dayCell[today="true"] {{
-    border: 1px solid rgba({ACCENT_RGB}, 170);
+QFrame#dayCell[today="true"] {{         /* v0.65.3: the red circle marks today, the cell stays calm */
+    background: rgba(255, 255, 255, 14);
 }}
 QFrame#dayCell[selected="true"] {{
     background: rgba(255, 255, 255, 22);
+}}
+QLabel#emptyTitle {{                   /* v0.65.3: an empty list, Apple style */
+    font-size: 17px;
+    font-weight: 600;
+    color: {TEXT_HEX};
+    background: transparent;
+}}
+QLabel#emptyText {{
+    font-size: 13px;
+    color: {MUTED_HEX};
+    background: transparent;
+}}
+QLabel#dayNumber[today="true"] {{      /* v0.65.3: Apple Calendar's red circle */
+    background: #FF453A;
+    color: #FFFFFF;
+    border-radius: 12px;
+    font-weight: 700;
 }}
 QLabel#dayNumber {{
     font-size: 12px;

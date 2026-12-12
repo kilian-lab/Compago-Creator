@@ -13,10 +13,11 @@ docs/research/smooth-animation.md.
   work there at once; a click, key or scroll ends the whole glide at once.
 """
 
+import math
 import time
 
-from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QGuiApplication, QPainter, QPixmap, QRegion
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPen, QPixmap, QRegion
 from shiboken6 import isValid
 from PySide6.QtWidgets import QWidget
 
@@ -40,6 +41,20 @@ ENTER = _bezier(0.16, 1.0, 0.3, 1.0)          # steep start, long glide
 EXIT = QEasingCurve(QEasingCurve.InCubic)     # starts calm, then gets out of the way
 NUDGE = QEasingCurve(QEasingCurve.OutBack)    # goes a hair too far and comes back
 NUDGE.setOvershoot(0.7)
+
+
+def _spring(t):
+    """A damped spring like SwiftUI's default (v0.65.3, Kilian: "mehr Apple Motion"): it settles with
+    about 3 % overshoot instead of stopping dead. Damping ratio ~0.75, starts with no speed."""
+    if t >= 1.0:
+        return 1.0
+    return 1.0 - math.exp(-9.0 * t) * (math.cos(8.0 * t) + 9.0 / 8.0 * math.sin(8.0 * t))
+
+
+SPRING = QEasingCurve(QEasingCurve.Custom)
+SPRING.setCustomType(_spring)
+SPRING_MS = 520
+SCALE_FROM = 0.965              # a card grows into place from just under its size, like on iOS
 
 
 def travel_ms(pixels):
@@ -241,6 +256,9 @@ class _Cover(QWidget):
         t = (self.progress * self.total - step * STAGGER_MS) / PAGE_MS
         return ENTER.valueForProgress(min(1.0, max(0.0, t)))
 
+    def _raw(self, step):
+        return (self.progress * self.total - step * STAGGER_MS) / PAGE_MS
+
     def _step(self, value):
         self.progress = value
         arrived = {step for _, step in self.parts if self.part_progress(step) >= HANDOVER}
@@ -286,17 +304,108 @@ class _Cover(QWidget):
         offset = self.mapTo(self.backdrop, QPoint(0, 0))
         area = QRect(offset, self.size())
         p.drawPixmap(self.rect(), self.backdrop.still(), area)
-        by_step = {}
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
         for region, step in self.parts:
-            by_step[step] = by_step.get(step, QRegion()) + region
-        for step, region in by_step.items():
             done = self.part_progress(step)
             if done <= 0.0 or step in self.handed:
                 continue
-            shift = round(RISE_PX * theme.MOTION_AMOUNT * (1 - done))
-            p.setClipRegion(region.translated(0, shift))
-            p.setOpacity(done)
-            p.drawPixmap(QPointF(0, shift), self.picture)
+            shift = RISE_PX * theme.MOTION_AMOUNT * (1 - done)
+            p.save()
+            p.setOpacity(min(1.0, done * 1.4))
+            if step:                                        # a card: rise and grow from its centre
+                springy = SPRING.valueForProgress(min(1.0, max(0.0, self._raw(step))))
+                scale = SCALE_FROM + (1 - SCALE_FROM) * springy
+                c = region.boundingRect().center()
+                p.translate(c.x(), c.y() + shift)
+                p.scale(scale, scale)
+                p.translate(-c.x(), -c.y())
+            else:
+                p.translate(0, shift)
+            p.setClipRegion(region)
+            p.drawPixmap(QPointF(0, 0), self.picture)
+            p.restore()
+
+
+class Glider(QWidget):
+    """The lit pill of a segmented control that slides to the chosen button (like a UISegmentedControl)
+    instead of jumping. It sits under the buttons; their own checked look is turned off."""
+
+    def __init__(self, buttons, radius):
+        parent = buttons[0].parentWidget()
+        super().__init__(parent)
+        self.setObjectName("glider")
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.buttons, self.radius = buttons, radius
+        self.rect_now = None
+        for b in buttons:
+            b.setProperty("glide", True)
+            b.style().unpolish(b)
+            b.style().polish(b)
+            b.toggled.connect(lambda on, b=b: on and self.go(b))
+            b.installEventFilter(self)
+        self.lower()
+        self.show()
+        QTimer.singleShot(0, lambda: self.go(None, jump=True))
+
+    def target(self):
+        self.buttons = [b for b in self.buttons if isValid(b)]       # a refilled row deletes its buttons
+        b = next((b for b in self.buttons if b.isChecked() and b.isVisible()), None)
+        return QRect(b.geometry()) if b is not None else None
+
+    def eventFilter(self, obj, event):
+        if event.type() in (event.Type.Move, event.Type.Resize, event.Type.Show, event.Type.Hide):
+            QTimer.singleShot(0, lambda: self.go(None, jump=True))
+        return False
+
+    def go(self, _button, jump=False):
+        if not isValid(self):
+            return
+        end = self.target()
+        if end is None:
+            self.rect_now = None
+            self.update()
+            return
+        self.setGeometry(self.parentWidget().rect())
+        self.lower()
+        start = self.rect_now
+        if jump or start is None or not enabled():
+            self.rect_now = end
+            self.update()
+            return
+
+        def step(k):
+            self.rect_now = QRect(round(start.x() + (end.x() - start.x()) * k),
+                                  round(start.y() + (end.y() - start.y()) * k),
+                                  round(start.width() + (end.width() - start.width()) * k),
+                                  round(start.height() + (end.height() - start.height()) * k))
+            self.update()
+        animate(self, "slide", 0.0, 1.0, SPRING_MS, step, SPRING)
+
+    def paintEvent(self, event):
+        if self.rect_now is None:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect_now).adjusted(0.5, 0.5, -0.5, -0.5)
+        radius = min(self.radius, r.height() / 2)
+        fill = QColor(theme.ACCENT_HEX)
+        fill.setAlpha(46)
+        line = QColor(theme.ACCENT_HEX)
+        line.setAlpha(200)
+        p.setBrush(fill)
+        p.setPen(QPen(line, 1))
+        p.drawRoundedRect(r, radius, radius)
+
+
+def glide_groups(page):
+    """Give every exclusive group of chips (or settings sections) on `page` a sliding pill."""
+    from PySide6.QtWidgets import QButtonGroup
+    for group in page.findChildren(QButtonGroup):
+        buttons = [b for b in group.buttons() if b.objectName() in ("chip", "settingsNav")]
+        if (len(buttons) < 2 or not group.exclusive() or getattr(group, "_glider", None) is not None
+                or len({b.parentWidget() for b in buttons}) != 1):
+            continue
+        group._glider = Glider(buttons, 14)
 
 
 def reveal(widget):

@@ -105,6 +105,9 @@ class IdeasView(FeaturePage):
         self.list.customContextMenuRequested.connect(self._open_menu)
         self.list.itemDoubleClicked.connect(lambda item: self.edit(item.data(Qt.UserRole)))
         card.body.addWidget(self.list, 1)
+        from ...ui import symbols
+        symbols.empty_state(self.list, "lightbulb", tr("Noch keine Ideen"),
+                            tr("Schreib oben einfach los – Enter speichert die Idee"))
         self.empty = label("", "dim")
         card.body.addWidget(self.empty)
         row = QHBoxLayout()
@@ -189,7 +192,7 @@ class IdeasView(FeaturePage):
             self.list.addItem(item)
         self.info_label.setText(tr("1 Idee") if len(ideas) == 1 else tr("{n} Ideen", n=len(ideas)))
         self.empty.setText("" if shown else tr("Hier ist noch keine Idee."))
-        self.empty.setVisible(not shown)
+        self.empty.setVisible(False)                 # v0.65.3: the empty state in the list says it
 
     def open_item(self, idea_id):
         i = store.get_item(idea_id, self._db)

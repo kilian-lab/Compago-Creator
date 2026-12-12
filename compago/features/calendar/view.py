@@ -165,6 +165,10 @@ class DayCell(QFrame):
         col.setContentsMargins(8, 6, 8, 6)
         col.setSpacing(2)
         head = label(f"{cal.WEEKDAYS[day.weekday()][:2]} {day.day}." if tall else str(day.day), "dayNumber")
+        if day == date.today() and not tall:          # v0.65.3: today's number in a red circle, like Apple
+            head.setProperty("today", True)
+            head.setFixedSize(24, 24)
+            head.setAlignment(Qt.AlignCenter)
         col.addWidget(head)
         entries = view.entries.get(day, [])
         limit = len(entries) if tall else MAX_IN_CELL
