@@ -457,7 +457,7 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
     _paint_surface(painter, path, g, radius, tint, glow)
 
 
-def paint_wash(painter, rect, radius, color):
+def paint_wash(painter, rect, radius, color, strength=1.0):
     """A soft light in `color`: strong in the top-left corner, gone by two thirds of the card, a faint
     echo from the bottom right and an edge that is brightest on top. Kilian (12.12.2026): "mehr
     Farbverlauf" – the colour lives in the cards, the background stays neutral graphite."""
@@ -468,18 +468,18 @@ def paint_wash(painter, rect, radius, color):
     wash = QLinearGradient(rect.topLeft(), rect.bottomRight())
     for at, alpha in ((0.0, 64), (0.35, 22), (0.7, 0)):
         c = QColor(color)
-        c.setAlpha(alpha)
+        c.setAlpha(round(alpha * strength))
         wash.setColorAt(at, c)
     painter.fillPath(path, wash)
     glow = QRadialGradient(rect.bottomRight(), max(rect.width(), rect.height()) * 0.6)
     for at, alpha in ((0.0, 26), (1.0, 0)):
         c = QColor(color)
-        c.setAlpha(alpha)
+        c.setAlpha(round(alpha * strength))
         glow.setColorAt(at, c)
     painter.fillPath(path, glow)
     edge = QLinearGradient(rect.topLeft(), rect.bottomLeft())
     top = QColor(color)
-    top.setAlpha(90)
+    top.setAlpha(round(90 * strength))
     end = QColor(color)
     end.setAlpha(0)
     edge.setColorAt(0.0, top)
@@ -578,6 +578,7 @@ class GlassFrame(QFrame):
         self._hoverable = False
         self.shimmer_always = False             # start/lock screen: the edge light never stops
         self.wash = None                        # v0.65.1: a colour that lights the card from the top left
+        self.wash_strength = 1.0                # pages with many cards light them a little softer
 
     def set_hoverable(self, on=True):
         """Light up softly under the mouse (for things that can be clicked)."""
@@ -630,9 +631,10 @@ class GlassFrame(QFrame):
         self._glow = on
         self.update()
 
-    def set_wash(self, color):
+    def set_wash(self, color, strength=1.0):
         """Light the card in its own colour (Apple's widgets: each kind of thing has a colour)."""
         self.wash = QColor(color) if color else None
+        self.wash_strength = strength
         self.update()
 
     def paintEvent(self, event):
@@ -641,7 +643,10 @@ class GlassFrame(QFrame):
                     glow=self._glow, shadow=self._shadow, behind=self._behind)
         if self.wash is not None:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
-            paint_wash(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, self.wash)
+            area = max(1, self.width() * self.height())
+            softer = min(1.0, (460 * 460 / area) ** 0.5)       # a big panel would turn into a colour field
+            paint_wash(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, self.wash,
+                       self.wash_strength * softer)
         if self._hover:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             painter.setPen(QPen(theme.ink(int(70 * self._hover)), 1))

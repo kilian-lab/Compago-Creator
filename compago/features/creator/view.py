@@ -81,7 +81,7 @@ class Tile(QWidget):
         col = QVBoxLayout(self)
         col.setContentsMargins(0, 0, 0, 0)
         col.setSpacing(2)
-        col.addWidget(label(title.upper(), "sectionLabel"))
+        col.addWidget(label(title, "sectionLabel"))
         self.value = label("–", "bigName")
         self.detail = label("", "dim", wrap=True)
         col.addWidget(self.value)

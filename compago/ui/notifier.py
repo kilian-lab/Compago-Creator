@@ -164,7 +164,7 @@ class Toast(GlassFrame):
         self.row = row
         category = tr(notification_store.CATEGORY_LABEL.get(row["category"], ""))
         extra = "  ·  " + tr("+{n} weitere", n=self._pending) if self._pending else ""
-        self.meta.setText(f"{category.upper()}{extra}")
+        self.meta.setText(f"{category}{extra}")
         self.title.setText(row["title"])
         self.body.setText(row["body"])
         self.adjustSize()

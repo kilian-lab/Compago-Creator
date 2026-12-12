@@ -8,7 +8,42 @@ from .. import theme
 from ..glass import GlassFrame
 
 
+# v0.65.1: titles and field labels are written normally, not in capitals (Apple style). Many
+# translations are stored in capitals ("TITEL", "COLLECTION"), so they are calmed down here.
+QUIET_CAPS = ("sectionLabel", "cardTitle", "fieldLabel")
+ACRONYMS = {"KI", "AI", "IA", "CPU", "GPU", "RAM", "OBS", "KW", "API", "URL", "CSV", "PDF", "ID", "OK", "TV", "USB"}
+_SMALL_DE = {"du", "dein", "deine", "deinen", "mit", "und", "oder", "von", "vom", "im", "in", "zum", "zur",
+             "der", "die", "das", "den", "pro", "je", "auf", "für", "am", "an", "ab", "bis", "was", "wie",
+             "machst", "zu", "aus", "nach", "bei", "über", "unter", "letzte", "letzten", "nächste", "nächsten"}
+
+
+def calm_caps(text):
+    """'DEIN ZIEL' -> 'Dein Ziel', 'PLATFORMS IN COMPARISON' -> 'Platforms in comparison'.
+    Text that is not all capitals is left alone; acronyms (KI, CPU, OBS) stay as they are."""
+    if not text or not text.isupper():
+        return text
+    from compago import i18n
+    german = i18n.language() == "de"
+
+    def one(part, first):
+        core = part.strip("·:,()+–")
+        if core in ACRONYMS:
+            return part
+        if first or (german and core.lower() not in _SMALL_DE):
+            lead = len(part) - len(part.lstrip("·:,()+–"))
+            return part[:lead] + part[lead:lead + 1] + part[lead + 1:].lower()
+        return part.lower()
+
+    words = []
+    for i, word in enumerate(text.split(" ")):
+        parts = word.split("-")                             # GLAS-STÄRKE -> Glas-Stärke, KI-CHAT -> KI-Chat
+        words.append("-".join(one(p, i == 0 or k > 0) for k, p in enumerate(parts)))
+    return " ".join(words)
+
+
 def label(text, name=None, wrap=False):
+    if name in QUIET_CAPS:
+        text = calm_caps(text)
     lbl = QLabel(text)
     if name:
         lbl.setObjectName(name)

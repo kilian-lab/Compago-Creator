@@ -232,7 +232,7 @@ class FilesView(FeaturePage):
     def show_folder(self, folder):
         self.mode, self.folder = "folder", str(folder)
         self.entries = rules.list_folder(self.folder)
-        self.center_card.title_label.setText(tr("ORDNER"))
+        self.center_card.title_label.setText(tr("Ordner"))
         self._fill_crumbs()
         self._fill_table()
 
@@ -247,7 +247,7 @@ class FilesView(FeaturePage):
             return
         self.mode = "search"
         self.entries = rules.search(self.folder, query)
-        self.center_card.title_label.setText(tr("SUCHE: {query}", query=query.upper()))
+        self.center_card.title_label.setText(tr("Suche") + f": {query}")
         self._fill_table()
 
     def show_collection(self, key="alle"):
@@ -261,7 +261,7 @@ class FilesView(FeaturePage):
             e = rules.entry(r["path"]) or {"path": r["path"], "name": r["name"] + tr(" (fehlt)"), "is_dir": False,
                                            "size": None, "modified": None, "category": r["category"]}
             self.entries.append(e)
-        title = {"alle": tr("SAMMLUNG"), "favoriten": tr("FAVORITEN"), "recent": tr("ZULETZT GEÖFFNET")}.get(key, tr(key).upper())
+        title = {"alle": tr("Sammlung"), "favoriten": tr("Favoriten"), "recent": tr("Zuletzt geöffnet")}.get(key, tr(key))
         self.center_card.title_label.setText(title)
         self._clear_crumbs()
         self._fill_table()

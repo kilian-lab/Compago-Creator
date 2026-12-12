@@ -327,7 +327,7 @@ class PlannerView(FeaturePage):
         for title, items in sections:
             if not items:
                 continue
-            self.schedule.insertWidget(index, label(f"{title.upper()}  ·  {len(items)}", "sectionLabel"))
+            self.schedule.insertWidget(index, label(f"{title}  ·  {len(items)}", "sectionLabel"))
             index += 1
             for post in items:
                 self.schedule.insertWidget(index, self._card(post, show_status=True))

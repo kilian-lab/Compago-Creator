@@ -19,7 +19,7 @@ from ..system.monitor import SystemMonitor
 from ..system.network import NetworkMonitor
 from ..system.processes import ProcessMonitor
 from . import live, motion, theme
-from .glass import find_backdrop
+from .glass import GlassFrame, find_backdrop
 from .home import HomeView
 from .notifier import Notifier, Toast
 from .rail import Rail
@@ -237,6 +237,32 @@ class AppShell(QWidget):
             return HOME
         return next((k for k, page in self.pages.items() if page is self.views.currentWidget()), HOME)
 
+    # v0.65.1: every page has its colour, like Apple's apps (Calendar red, Notes yellow …). Its cards are
+    # lit softly in it; buttons, the rail and the dot field stay Compago sage. "accent" = the sage itself.
+    PAGE_COLORS = {"ideas": "#FFD60A", "planner": "#FF9F0A", "files": "#64D2FF", "tools": "#BF5AF2",
+                   "projects": "#0A84FF", "tasks": "#66D4CF", "calendar": "#FF453A", "focus": "#5E5CE6",
+                   "analytics": "accent", "youtube": "#FF453A", "time": "#40C8E0", "backup": "#30D158",
+                   "quickstart": "accent", "appearance": "accent", "notes": "#FFD60A", "graph": "accent"}
+
+    def _light_page(self, key, page):
+        """Wash the page's outer cards (not cards inside cards) in its colour."""
+        color = self.PAGE_COLORS.get(key)
+        if not color or getattr(page, "_lit", False):
+            return
+        page._lit = True
+        if color == "accent":
+            from .dot_field import vivid
+            color = vivid(theme.ACCENT_HEX)
+        for frame in page.findChildren(GlassFrame):
+            parent, inner = frame.parentWidget(), False
+            while parent is not None and parent is not page:
+                if isinstance(parent, GlassFrame):
+                    inner = True
+                    break
+                parent = parent.parentWidget()
+            if not inner and frame.wash is None:
+                frame.set_wash(color, 0.6)
+
     def show_view(self, key):
         changed = key != self.current_key()
         if changed:
@@ -257,6 +283,7 @@ class AppShell(QWidget):
             page.refresh()                  # data may have changed elsewhere (a new page just loaded it)
         if key in self.CACHED_PAGES:
             self._shown_stamp[key] = self._stamp()
+        self._light_page(key, page)
         self.views.setCurrentWidget(page)
         self.rail.set_current(key)
         if changed:

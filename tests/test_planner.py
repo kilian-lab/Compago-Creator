@@ -37,7 +37,7 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(self.page.columns["scheduled"].count_label.text(), "1")
         texts = [self.page.schedule.itemAt(i).widget() for i in range(self.page.schedule.count() - 1)]
         heads = [w.text() for w in texts if w.objectName() == "sectionLabel"]
-        self.assertEqual([h.split("  ·")[0] for h in heads], ["ÜBERFÄLLIG", "HEUTE", "OHNE DATUM"])
+        self.assertEqual([h.split("  ·")[0] for h in heads], ["Überfällig", "Heute", "Ohne Datum"])
         self.page.set_platform("instagram")
         self.assertEqual(self.page.columns["scheduled"].count_label.text(), "1")
         self.assertEqual(self.page.columns["idea"].count_label.text(), "0")

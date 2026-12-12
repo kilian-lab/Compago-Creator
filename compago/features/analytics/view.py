@@ -149,7 +149,7 @@ class MetricTile(GlassFrame):
         box = QVBoxLayout(self)
         box.setContentsMargins(18, 14, 18, 14)
         box.setSpacing(2)
-        self.title = label(NAMES[key].upper(), "cardTitle")
+        self.title = label(NAMES[key], "cardTitle")
         self.value = label("–", "bigName")
         self.change = label("", "rowMeta")
         for w in (self.title, self.value, self.change):
@@ -201,7 +201,7 @@ class NumbersDialog(FormDialog):
             box.setValidator(QRegularExpressionValidator(QRegularExpression(r"[\d.  ]{0,20}")))
             value = (row or {}).get(key)
             box.setText("" if value is None else f"{value:,}".replace(",", "."))
-            grid.addWidget(label(NAMES[key].upper(), "sectionLabel"), (i // 2) * 2, i % 2)
+            grid.addWidget(label(NAMES[key], "sectionLabel"), (i // 2) * 2, i % 2)
             grid.addWidget(box, (i // 2) * 2 + 1, i % 2)
             self.fields[key] = box
         self.add_row("", grid_host)
@@ -342,7 +342,7 @@ class AnalyticsView(FeaturePage):
         if self.shown == "followers":
             goal = (stats_store.profiles(self._db).get(pid) or {}).get("goal")
         self.chart.set_data([(r["day"], r[self.shown]) for r in rows], plat.color, goal)
-        self.chart_card.title_label.setText((tr("Verlauf") + " · " + NAMES[self.shown]).upper())
+        self.chart_card.title_label.setText(tr("Verlauf") + " · " + NAMES[self.shown])
         latest = summary["followers"][0]
         if goal and latest is not None:
             self.goal_label.setText(tr("Ziel {goal}: {pct} % erreicht").format(
@@ -357,7 +357,7 @@ class AnalyticsView(FeaturePage):
             if value is not None:
                 bars.append((platforms.get(other).name, platforms.get(other).color, value))
         self.bars.set_rows(sorted(bars, key=lambda b: -b[2]))
-        self.compare_card.title_label.setText((tr("Plattformen im Vergleich") + " · " + NAMES[self.shown]).upper())
+        self.compare_card.title_label.setText(tr("Plattformen im Vergleich") + " · " + NAMES[self.shown])
         clear_list(self.rows)
         all_rows = stats_store.history(pid, self._db)
         for row in reversed(all_rows):
@@ -372,7 +372,7 @@ class AnalyticsView(FeaturePage):
                 self.rows.insertWidget(1, go, alignment=Qt.AlignLeft)
         self.info_label.setText(tr("{n} Einträge").format(n=len(all_rows)))
         self.best_card.set_result(best_time.for_platform(self._db, pid))
-        self.best_card.title_label.setText((tr("Beste Zeit zum Posten") + " · " + plat.name).upper())
+        self.best_card.title_label.setText(tr("Beste Zeit zum Posten") + " · " + plat.name)
         if pid == "youtube" and youtube_public.due(self._db) and not youtube.active_channel(self._db)                 and self._job is None:
             handle = stats_store.profiles(self._db)["youtube"]["handle"]
             self._job = self._pool.submit(youtube_public.sync, handle, self._db)     # once a day, quietly

@@ -915,10 +915,10 @@ QFrame#divider {{
 }}
 
 /* startup greeting card (floating glass, painted by ui/glass.py) */
-QLabel#greetingMeta {{
-    font-size: 11px;
+QLabel#greetingMeta {{                 /* v0.65.1: no tracking, normal case */
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1.2px;
+    letter-spacing: 0px;
     color: {LABEL_HEX};
 }}
 QLabel#greetingCaps {{
