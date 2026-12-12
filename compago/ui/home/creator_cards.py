@@ -75,6 +75,7 @@ class CreatorWeekCard(Card):
 
 class UpcomingPostsCard(_Linked):
     TITLE, FEATURE, EMPTY = tr("Als Nächstes"), "planner", tr("In den nächsten 7 Tagen ist nichts geplant.")
+    timeline = True
 
     def collect(self, db):
         today = date.today()

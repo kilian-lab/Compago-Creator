@@ -43,6 +43,7 @@ class _Linked(ListCard):
 
 class CalendarCard(_Linked):
     TITLE, FEATURE, EMPTY = tr("Kalender"), "calendar", tr("Keine Termine in den nächsten 7 Tagen.")
+    timeline = True
 
     def collect(self, db):
         start, end = date.today(), date.today() + timedelta(days=6)
@@ -54,6 +55,7 @@ class CalendarCard(_Linked):
 
 class DeadlinesCard(_Linked):
     TITLE, FEATURE, EMPTY = tr("Fristen"), "calendar", tr("In den nächsten 14 Tagen ist nichts fällig.")
+    timeline = True
 
     def collect(self, db):
         today, end = dates.today(), (date.today() + timedelta(days=DEADLINE_DAYS)).isoformat()

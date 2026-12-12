@@ -1087,8 +1087,8 @@ QProgressBar {{
     text-align: center;
     color: transparent;
 }}
-QProgressBar::chunk {{
-    background: {ACCENT_HEX};
+QProgressBar::chunk {{                 /* v0.65.1: a bar that brightens toward its end */
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba({ACCENT_RGB}, 150), stop:1 {BRIGHT_HEX});
     border-radius: 3px;
 }}
 

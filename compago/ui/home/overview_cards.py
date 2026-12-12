@@ -4,12 +4,14 @@ Each row is clickable and opens the item in its feature. The "+" in each header
 creates a new task / project / note right from Home.
 """
 
-from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtCore import QEvent, QPointF, Qt, Signal
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QSizePolicy, QVBoxLayout
 
 from ...core import calendar as cal
 from ...core import dates, task_views
 from ...storage import event_store, project_store, task_store
+from .. import theme
 from ..widgets.common import Card, button, label
 from compago.i18n import tr
 
@@ -55,6 +57,7 @@ class ListCard(Card):
     create_requested = Signal(str)          # "task", "project" or "note"
 
     max_rows = MAX_ROWS
+    timeline = False        # v0.65.1: rows in time order hang on a line with a dot each (like a tracking view)
 
     def __init__(self, title, create_kind=None, create_tip=""):
         super().__init__(title)
@@ -69,8 +72,35 @@ class ListCard(Card):
         self.rows = []
         self._row_box = QVBoxLayout()
         self._row_box.setSpacing(2)
+        if self.timeline:
+            self._row_box.setContentsMargins(18, 0, 0, 0)
         self.body.addLayout(self._row_box)
         self.body.addStretch()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        buttons = [w for w in (self._row_box.itemAt(i).widget() for i in range(self._row_box.count()))
+                   if isinstance(w, RowButton)]
+        if not self.timeline or not buttons:
+            return
+        color = QColor(getattr(self, "wash", None) or theme.ACCENT_HEX)
+        x = self._row_box.geometry().left() + 8     # inside the 18 px left margin of the rows
+        ys = [b.geometry().center().y() for b in buttons]
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        line = QColor(color)
+        line.setAlpha(70)
+        if len(ys) > 1:
+            p.setPen(QPen(line, 1.5))
+            p.drawLine(QPointF(x, ys[0]), QPointF(x, ys[-1]))
+        p.setPen(Qt.NoPen)
+        for i, (y, b) in enumerate(zip(ys, buttons)):
+            dot = QColor(theme.WARN_HEX) if b.property("warn") else QColor(color)
+            if i:                                   # the next one is full, the later ones quieter
+                dot.setAlpha(150)
+            p.setBrush(dot)
+            p.drawEllipse(QPointF(x, y), 4.5 if i == 0 else 3.5, 4.5 if i == 0 else 3.5)
+        p.end()
 
     def open_row(self, item_type, item_id):
         self.open_requested.emit(item_type, item_id)
