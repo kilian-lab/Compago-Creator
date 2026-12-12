@@ -37,6 +37,7 @@ STEPS = tr("So bekommst du den App-Schlüssel (einmalig, kostenlos):\n"
            "5. Client-ID und Clientschlüssel hier eintragen und speichern.\n\n"
            "Compago darf deinen Kanal nur lesen, nichts hochladen oder ändern. Dein Passwort gibst du nur bei Google "
            "ein. Der Zugang wird verschlüsselt auf diesem PC gespeichert.")
+SIGNING_IN = tr("Im Browser bei Google anmelden und den Zugriff erlauben …")
 PRIVACY = {"public": tr("öffentlich"), "unlisted": tr("nicht gelistet"), "private": tr("privat")}
 
 
@@ -156,6 +157,9 @@ class CreatorView(FeaturePage):
         """Google's page opens; Compago waits in the background for the answer."""
         if self._sign_in is not None:
             return self._sign_in
+        if self._job is not None:                    # v0.65.3: a running sync would swallow the sign-in's answer
+            self._say(tr("Moment – gerade wird aktualisiert. Danach noch einmal versuchen."))
+            return None
         try:
             self._sign_in = youtube.start_sign_in(self._db)
         except ValueError as error:
@@ -163,7 +167,7 @@ class CreatorView(FeaturePage):
             return None
         if open_browser:
             QDesktopServices.openUrl(QUrl(self._sign_in.url))
-        self._say(tr("Im Browser bei Google anmelden und den Zugriff erlauben …"))
+        self._say(SIGNING_IN)
         self._run(lambda: youtube.finish_sign_in(self._sign_in, self._db), self._connected)
         return self._sign_in
 
@@ -346,21 +350,27 @@ class CreatorView(FeaturePage):
 
     # ------------------------------------------------------------------ data
     def refresh(self):
-        self.channel_id = youtube.active_channel(self._db)
+        now = youtube.state(self._db)                # the same answer Integrationen gets (v0.65.3)
+        self.channel_id, self.channel = now["channel_id"], now["channel"]
         self.stack.setCurrentIndex(1 if self.channel_id else 0)
         if not self.channel_id:
             self._fill_setup()
             self.info_label.setText(tr("Nicht verbunden"))
             return
-        self.channel = store.channel(self.channel_id, self._db)
-        if self.channel is None:                     # connected, but the first sync is not finished
-            self.channel_name.setText("…")
-            return
-        self._fill_head()
-        self.fill_overview()
-        self.fill_analytics()
-        self.fill_videos()
-        self.fill_plan()
+        if self._job is None and now["error"]:
+            self.status.setText(tr("Letzte Aktualisierung fehlgeschlagen: {why}", why=now["error"]))
+        elif self._job is None and self._sign_in is None and self.status.text() == SIGNING_IN:
+            self.status.setText("")                  # no sign-in is waiting any more
+        if self.channel is None:                     # signed in, the channel itself is not stored yet
+            self.channel_name.setText(tr("Kanal wird geladen …"))
+            self.channel_meta.setText("")
+            self.info_label.setText(tr("Verbunden"))
+        else:
+            self._fill_head()
+            self.fill_overview()
+            self.fill_analytics()
+            self.fill_videos()
+            self.fill_plan()
         if youtube.due(self.channel_id, self._db) and self._job is None and self.isVisible():
             self.sync_now()
 
@@ -382,7 +392,8 @@ class CreatorView(FeaturePage):
                  videos=number(c["videos"]))
             + (f"   ·   {c['country']}" if c["country"] else ""))
         last = youtube.last_sync(self.channel_id, self._db)
-        self.info_label.setText(tr("Stand: {when}", when=f"{datetime.fromtimestamp(last):%d.%m. %H:%M}") if last else "")
+        self.info_label.setText(tr("Stand: {when}", when=f"{datetime.fromtimestamp(last):%d.%m. %H:%M}") if last
+                                else tr("Verbunden"))
         self.channel_box.clear()
         for cid in youtube.connected(self._db):
             row = store.channel(cid, self._db)
@@ -566,6 +577,8 @@ class CreatorView(FeaturePage):
         self._poll.start()
 
     def _check_job(self):
+        if self._sign_in is not None and self._sign_in.result.get("code") and self.status.text() == SIGNING_IN:
+            self._say(tr("Google hat den Zugriff erlaubt – Kanal und Zahlen werden geladen …"))
         if self._job is None or not self._job.done():
             return
         job, done = self._job, self._job_done

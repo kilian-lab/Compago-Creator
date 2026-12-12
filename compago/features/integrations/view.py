@@ -15,7 +15,6 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLineEdit, QMessageBox, 
 from ...core import platforms
 from ...integrations import youtube, youtube_public
 from ...storage import stats_store
-from ...storage import youtube_store
 from ...ui.widgets.common import Card, FeaturePage, button, label, scroll_list
 from ...ui.widgets.forms import FormDialog
 from ..planner.view import PlatformDot
@@ -176,11 +175,11 @@ class IntegrationsView(FeaturePage):
         self.info_label.setText(tr("{n} von {total} eingerichtet").format(n=done, total=len(self.cards)))
 
     def _youtube(self, card):
-        channel_id = youtube.active_channel(self._db)
-        if channel_id:
-            channel = youtube_store.channel(channel_id, self._db) or {}
-            name = channel.get("title") or channel_id
-            card.update_status(tr("verbunden · {name}").format(name=name))
+        now = youtube.state(self._db)                 # the same answer YouTube-Studio gets (v0.65.3)
+        if now["channel_id"]:
+            name = (now["channel"] or {}).get("title") or now["channel_id"]
+            card.update_status(tr("verbunden · {name}").format(name=name) if not now["error"]
+                               else tr("verbunden · {name} · Aktualisieren fehlgeschlagen").format(name=name))
             studio = button(tr("YouTube-Studio öffnen"), "ghostButton")
             studio.setMinimumWidth(studio.sizeHint().width())
             studio.clicked.connect(lambda: self.feature_requested.emit("youtube"))

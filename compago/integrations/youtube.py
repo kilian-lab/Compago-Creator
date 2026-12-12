@@ -20,6 +20,7 @@ KEY_APP = "youtube_app"                       # {"client_id", "client_secret"}
 KEY_TOKENS = "youtube_tokens"                 # {channel_id: {"refresh_token", …}}
 ACTIVE = "youtube_active_channel"
 AUTO_SYNC_HOURS = 3
+RETRY_MINUTES = 30                            # a failed sync is not repeated on its own sooner (v0.65.3)
 HISTORY_DAYS = 730
 DAY_METRICS = "views,estimatedMinutesWatched,averageViewDuration,subscribersGained,subscribersLost,likes,comments,shares"
 VIDEO_METRICS = "views,estimatedMinutesWatched,averageViewDuration,likes,comments,shares"
@@ -51,6 +52,21 @@ def set_active(channel_id, db_path=None):
     settings_store.set(ACTIVE, channel_id, db_path)
 
 
+def state(db_path=None):
+    """The one answer to "is YouTube connected?" for every page (v0.65.3, developer: Integrationen said
+    connected, YouTube-Studio "Nicht verbunden"). {"channel_id", "channel" (row or None until the first
+    sync stored it), "error" (text of the last failed sync, else None), "last_sync" (unix time or None)}."""
+    channel_id = active_channel(db_path)
+    if not channel_id:
+        return {"channel_id": None, "channel": None, "error": None, "last_sync": None}
+    return {"channel_id": channel_id, "channel": store.channel(channel_id, db_path),
+            "error": last_error(channel_id, db_path), "last_sync": last_sync(channel_id, db_path)}
+
+
+def last_error(channel_id, db_path=None):
+    return settings_store.get(f"youtube_error:{channel_id}", None, db_path) or None
+
+
 def start_sign_in(db_path=None):
     key = app_key(db_path)
     if not key:
@@ -64,11 +80,12 @@ def finish_sign_in(sign_in, db_path=None):
     key = app_key(db_path)
     session = Session(key["client_id"], key["client_secret"], tokens["refresh_token"],
                       tokens.get("access_token"), tokens.get("expires_at", 0))
-    mine = session.get("data", "channels", part="id", mine="true").get("items") or []
+    mine = session.get("data", "channels", part=CHANNEL_PARTS, mine="true").get("items") or []
     if not mine:
         revoke(tokens["refresh_token"])
         raise GoogleError("denied", tr("Zu diesem Google-Konto gehört kein YouTube-Kanal."))
     channel_id = mine[0]["id"]
+    _save_channel(mine[0], db_path)               # v0.65.3: the page knows the channel at once, even if the sync fails
     all_tokens = secrets.get(KEY_TOKENS, {}, db_path) or {}
     all_tokens[channel_id] = {"refresh_token": tokens["refresh_token"]}
     secrets.put(KEY_TOKENS, all_tokens, db_path)
@@ -96,6 +113,7 @@ def disconnect(channel_id, db_path=None):
             [v["thumb_path"] for v in store.videos(channel_id, db_path) if v["thumb_path"]]:
         Path(path).unlink(missing_ok=True)
     store.forget_channel(channel_id, db_path)
+    settings_store.set(f"youtube_error:{channel_id}", "", db_path)
     return revoked
 
 
@@ -126,13 +144,16 @@ def _picture(url, name, db_path):
     return str(target) if target.exists() or download(url, target) else None
 
 
-def sync(channel_id, db_path=None, session=None, today=None):
-    """Fetch channel, videos and analytics. Returns {"videos": n, "days": n, "calls": n}."""
-    session = session or _session(channel_id, db_path)
-    data = session.get("data", "channels", part="snippet,statistics,contentDetails", id=channel_id)["items"][0]
-    snippet, stats = data["snippet"], data.get("statistics", {})
+CHANNEL_PARTS = "id,snippet,statistics,contentDetails"
+
+
+def _save_channel(data, db_path=None):
+    """Store one channel answer of Google. Returns the uploads playlist id (None for a channel without one)."""
+    channel_id = data["id"]
+    snippet, stats = data.get("snippet", {}), data.get("statistics", {})
     thumbs = snippet.get("thumbnails", {})
     avatar = (thumbs.get("medium") or thumbs.get("default") or {}).get("url")
+    uploads = ((data.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
     store.save_channel(channel_id, {
         "title": snippet.get("title"), "description": snippet.get("description"),
         "custom_url": snippet.get("customUrl"), "country": snippet.get("country"),
@@ -141,12 +162,35 @@ def sync(channel_id, db_path=None, session=None, today=None):
         "subscribers": None if stats.get("hiddenSubscriberCount") else _number(stats.get("subscriberCount")),
         "hidden_subscribers": 1 if stats.get("hiddenSubscriberCount") else 0,
         "views": _number(stats.get("viewCount")), "videos": _number(stats.get("videoCount")),
-        "uploads_playlist": data["contentDetails"]["relatedPlaylists"]["uploads"]}, db_path)
+        "uploads_playlist": uploads}, db_path)
+    return uploads
+
+
+def sync(channel_id, db_path=None, session=None, today=None):
+    """Fetch channel, videos and analytics. Returns {"videos": n, "days": n, "calls": n}.
+    v0.65.3: every attempt is noted; a failure keeps its text (last_error) until a sync works."""
+    settings_store.set(f"youtube_tried:{channel_id}", time.time(), db_path)
+    try:
+        result = _sync(channel_id, db_path, session, today)
+    except Exception as error:
+        settings_store.set(f"youtube_error:{channel_id}", str(error) or type(error).__name__, db_path)
+        raise
+    settings_store.set(f"youtube_error:{channel_id}", "", db_path)
+    return result
+
+
+def _sync(channel_id, db_path=None, session=None, today=None):
+    session = session or _session(channel_id, db_path)
+    items = session.get("data", "channels", part=CHANNEL_PARTS, id=channel_id).get("items") or []
+    if not items:
+        raise GoogleError("denied", tr("Google kennt diesen Kanal nicht (mehr)."))
+    data = items[0]
+    stats = data.get("statistics", {})
+    uploads = _save_channel(data, db_path)
 
     ids, page = [], None
-    while True:                                   # every upload, 50 per page
-        params = {"part": "contentDetails", "playlistId": data["contentDetails"]["relatedPlaylists"]["uploads"],
-                  "maxResults": 50}
+    while uploads:                                # every upload, 50 per page
+        params = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}
         if page:
             params["pageToken"] = page
         answer = session.get("data", "playlistItems", **params)
@@ -245,5 +289,11 @@ def last_sync(channel_id, db_path=None):
 
 
 def due(channel_id, db_path=None, now=None):
+    """Time for a sync on its own: none yet or older than AUTO_SYNC_HOURS – but never again within
+    RETRY_MINUTES of a failed one (v0.65.3: a failing first sync started the next one at once, endlessly)."""
+    now = now or time.time()
+    tried = settings_store.get(f"youtube_tried:{channel_id}", None, db_path)
+    if last_error(channel_id, db_path) and tried and now - tried < RETRY_MINUTES * 60:
+        return False
     last = last_sync(channel_id, db_path)
-    return last is None or (now or time.time()) - last > AUTO_SYNC_HOURS * 3600
+    return last is None or now - last > AUTO_SYNC_HOURS * 3600

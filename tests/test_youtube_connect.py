@@ -3,6 +3,7 @@
 import json
 import os
 import tempfile
+import time
 import unittest
 import urllib.request
 from datetime import date
@@ -211,3 +212,51 @@ class TokenErrorTest(unittest.TestCase):
     def test_revoked_refresh_token_is_expired(self):
         error = self.answer(400, {"error": "invalid_grant", "error_description": "Token has been expired or revoked."})
         self.assertEqual(error.kind, "expired")
+
+
+class FailedFirstSyncTest(_Connected):
+    """v0.65.3 (developer: "bei analytics steht alles connected bei youtube studio steht aber" Nicht
+    verbunden): both pages read youtube.state(); a failed first sync is shown, kept and not repeated
+    at once."""
+
+    def _fail_reports(self):
+        answer = self.fake.answer
+
+        def failing(path, q):
+            if path.endswith("/reports"):
+                self.fake.fail = "quota"
+            return answer(path, q)
+        self.fake.answer = failing
+
+    def test_failed_first_sync_keeps_the_channel_and_the_reason(self):
+        self._fail_reports()
+        with self.assertRaises(GoogleError):
+            self.connect()
+        now = youtube.state(self.db)
+        self.assertEqual(now["channel_id"], "UC_test")
+        self.assertEqual(now["channel"]["title"], "Sams Kanal")          # known although the sync failed
+        self.assertIn("Tageslimit", now["error"])
+        self.assertIsNone(now["last_sync"])
+        self.assertFalse(youtube.due("UC_test", self.db))                # no endless retry loop
+        self.assertTrue(youtube.due("UC_test", self.db, now=time.time() + 31 * 60))
+        self.fake.answer, self.fake.fail = type(self.fake).answer.__get__(self.fake), None
+        with mock.patch.object(youtube, "date", mock.Mock(today=lambda: TODAY, fromisoformat=date.fromisoformat)):
+            youtube.sync("UC_test", self.db)
+        self.assertIsNone(youtube.state(self.db)["error"])               # a working sync clears it
+
+    def test_studio_and_integrations_agree(self):
+        from PySide6.QtWidgets import QApplication
+        from compago.features.creator.view import CreatorView
+        from compago.features.integrations.view import IntegrationsView
+        QApplication.instance() or QApplication([])
+        self._fail_reports()
+        with self.assertRaises(GoogleError):
+            self.connect()
+        store.forget_channel("UC_test", self.db)                         # signed in, channel not stored yet
+        studio, integrations = CreatorView(self.db), IntegrationsView(self.db)
+        self.assertEqual(studio.stack.currentIndex(), 1)
+        self.assertNotEqual(studio.info_label.text(), "Nicht verbunden")
+        self.assertEqual(studio.channel_name.text(), "Kanal wird geladen …")
+        self.assertIn("Tageslimit", studio.status.text())
+        self.assertIn("verbunden", integrations.cards["youtube"].status.text())
+        self.assertIn("fehlgeschlagen", integrations.cards["youtube"].status.text())
