@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QProgressBar, QVBoxLayout
 
 from ...core import achievements
+from .. import motion
 from ..widgets.common import Card, button, label
 from compago.i18n import tr
 
@@ -47,7 +48,7 @@ class StreakCard(Card):
         values = achievements.facts(db_path)
         reached = achievements.reached(db_path)
         current = values["current_streak"]
-        self.number.setText(str(current))
+        motion.count_to(self.number, str(current))
         self.streak_line.setText(tr("{days} in Folge mit erledigter Aufgabe", days=days_text(current)))
         if values["done_today"]:
             self.today_line.setText(tr("Heute geschafft. Längste Serie: {days}", days=days_text(values["streak"])))

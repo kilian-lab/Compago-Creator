@@ -89,7 +89,7 @@ class Tile(QWidget):
         col.addWidget(self.detail)
 
     def show(self, value, detail=""):
-        self.value.setText(value)
+        motion.count_to(self.value, value)
         self.detail.setText(detail)
 
 

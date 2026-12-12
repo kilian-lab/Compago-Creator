@@ -14,6 +14,7 @@ docs/research/smooth-animation.md.
 """
 
 import math
+import re
 import time
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
@@ -420,3 +421,34 @@ def reveal(widget):
     if widget.layout() is not None:
         widget.layout().activate()
     return _Cover(widget, backdrop)
+
+
+_NUMBER = re.compile(r"\d[\d.,]*")
+
+
+def count_to(label, text):
+    """v0.65.6: show `text`; its first whole number counts from the one shown before, like Apple's
+    numeric text transition. Decimals, hidden labels and "Bewegung: aus" just set the text."""
+    found = _NUMBER.search(text)
+    groups = re.split(r"[.,]", found.group()) if found else []
+    whole = found and all(len(g) == 3 for g in groups[1:])          # 1.234 or 1,234 – not 1,5
+    if not whole or not label.isVisible() or theme.MOTION_AMOUNT <= 0:
+        label.setProperty("countValue", int("".join(groups)) if whole else None)
+        label.setText(text)
+        return
+    target = int("".join(groups))
+    before = label.property("countValue")
+    label.setProperty("countValue", target)
+    if before is None or before == target:
+        before = 0 if before is None else before
+        if before == target:
+            label.setText(text)
+            return
+    sep = "." if "." in found.group() else ("," if "," in found.group() else "")
+    head, tail = text[:found.start()], text[found.end():]
+
+    def show(value):
+        n = int(round(value))
+        label.setText(head + (f"{n:,}".replace(",", sep) if sep else str(n)) + tail)
+
+    animate(label, "count", float(before), float(target), DATA_MS, show, ENTER, lambda: label.setText(text))

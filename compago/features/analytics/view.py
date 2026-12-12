@@ -156,7 +156,7 @@ class MetricTile(GlassFrame):
             box.addWidget(w)
 
     def set_numbers(self, latest, change, days):
-        self.value.setText(number(latest))
+        motion.count_to(self.value, number(latest))
         if change is None:
             self.change.setText(tr("noch kein Vergleich") if latest is not None else tr("nicht eingetragen"))
         else:

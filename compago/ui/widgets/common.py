@@ -165,6 +165,30 @@ class FeaturePage(QWidget):
         limit = theme.opt("content")
         self.setMaximumWidth(limit if limit >= 600 else 16777215)
 
+    # ---- v0.65.6: a large title that gets smaller while the page's list scrolls (like iOS) ----
+    TITLE_PX, SMALL_TITLE_PX, SQUEEZE_PX = 34, 22, 96
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        from PySide6.QtWidgets import QAbstractScrollArea
+        seen = self.__dict__.setdefault("_followed", set())
+        for area in self.findChildren(QAbstractScrollArea):
+            if id(area) not in seen:
+                seen.add(id(area))
+                area.verticalScrollBar().valueChanged.connect(
+                    lambda value, a=area: self._squeeze_title(a, value))
+
+    def _squeeze_title(self, area, value):
+        if area.height() < 240:                 # a small list inside a card does not move the title
+            return
+        t = min(1.0, max(0, value) / self.SQUEEZE_PX)
+        px = round(self.TITLE_PX - (self.TITLE_PX - self.SMALL_TITLE_PX) * t)
+        if px == getattr(self, "_title_px", self.TITLE_PX):
+            return
+        self._title_px = px
+        self.title_label.setStyleSheet("" if px == self.TITLE_PX else f"font-size: {px}px;")
+        self.subtitle_label.setVisible(px > self.SMALL_TITLE_PX + 4 and bool(self.subtitle_label.text()))
+
     def refresh(self):
         """Feature pages reload their data from the database when shown."""
 

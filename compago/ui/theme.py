@@ -403,6 +403,30 @@ QPushButton#railButton {{
     font-weight: 400;
     color: {MUTED_HEX};
 }}
+QPushButton#railButton[wide="true"] {{    /* v0.65.6: icon and name, like the Finder sidebar */
+    text-align: left;
+    padding-left: 10px;
+    font-size: 13px;
+    color: {TEXT_HEX};
+}}
+QPushButton#railButton[wide="true"]:checked {{
+    font-weight: 600;
+}}
+QLabel#railSection {{
+    font-size: 11px;
+    font-weight: 600;
+    color: {MUTED_HEX};
+    padding: 10px 0 2px 12px;
+    background: transparent;
+}}
+QPushButton#railToggle {{
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+}}
+QPushButton#railToggle:hover {{
+    background: rgba(255, 255, 255, 14);
+}}
 QPushButton#railButton:hover {{
     background: rgba(255, 255, 255, 14);
 }}

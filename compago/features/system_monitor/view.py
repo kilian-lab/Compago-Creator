@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QGridLayout, QHBoxLayout,
 
 from ...system import details
 from ...system.network import format_rate
-from ...ui import theme
+from ...ui import motion, theme
 from ...ui.widgets import charts
 from ...ui.widgets.common import Card, FeaturePage, button, de_number, label
 from compago.i18n import tr
@@ -176,10 +176,10 @@ class SystemView(FeaturePage):
         self.history["ram"].append(s["ram_percent"])
         freq = self.cpu["freq"]
         clock = f" · {de_number(freq['current_mhz'] / 1000, 2)} GHz" if freq and freq.get("current_mhz") else ""
-        self.cards["cpu"].value.setText(f"{s['cpu']:.0f} %")
+        motion.count_to(self.cards["cpu"].value, f"{s['cpu']:.0f} %")
         self.cards["cpu"].detail.setText(f"{self.cpu['model'] or 'CPU'}{clock}")
         self.cards["cpu"].graph.set_values(self.history["cpu"])
-        self.cards["ram"].value.setText(f"{s['ram_percent']:.0f} %")
+        motion.count_to(self.cards["ram"].value, f"{s['ram_percent']:.0f} %")
         self.cards["ram"].detail.setText(
             tr("{used} von {total} GB · {free} GB frei", used=de_number(s["ram_used_gb"]),
                total=de_number(s["ram_total_gb"], 0), free=de_number(s["ram_total_gb"] - s["ram_used_gb"])))
@@ -195,7 +195,7 @@ class SystemView(FeaturePage):
             card.detail.setText(tr("Nicht verfügbar (kein NVIDIA-Treiber mit nvidia-smi)"))
             return
         self.history["gpu"].append(g["util"])
-        card.value.setText(f"{g['util']:.0f} %")
+        motion.count_to(card.value, f"{g['util']:.0f} %")
         temp = f" · {g['temp_c']:.0f} °C" if g.get("temp_c") is not None else ""
         extra = "".join(f" · {text}" for text in (
             f"{g['clock_mhz']:.0f} MHz" if g.get("clock_mhz") is not None else "",

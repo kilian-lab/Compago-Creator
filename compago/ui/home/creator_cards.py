@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QGridLayout, QVBoxLayout
 
 from ...core import platforms
 from ...storage import post_store, stats_store
+from .. import motion
 from ..widgets.common import Card, button, label
 from .extra_cards import _Linked
 from compago.i18n import tr
@@ -61,7 +62,7 @@ class CreatorWeekCard(Card):
     def load(self, db_path=None):
         stats = post_store.week_stats(db_path)
         for key, value in self.values.items():
-            value.setText(str(stats[key]))
+            motion.count_to(value, str(stats[key]))
             value.setProperty("warn", key == "overdue" and stats[key] > 0)
             value.style().unpolish(value)
             value.style().polish(value)

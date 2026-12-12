@@ -132,6 +132,13 @@ class AppShell(QWidget):
 
         # Ctrl+,: Einstellungen (like most apps)
         QShortcut(QKeySequence("Ctrl+,"), self).activated.connect(lambda: self.show_view("settings"))
+        # v0.65.6: the sidebar with names, remembered (like View → Show Sidebar on the Mac)
+        QShortcut(QKeySequence("Ctrl+Alt+S"), self).activated.connect(
+            lambda: self.rail.set_expanded(not self.rail.expanded))
+        from ..storage import settings_store
+        self.rail.set_expanded(bool(settings_store.get("rail_expanded", False, self._db_path)), animate=False)
+        self.rail.expanded_changed.connect(
+            lambda on: settings_store.set("rail_expanded", on, self._db_path))
 
         # Ctrl+I: write down an idea, from anywhere (Phase 55: the Inbox is gone; ideas are the place)
         capture = QShortcut(QKeySequence("Ctrl+I"), self)

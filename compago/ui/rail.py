@@ -14,6 +14,8 @@ from compago import APP_NAME
 RAIL_WIDTH = 76
 CAPSULE_X = 10        # gap between the window edge and the glass capsule
 ICON_PX = 40          # drawn at 2x for sharpness, shown at 20 px
+WIDE_WIDTH = 232      # v0.65.6: the sidebar with names (like the Finder/Mail sidebar)
+WIDE_MS = 260
 
 
 def _icon(draw):
@@ -105,6 +107,7 @@ class Rail(QFrame):
     lock_requested = Signal()               # "Jetzt sperren" (Ctrl+L)
     customize_requested = Signal()
     settings_requested = Signal()           # "Einstellungen …" (Phase 38)
+    expanded_changed = Signal(bool)         # v0.65.6: the user showed or hid the names
 
     def __init__(self, features=(), parent=None):
         super().__init__(parent)
@@ -138,6 +141,8 @@ class Rail(QFrame):
         outer, layout = layout, icons
 
         self.buttons = {}
+        self.names = {}
+        self.expanded = False
         group = QButtonGroup(self)
         group.setExclusive(True)
         self._group = group
@@ -155,6 +160,7 @@ class Rail(QFrame):
             btn.setToolTip(tip)
             btn.setIcon(_icon(draw))
             self._draws[key] = draw
+            self.names[key] = tr("Home") if key == "home" else tip
             btn.setIconSize(QSize(18, 18))
             btn.setCheckable(True)
             btn.setFixedSize(40, 40)
@@ -173,6 +179,12 @@ class Rail(QFrame):
 
         self.apply_look()
 
+        self.toggle = button("", "railToggle", tr("Seitenleiste mit Namen ein- oder ausblenden (Strg+Alt+S)"))
+        self.toggle.setFixedSize(36, 28)
+        self.toggle.clicked.connect(lambda: self.set_expanded(not self.expanded))
+        layout.addWidget(self.toggle, alignment=Qt.AlignHCenter)
+        self._toggle_icon()
+
         self.avatar = button("?", "avatar", tr("Profil"))
         self.avatar.setFixedSize(36, 36)
         layout.addWidget(self.avatar, alignment=Qt.AlignHCenter)
@@ -185,6 +197,9 @@ class Rail(QFrame):
         self.reset_action.triggered.connect(self.reset_profile_requested.emit)
         self.customize_action = self.menu.addAction(tr("Leiste anpassen …"))
         self.customize_action.triggered.connect(self.customize_requested.emit)
+        self.names_action = self.menu.addAction(tr("Namen in der Leiste zeigen	Strg+Alt+S"))
+        self.names_action.setCheckable(True)
+        self.names_action.triggered.connect(lambda on: self.set_expanded(on))
         self.menu.addSeparator()
         self.security_action = self.menu.addAction(tr("Passwortschutz …"))
         self.security_action.triggered.connect(self.security_requested.emit)
@@ -196,7 +211,7 @@ class Rail(QFrame):
         """A floating vertical glass capsule (a little air on every side)."""
         painter = QPainter(self)
         capsule = QRectF(self.rect()).adjusted(CAPSULE_X, 12, -CAPSULE_X + 4, -12)
-        paint_glass(painter, self, rect=capsule, radius=capsule.width() / 2,
+        paint_glass(painter, self, rect=capsule, radius=min(capsule.width() / 2, 28.0),   # v0.65.6: wide = a panel
                     tint=self._tint())
 
     def _tint(self):
@@ -224,6 +239,7 @@ class Rail(QFrame):
             self._layout.removeWidget(line)
             line.deleteLater()
         self.group_lines = []
+        from compago.features import PILLARS
         previous = None
         for key in rest:
             group = self.pillars.get(key, "")
@@ -231,8 +247,15 @@ class Rail(QFrame):
                 line = QFrame()
                 line.setObjectName("divider")
                 line.setFixedSize(20, 1)
+                line.setProperty("narrow_only", True)
                 self._layout.insertWidget(index, line, alignment=Qt.AlignHCenter)
                 self.group_lines.append(line)
+                index += 1
+            if group != previous and PILLARS.get(group):
+                head = label(PILLARS[group], "railSection")      # v0.65.6: a section title, like the Finder
+                head.setProperty("wide_only", True)
+                self._layout.insertWidget(index, head)
+                self.group_lines.append(head)
                 index += 1
             previous = group
             self._layout.insertWidget(index, self.buttons[key], alignment=Qt.AlignHCenter)
@@ -245,6 +268,50 @@ class Rail(QFrame):
                 self._layout.addWidget(btn)          # keep it owned by the rail, just hidden
                 btn.hide()
         self.divider.setVisible(bool(pinned and rest))
+        self._apply_wide()
+
+    # ---- v0.65.6: the sidebar with names (Strg+Alt+S, the button above the profile) ----
+    def set_expanded(self, on, animate=True):
+        on = bool(on)
+        if on == self.expanded:
+            return
+        self.expanded = on
+        self.names_action.setChecked(on)
+        self._toggle_icon()
+        start, end = float(self.width()), float(self._width())
+        if on:
+            self._apply_wide()                   # names in at once; the rail opens around them
+        if animate and self.isVisible() and theme.MOTION_AMOUNT > 0:
+            motion.animate(self, "width", start, end, WIDE_MS, lambda v: self.setFixedWidth(round(v)),
+                           motion.SPRING if on else motion.ENTER, self._apply_wide)
+        else:
+            self.setFixedWidth(round(end))
+            self._apply_wide()
+        self.expanded_changed.emit(on)
+
+    def _width(self):
+        return WIDE_WIDTH if self.expanded else theme.opt("rail_width")
+
+    def _apply_wide(self):
+        wide = self.expanded
+        for key, btn in self.buttons.items():
+            btn.setText(("  " + self.names[key]) if wide else "")
+            btn.setProperty("wide", wide)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+            if wide:
+                btn.setMinimumWidth(40)
+                btn.setMaximumWidth(16777215)
+            else:
+                btn.setFixedWidth(40)
+            self._layout.setAlignment(btn, Qt.Alignment() if wide else Qt.AlignHCenter)
+        for item in self.group_lines:
+            item.setVisible(bool(item.property("wide_only")) == wide)
+        self.icons.update()
+
+    def _toggle_icon(self):
+        self.toggle.setIcon(QIcon(symbols.pixmap("sidebar-simple", 18, theme.MUTED, filled=self.expanded)))
+        self.toggle.setIconSize(QSize(18, 18))
 
     def visible_keys(self):
         """Keys in the order shown (Home first)."""
@@ -261,7 +328,7 @@ class Rail(QFrame):
 
     def apply_look(self):
         """Width, icon size and spacing (Darstellung → Layout)."""
-        self.setFixedWidth(theme.opt("rail_width"))
+        self.setFixedWidth(self._width() if hasattr(self, "expanded") else theme.opt("rail_width"))
         size = theme.opt("rail_icon")
         for btn in self.buttons.values():
             btn.base = float(size)
