@@ -19,6 +19,26 @@ FEATURES = {"home": "house", "ideas": "lightbulb", "planner": "kanban", "files":
             "quickstart": "lightning", "appearance": "palette", "history": "clock-counter-clockwise",
             "backup": "shield-check", "settings": "gear-six"}
 
+# v0.65.5: a workspace gets a symbol from what its name says (letter as before when nothing fits)
+WORKSPACE_WORDS = (("aufnahm", "video-camera"), ("record", "video-camera"), ("dreh", "video-camera"),
+                   ("schnitt", "scissors"), ("edit", "scissors"), ("cut", "scissors"),
+                   ("upload", "upload-simple"), ("hochlad", "upload-simple"), ("fokus", "target"),
+                   ("focus", "target"), ("podcast", "microphone"), ("audio", "microphone"),
+                   ("stream", "broadcast"), ("live", "broadcast"), ("schreib", "pencil-simple"),
+                   ("skript", "pencil-simple"), ("script", "pencil-simple"), ("gaming", "game-controller"),
+                   ("spiel", "game-controller"), ("code", "code"), ("dev", "code"))
+
+
+SYMBOL_COLORS = {"video-camera": "#FF453A", "scissors": "#BF5AF2", "upload-simple": "#0A84FF",
+                 "target": "#5E5CE6", "microphone": "#FF9F0A", "broadcast": "#FF375F",
+                 "pencil-simple": "#FFD60A", "game-controller": "#30D158", "code": "#64D2FF"}
+
+
+def for_workspace(name):
+    low = (name or "").lower()
+    return next((symbol for word, symbol in WORKSPACE_WORDS if word in low), None)
+
+
 _svg = {}
 
 

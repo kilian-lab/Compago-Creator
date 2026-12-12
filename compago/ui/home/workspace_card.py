@@ -120,6 +120,12 @@ class WorkspaceCard(GlassFrame):
         self.icon = label((workspace["name"][:1] or "?").upper(), "wsIcon")
         self.icon.setFixedSize(44, 44)
         self.icon.setAlignment(Qt.AlignCenter)
+        from .. import symbols
+        self._symbol = symbols.for_workspace(workspace["name"])
+        if self._symbol:                     # v0.65.5: a symbol for what the space is for, like Apple's Focus modes
+            self.icon.setText("")
+            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, theme.TEXT))
+            self.set_wash(symbols.SYMBOL_COLORS.get(self._symbol), 0.8)    # like Apple's Focus colours
         top.addWidget(self.icon)
         top.addStretch()
         self.active_label = label(tr("Aktiv"), "wsActive")
@@ -218,6 +224,10 @@ class WorkspaceCard(GlassFrame):
             self.set_clock(None)
         for widget in (self, self.icon):
             self._set_prop(widget, "active", active)
+        if getattr(self, "_symbol", None):          # dark symbol on the bright active circle
+            from .. import symbols
+            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, theme.BG if active else theme.TEXT,
+                                               filled=active))
         self._set_prop(self.start_button, "running", active)
         self._update_button()
         # active = brighter glass with a white edge glow

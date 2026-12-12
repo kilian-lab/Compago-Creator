@@ -646,7 +646,7 @@ class GlassFrame(QFrame):
             area = max(1, self.width() * self.height())
             softer = min(1.0, (460 * 460 / area) ** 0.5)       # a big panel would turn into a colour field
             paint_wash(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, self.wash,
-                       self.wash_strength * softer)
+                       self.wash_strength * softer * (1 + 0.6 * self._hover))   # v0.65.5: lights up under the mouse
         if self._hover:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             painter.setPen(QPen(theme.ink(int(70 * self._hover)), 1))
