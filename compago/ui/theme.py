@@ -221,8 +221,9 @@ QLabel#brandSmall {{
     color: {TEXT_HEX};
 }}
 QLabel#startTitle {{
-    font-size: 26px;
-    font-weight: 500;
+    font-family: "Segoe UI Variable Display", "Segoe UI";
+    font-size: 28px;
+    font-weight: 600;
     color: {TEXT_HEX};
 }}
 QWidget#startPanel QLabel#subtitle, QWidget#startPanel QLabel#subgreeting {{
@@ -241,6 +242,49 @@ QWidget#startPanel QLabel#step {{
 QLabel#fieldLabel {{
     font-size: 13px;
     font-weight: 500;
+    color: {TEXT_HEX};
+}}
+QWidget#startPanel QLineEdit, QWidget#startPanel QPlainTextEdit {{   /* v0.64.4 unslop: controls radius 10, 44 tall */
+    background: rgba(255, 255, 255, 9);
+    border: 1px solid rgba(255, 255, 255, 18);
+    border-radius: 12px;
+    padding: 0 14px;
+    min-height: 42px;
+    font-size: 14px;
+}}
+QWidget#startPanel QPlainTextEdit {{
+    padding: 10px 14px;
+}}
+QWidget#startPanel QLineEdit:focus, QWidget#startPanel QPlainTextEdit:focus {{
+    border: 1px solid rgba({ACCENT_RGB}, 150);
+}}
+QPushButton#startPrimary {{              /* a soft light from the top, the accent below */
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {BRIGHT_HEX}, stop:0.08 {ACCENT_HEX}, stop:1 rgba({ACCENT_RGB}, 215));
+    border: none;
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: {BG_HEX};
+}}
+QPushButton#startPrimary:hover {{
+    background: rgba({ACCENT_RGB}, 220);
+}}
+QPushButton#startPrimary:disabled {{
+    background: rgba({ACCENT_RGB}, 90);
+}}
+QWidget#startPanel QPushButton#chip {{
+    border-radius: 10px;
+}}
+QComboBox#startLanguage {{
+    background: transparent;
+    border: none;
+    color: {MUTED_HEX};
+    font-size: 13px;
+    padding: 4px 8px;
+}}
+QComboBox#startLanguage:hover {{
     color: {TEXT_HEX};
 }}
 QLabel#startFoot {{
@@ -1270,7 +1314,7 @@ if opt("button_radius") != 1.0:
 if opt("heading") != 1.0 or opt("heading_font"):
     _family = f'font-family: "{opt("heading_font")}", {FONT_FAMILY};' if opt("heading_font") else ""
     STYLESHEET += "".join(f"\nQLabel#{name} {{ font-size: {round(size * opt('heading'))}px; {_family} }}"
-                          for name, size in (("pageTitle", 34), ("bigQuestion", 34), ("bigName", 26), ("wsName", 20)))
+                          for name, size in (("pageTitle", 34), ("bigQuestion", 34), ("startTitle", 28), ("bigName", 26), ("wsName", 20)))
 # focus must stay visible for the keyboard, in every style
 STYLESHEET += f"""
 QPushButton:focus, QCheckBox:focus, QListWidget:focus, QTableWidget:focus {{ outline: none; }}

@@ -78,7 +78,10 @@ class LookupTest(unittest.TestCase):
     def test_saved_language_in_the_database(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "l.db"
-            self.assertEqual(i18n.saved(db), "de")
+            self.assertEqual(i18n.saved(db), "en")                       # a new install starts in English
+            from compago.storage import profile_store
+            profile_store.save_profile("Alt", "", "", db)
+            self.assertEqual(i18n.saved(db), "de")                       # set up earlier, no choice: German stays
             i18n.save("es", db)
             self.assertEqual(i18n.use_saved(db), "es")
             self.assertEqual(i18n.tr("Sprache"), "Idioma")

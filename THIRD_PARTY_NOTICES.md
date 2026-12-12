@@ -13,6 +13,8 @@ not under Compago's license.
 | Python runtime (bundled by PyInstaller) | 3.12 | PSF License | https://www.python.org |
 | keyring and its dependencies (SecretStorage, jeepney, cryptography, jaraco.*) – Linux AppImage only | 25.7.0 | MIT (cryptography: Apache-2.0 / BSD) | https://github.com/jaraco/keyring |
 | Monocraft font (Regular, Bold – `compago/assets/fonts/`, licence text next to it) | 4.2.1 | SIL Open Font License 1.1 | https://github.com/IdreesInc/Monocraft |
+| Geist font (variable – `compago/assets/fonts/`, licence text next to it) | Google Fonts build, 2024 | SIL Open Font License 1.1 | https://github.com/vercel/geist-font |
+| Unbounded font (variable – `compago/assets/fonts/`, licence text next to it) | Google Fonts build, 2022 | SIL Open Font License 1.1 | https://github.com/googlefonts/unbounded |
 
 ### Qt / PySide6 (LGPL-3.0)
 

@@ -20,10 +20,10 @@ from PySide6.QtWidgets import QWidget
 from . import theme
 
 PRESS_MS, HOVER_MS, LEAVE_MS, SMALL_MS, DATA_MS = 70, 110, 140, 150, 500
-PAGE_MS = 200                   # one part of a page
-STAGGER_MS = 30                 # each further card starts this much later …
-MAX_STAGGER = 5                 # … but never more than this many steps
-RISE_PX = 18
+PAGE_MS = 420                   # one part of a page (v0.64.4, Kilian: "langsamer wie bei Apple")
+STAGGER_MS = 55                 # each further card starts this much later …
+MAX_STAGGER = 6                 # … but never more than this many steps
+RISE_PX = 24
 
 
 def _bezier(x1, y1, x2, y2):

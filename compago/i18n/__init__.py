@@ -61,12 +61,16 @@ def tr_in(code, text, **values):
 
 
 def saved(db_path=None):
-    from ..storage import settings_store
+    """The chosen language. v0.64.4 (Kilian: "in English für die Base"): a new install starts in
+    English; someone who set Compago up before without ever picking a language keeps German."""
+    from ..storage import profile_store, settings_store
     try:
-        code = settings_store.get(KEY, "de", db_path)
-    except Exception:              # no database yet (first start) -> German
-        return "de"
-    return code if code in LANGUAGES else "de"
+        code = settings_store.get(KEY, None, db_path)
+        if code in LANGUAGES:
+            return code
+        return "de" if profile_store.load_profile(db_path) else "en"
+    except Exception:              # no database yet (first start) -> English
+        return "en"
 
 
 def save(code, db_path=None):

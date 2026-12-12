@@ -12,9 +12,9 @@ New users see the welcome/onboarding; returning users go straight to Home
 
 from datetime import datetime
 
-from PySide6.QtCore import QEvent, QProcess, Qt, QTimer
+from PySide6.QtCore import QEasingCurve, QEvent, QProcess, Qt, QTimer, QVariantAnimation
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QMainWindow, QMenu, QStackedWidget, QVBoxLayout,
+from PySide6.QtWidgets import (QApplication, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QMainWindow, QMenu, QStackedWidget, QVBoxLayout,
                                QWidget)
 
 from .. import APP_NAME, version_label
@@ -141,9 +141,8 @@ class MainWindow(QMainWindow):
             self.show_onboarding()
 
     def _build_welcome(self):
-        """The first start as a split screen: the questions in a column on the left, the mark as
-        a dot emblem on the right (v0.64.2; v0.64.3 swapped the sides and uses Compago's own
-        fields, buttons and colours)."""
+        """The first start as a split screen: the questions on the left, on the right a preview of
+        the numbers Compago follows, drawn in dots (v0.64.2 → v0.64.4, unslop pass 12.12.2026)."""
         page = QWidget()
         page.setObjectName("startPage")
         page.setAttribute(Qt.WA_StyledBackground)
@@ -154,27 +153,28 @@ class MainWindow(QMainWindow):
         left = QWidget()
         left.setObjectName("startPanel")
         column = QVBoxLayout(left)
-        column.setContentsMargins(40, 28, 40, 28)
-        top = QHBoxLayout()
-        self.wordmark = brand.Wordmark(mark_size=28, vertical=False, name="brandSmall")
-        top.addWidget(self.wordmark)
-        top.addStretch()
+        column.setContentsMargins(64, 32, 64, 32)
+        column.setSpacing(0)
+        self.wordmark = brand.Wordmark(mark_size=24, vertical=False, name="brandSmall")
+        column.addWidget(self.wordmark, 0, Qt.AlignLeft)
+        column.addStretch(1)
         self.onboarding = OnboardingFlow(self._db_path)
-        language = self.onboarding.language_box          # the language sits top right of the column
-        language.setFixedWidth(150)
-        top.addWidget(language)
-        column.addLayout(top)
-        column.addStretch(4)
-        self.onboarding.setFixedWidth(360)
+        self.onboarding.setMaximumWidth(400)
         self.onboarding.pulse_requested.connect(self.backdrop.pulse)
         self.onboarding.finished.connect(self.show_app)
         self.onboarding.recovery_key_created.connect(self._show_recovery_key)
         self.onboarding.restart_requested.connect(self.restart_app)
-        column.addWidget(self.onboarding, 0, Qt.AlignHCenter)
-        column.addStretch(5)
-        self.tagline = QLabel(tr(brand.TAGLINE) + "  ·  " + tr("Deine Daten bleiben auf diesem PC"))
+        column.addWidget(self.onboarding)
+        column.addStretch(1)
+        foot = QHBoxLayout()
+        self.tagline = QLabel(tr("Deine Daten bleiben auf diesem PC"))
         self.tagline.setObjectName("startFoot")
-        column.addWidget(self.tagline, 0, Qt.AlignHCenter)
+        foot.addWidget(self.tagline)
+        foot.addStretch()
+        language = self.onboarding.language_box          # quiet, bottom right of the column
+        language.setObjectName("startLanguage")
+        foot.addWidget(language)
+        column.addLayout(foot)
         row.addWidget(left, 9)
 
         self.dot_field = DotField()
@@ -186,6 +186,24 @@ class MainWindow(QMainWindow):
         self.onboarding.start(profile_store.load_profile(self._db_path))
         self.screens.setCurrentWidget(self.welcome)
         self.backdrop.set_animated(False)        # v0.64.2: the start page is opaque, nothing to animate
+        self._enter_welcome()
+
+    def _enter_welcome(self):
+        """v0.64.4: one entrance – the form fades and rises 20 px, slowly while the preview widgets build up."""
+        self.dot_field.play()
+        if theme.REDUCED_MOTION:
+            return
+        effect = QGraphicsOpacityEffect(self.onboarding)
+        self.onboarding.setGraphicsEffect(effect)
+        anim = QVariantAnimation(self)
+        anim.setDuration(1400)
+        anim.setStartValue(0.0)
+        anim.setEndValue(1.0)
+        anim.setEasingCurve(QEasingCurve.OutQuint)
+        anim.valueChanged.connect(lambda v: (effect.setOpacity(v),
+                                             self.onboarding.setContentsMargins(0, round(20 * (1 - v)), 0, 0)))
+        anim.finished.connect(lambda: self.onboarding.setGraphicsEffect(None))   # no effect left behind
+        anim.start(QVariantAnimation.DeleteWhenStopped)
 
     # ---------------------------------------------------------------- lock
     def is_locked(self):

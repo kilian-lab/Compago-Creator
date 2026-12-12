@@ -25,17 +25,21 @@ CUSTOM_KEY = "appearance_presets"
 
 # token overrides per built-in preset (anything missing = the Liquid Glass value)
 PRESETS = {
-    # Compago: the colours of the logo (Figma "Compago · Technisch und Salbeigrün") – sage green on a
-    # green-tinted black. The default for everyone who has not changed the look.
+    # Compago: the colours of the logo (Figma "Compago · Technisch und Salbeigrün"). v0.64.4: sage
+    # is the accent on a neutral graphite base (Apple's dark mode: base and elevated greys, the colour
+    # lives in the content) instead of green on green-tinted black. The default for everyone.
     "compago": {"label": tr("Compago Salbei"), "tokens": {
-        "accent": "#D5E3BE", "bg": "#0B0E0B", "text": "#E4EADA", "muted": "#9DA793", "label": "#8C9682",
-        "dim": "#5F6958", "tiny": "#7E8A75", "bright": "#F3F7EC",
-        "panel": "#111511", "raised": "#171C16", "track": "#222A20", "tooltip_line": "#36412F",
-        "menu": "rgba(19, 24, 18, 250)", "dialog_top": "#171D16", "dialog_bottom": "#0C100C",
+        "accent": "#D5E3BE", "bg": "#111112", "text": "#EDEDED", "muted": "#A1A1A6", "label": "#8E8E94",
+        "dim": "#636368", "tiny": "#85858B", "bright": "#F7F7F8",
+        "panel": "#18181A", "raised": "#212123", "track": "#2A2A2D", "tooltip_line": "#3A3A3E",
+        "menu": "rgba(28, 28, 30, 250)", "dialog_top": "#1E1E20", "dialog_bottom": "#131314",
         "primary": "rgba(213, 227, 190, 232)", "primary_hover": "rgba(228, 238, 212, 246)",
         "primary_pressed": "rgba(184, 199, 162, 232)",
-        "dot_color": "#B6CF98", "dots": 22,
-        "blobs": ["#D5E3BE:8", "#8FA57A:12", "#3E4A36:22", "#B6CF98:7", "accent:6"]}},
+        "dot_color": "#8E8E94", "dots": 18,
+        "blobs": ["#FFFFFF:5", "#8E8E94:10", "#2A2A2D:22", "accent:5"],
+        # v0.64.4 (Kilian picked it): Unbounded for headings and big figures, Geist for text,
+        # both bundled (assets/fonts, SIL OFL). A font chosen in Darstellung still wins.
+        "preset_options": {"font": "Geist", "heading_font": "Unbounded"}}},
     # Phase 54: light grey base, white glass cards, dark text and a dark grey accent
     "grey_white": {"label": tr("Grau-Weiß"), "tokens": {
         "accent": "#2E3136", "bg": "#E4E5E8", "text": "#1C1E22", "muted": "#555860", "label": "#62656C",

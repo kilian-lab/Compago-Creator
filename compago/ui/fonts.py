@@ -1,7 +1,7 @@
 """Fonts that ship with Compago (compago/assets/fonts), registered once per start.
 
 They then show up in Appearance → Font like any installed font, at the top of the list
-with a friendlier name. Licences sit next to the files (Monocraft: SIL OFL 1.1).
+with a friendlier name. Licences sit next to the files (Monocraft, Geist, Unbounded: SIL OFL 1.1).
 """
 
 from pathlib import Path
@@ -10,7 +10,7 @@ from PySide6.QtGui import QFontDatabase, QGuiApplication
 
 FOLDER = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 # family name -> how it is shown in the font list
-LABELS = {"Monocraft": "Monocraft (Minecraft)"}
+LABELS = {"Monocraft": "Monocraft (Minecraft)", "Unbounded": "Unbounded (Compago)", "Geist": "Geist (Compago)"}
 # Pixel fonts: family -> font pixels per em. Monocraft draws every glyph on a grid of
 # 120 units with 1080 units per em, so one "Minecraft pixel" is 1/9 of the font size.
 # Only sizes that are whole multiples of 9 screen pixels put every pixel on the screen's

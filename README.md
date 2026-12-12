@@ -9,7 +9,7 @@ ideas and projects in one place, follow your channel numbers, write titles and
 descriptions with optional AI help, and control OBS and your video editor – offline
 first, with your data on your own PC.
 
-> Status: **v0.65.0 Beta** (Windows 10/11 and Linux). The app is available in German, English,
+> Status: **v0.65.1 Beta** (Windows 10/11 and Linux). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home – the studio dashboard](docs/screenshots/home.png)

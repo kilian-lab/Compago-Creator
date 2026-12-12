@@ -367,4 +367,10 @@ TEXTS = {
     "Ein Name reicht. Alles andere kannst du später ändern.": ("A name is enough. You can change everything else later.", "Basta con un nombre. Todo lo demás lo puedes cambiar después.", "Un nom suffit. Tu pourras modifier tout le reste plus tard.", "Basta un nome. Tutto il resto puoi cambiarlo dopo.", "Um nome basta. Todo o resto você pode mudar depois.", "Bir isim yeterli. Geri kalan her şeyi sonra değiştirebilirsin."),
     "Schritt {n} von {total}": ("Step {n} of {total}", "Paso {n} de {total}", "Étape {n} sur {total}", "Passo {n} di {total}", "Passo {n} de {total}", "Adım {n} / {total}"),
     "Deine Daten bleiben auf diesem PC": ("Your data stays on this PC", "Tus datos se quedan en este PC", "Tes données restent sur ce PC", "I tuoi dati restano su questo PC", "Seus dados ficam neste PC", "Verilerin bu bilgisayarda kalır"),
+    "Ein Name reicht für den Anfang, alles andere geht später": ("A name is enough to start, everything else can wait", "Basta con un nombre para empezar, lo demás puede esperar", "Un nom suffit pour commencer, le reste peut attendre", "Per iniziare basta un nome, il resto può aspettare", "Um nome basta para começar, o resto pode esperar", "Başlamak için bir isim yeterli, gerisi sonra"),
+    "+{n} % ggü. den 30 Tagen davor": ("+{n}% vs the 30 days before", "+{n} % frente a los 30 días anteriores", "+{n} % par rapport aux 30 jours précédents", "+{n} % rispetto ai 30 giorni prima", "+{n} % em relação aos 30 dias anteriores", "Önceki 30 güne göre +{n} %"),
+    "Letzte 30 Tage": ("Last 30 days", "Últimos 30 días", "30 derniers jours", "Ultimi 30 giorni", "Últimos 30 dias", "Son 30 gün"),
+    "+{n} in den letzten 30 Tagen": ("+{n} in the last 30 days", "+{n} en los últimos 30 días", "+{n} ces 30 derniers jours", "+{n} negli ultimi 30 giorni", "+{n} nos últimos 30 dias", "Son 30 günde +{n}"),
+    "Beiträge geplant": ("posts planned", "publicaciones planificadas", "publications prévues", "post pianificati", "posts planejados", "gönderi planlandı"),
+    "Gesamt": ("Total", "Total", "Total", "Totale", "Total", "Toplam"),
 }

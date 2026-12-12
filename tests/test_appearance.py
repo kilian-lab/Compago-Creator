@@ -40,9 +40,9 @@ class AppearanceRulesTest(unittest.TestCase):
         # Phase 35: everyone who has not changed the look gets the Compago colours (Figma logo)
         self.assertEqual(appearance.clean({})["preset"], "compago")
         t = appearance.apply(appearance.DEFAULTS)
-        self.assertEqual((t.ACCENT_HEX, t.BG_HEX, t.BLUR_FACTOR, t.GLASS_TINT.alpha()), ("#D5E3BE", "#0B0E0B", 10, 15))
-        self.assertEqual(t.BACKDROP_DOT.name().upper(), "#B6CF98")
-        self.assertIn("#F3F7EC", t.STYLESHEET)                     # bright = sage white, not pure white
+        self.assertEqual((t.ACCENT_HEX, t.BG_HEX, t.BLUR_FACTOR, t.GLASS_TINT.alpha()), ("#D5E3BE", "#111112", 10, 15))
+        self.assertEqual(t.BACKDROP_DOT.name().upper(), "#8E8E94")
+        self.assertIn("#F7F7F8", t.STYLESHEET)                     # v0.64.4: bright = graphite white
         self.assertNotIn("rgba(24, 24, 28, 250)", t.STYLESHEET)     # menus follow the theme
         self.assertEqual(appearance.warnings(t), [])
 
