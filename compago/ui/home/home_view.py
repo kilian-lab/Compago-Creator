@@ -39,6 +39,8 @@ from compago import APP_NAME
 
 COLUMNS = 4
 NARROW = 1060
+MIN_CONTENT = 480                 # v0.67.1: was 760; a window snapped to a third is ~560 here
+NARROW_PAGE = 640                 # below this the page margins shrink (window snapped to a third)
 RECENT_KEY = "recent_commands"
 RECENT_MAX = 6
 NAV_KINDS = ("workspace", "feature", "app", "folder", "url") + ITEM_KINDS
@@ -145,7 +147,9 @@ class HomeView(QWidget):
         scroll.setObjectName("plain")
         scroll.setWidgetResizable(True)
         scroll.setWidget(content)
-        content.setMinimumWidth(760)
+        # an explicit minimum (instead of the layout's) lets the content follow the window, so a
+        # wide dashboard gets squeezed, notices it and switches to its narrow arrangement
+        content.setMinimumWidth(MIN_CONTENT)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(scroll)
@@ -246,10 +250,16 @@ class HomeView(QWidget):
         self._run_timer.stop()
         super().hideEvent(event)
 
+    def _margins(self):
+        d = theme.DENSITY
+        side, top = (20, 24) if self.width() < NARROW_PAGE else (56, 36)
+        return round(side * d), round(top * d)
+
     def refresh_look(self):
         """After an appearance change."""
         d = theme.DENSITY
-        self._content.setContentsMargins(round(56 * d), round(36 * d), round(56 * d), round(36 * d))
+        side, top = self._margins()
+        self._content.setContentsMargins(side, top, side, top)
         self.dashboard.refresh_look()
         for card in self.findChildren(Card):
             card.refresh_look()
@@ -399,6 +409,9 @@ class HomeView(QWidget):
         super().resizeEvent(event)
         self.greeting_overlay.reposition()
         columns = COLUMNS if self.width() >= NARROW else 2
+        side, top = self._margins()
+        if self._content.contentsMargins().left() != side:
+            self._content.setContentsMargins(side, top, side, top)
         if columns != self._columns:                 # narrow window: two workspace cards per row
             self._columns = columns
             # narrow window: the command bar gets its own line

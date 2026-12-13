@@ -11,7 +11,7 @@ from datetime import date
 
 from PySide6.QtCore import Qt, QTime, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLineEdit,
+from PySide6.QtWidgets import (QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLineEdit,
                                QScrollArea, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
 
 from ... import i18n
@@ -20,7 +20,7 @@ from ...storage import auth_store, backup, notification_store, profile_store
 from ...system import autostart
 from ...ui import appearance, brand, motion
 from ...ui.widgets.charts import BarChart
-from ...ui.widgets.common import Card, FeaturePage, button, de_number, label
+from ...ui.widgets.common import Card, FeaturePage, FlowRow, button, de_number, label
 from compago import APP_NAME, version_label
 from compago.i18n import tr
 
@@ -115,12 +115,14 @@ class SettingsView(FeaturePage):
     def __init__(self, db_path=None):
         super().__init__(tr("Einstellungen"), tr("Profil, Sicherheit, deine Bilanz und wie sich Compago verhält."))
         self._db = db_path
+        self._nav_flow = None
         self.settings = user_settings.load(db_path)
         row = QHBoxLayout()
         row.setSpacing(16)
 
-        nav = Card(tr("Bereiche"))
+        nav = self.nav = Card(tr("Bereiche"))
         nav.setFixedWidth(232)
+        self._row = row
         self.nav_buttons = {}
         group = QButtonGroup(self)
         for key, text in SECTIONS:
@@ -155,6 +157,39 @@ class SettingsView(FeaturePage):
         self.body.addLayout(row, 1)
         self.show_section("profile", animate=False)
         self.refresh()
+
+    # --- narrow window: the sections become a wrapping row of chips above the content ---
+    def _reflow(self):
+        narrow = self._narrow
+        if narrow != bool(self.property("nav_narrow")):
+            self.setProperty("nav_narrow", narrow)
+            if narrow:
+                self._row.setDirection(QBoxLayout.TopToBottom)
+                self.stack.setMinimumHeight(420)
+                self.nav.setMinimumWidth(0)
+                self.nav.setMaximumWidth(16777215)
+                if self._nav_flow is None:
+                    self._nav_flow = FlowRow(spacing=6)
+                    first = self.nav.body.indexOf(next(iter(self.nav_buttons.values())))
+                    self.nav.body.insertLayout(max(0, first), self._nav_flow)
+                for b in self.nav_buttons.values():
+                    self.nav.body.removeWidget(b)
+                    self._nav_flow.addWidget(b)
+                    b.setObjectName("chip")
+                    b.style().unpolish(b)
+                    b.style().polish(b)
+            else:
+                self._row.setDirection(QBoxLayout.LeftToRight)
+                self.stack.setMinimumHeight(0)
+                self.nav.setFixedWidth(232)
+                at = self.nav.body.indexOf(self._nav_flow) + 1
+                for n, b in enumerate(self.nav_buttons.values()):
+                    self._nav_flow.removeWidget(b)
+                    self.nav.body.insertWidget(at + n, b)
+                    b.setObjectName("settingsNav")
+                    b.style().unpolish(b)
+                    b.style().polish(b)
+        super()._reflow()
 
     # --- navigation ------------------------------------------------------------------
     def show_section(self, key, animate=True):

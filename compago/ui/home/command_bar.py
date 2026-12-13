@@ -1,8 +1,8 @@
 """The command bar: type, see matches, Enter starts the top one. Ctrl+K focuses it."""
 
-from PySide6.QtCore import QEvent, QPoint, QRect, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, Signal
 from PySide6.QtWidgets import (QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem,
-                               QVBoxLayout, QWidget)
+                               QSizePolicy, QVBoxLayout, QWidget)
 
 from ...core.commands import search_commands
 from .. import theme
@@ -11,6 +11,7 @@ from ..widgets.common import label
 from compago.i18n import tr
 
 WIDTH, HEIGHT = 620, 46
+MIN_WIDTH = 300
 
 
 class CommandBar(QWidget):
@@ -23,11 +24,16 @@ class CommandBar(QWidget):
         self._provider = commands_provider
         self._recent = recent_provider or (lambda: [])
         self._matches = []
-        self.setFixedSize(WIDTH, HEIGHT)
+        # full width when there is room, shrinks with a narrow window (snapped to a third)
+        self.setFixedHeight(HEIGHT)
+        self.setMinimumWidth(MIN_WIDTH)
+        self.setMaximumWidth(WIDTH)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         self.edit = QLineEdit(self)
         self.edit.setObjectName("commandBar")
-        self.edit.setFixedSize(WIDTH, HEIGHT)
+        self.edit.setFixedHeight(HEIGHT)
+        self.edit.resize(WIDTH, HEIGHT)
         self.edit.setPlaceholderText(tr("Suchen oder starten: Projekt, Aufgabe, Idee, „Starte Aufnahme“ …"))
         self.edit.textEdited.connect(self._update_matches)
         self.edit.returnPressed.connect(self.run_selected)
@@ -49,6 +55,13 @@ class CommandBar(QWidget):
         self.results = None             # created on first use (needs the window)
 
     # --- public ------------------------------------------------------------------
+    def sizeHint(self):
+        return QSize(WIDTH, HEIGHT)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.edit.resize(self.width(), HEIGHT)
+
     def focus_bar(self):
         self.edit.setFocus()
         self.edit.selectAll()
@@ -96,7 +109,7 @@ class CommandBar(QWidget):
         results.setCurrentRow(0)
         top_left = self.edit.mapTo(self.window(), QPoint(0, HEIGHT + 8))
         row_h = results.sizeHintForRow(0) or 34
-        rect = QRect(top_left.x(), top_left.y(), WIDTH, row_h * len(self._matches) + 30)
+        rect = QRect(top_left.x(), top_left.y(), self.width(), row_h * len(self._matches) + 30)
         if not self.popup.isVisible() or self.popup.geometry() != rect:
             # floating glass: blur the Home content under the list once (list hidden)
             self.popup.hide()

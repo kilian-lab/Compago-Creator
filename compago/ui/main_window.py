@@ -46,7 +46,7 @@ class MainWindow(QMainWindow):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setWindowTitle(APP_NAME)
         self.resize(1440, 900)
-        self.setMinimumSize(760, 560)
+        self.setMinimumSize(640, 560)          # v0.67.1: Snap in thirds on Full HD
         # Phase 50: our own black title bar instead of the grey Windows one (Snap etc. stay,
         # see ui/titlebar.py)
         self.setWindowFlag(Qt.FramelessWindowHint, True)

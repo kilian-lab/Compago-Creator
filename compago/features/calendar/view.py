@@ -12,7 +12,7 @@ from PySide6.QtCore import QMimeData, QTime, Qt, Signal
 from PySide6.QtGui import QDrag
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
-                               QScrollArea, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
+                               QScrollArea, QSizePolicy, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
 
 from ...core import calendar as cal
 from ...storage import event_store, project_store, task_store
@@ -130,6 +130,17 @@ class EntryLabel(QLabel):
         self.setToolTip(cal.label(entry) + (tr("\nZiehen: auf einen anderen Tag verschieben")
                                             if entry["kind"] in ("event", "task") else ""))
         self._press = None
+        # narrow windows: the cell decides the width, a long entry ends in "…" (full text in the tooltip)
+        self._full = cal.label(entry)
+        self.setMinimumWidth(1)
+        self.setSizePolicy(QSizePolicy.Ignored, self.sizePolicy().verticalPolicy())
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        room = self.contentsRect().width()
+        shown = self.fontMetrics().elidedText(self._full, Qt.ElideRight, room) if room > 0 else self._full
+        if shown != self.text():
+            self.setText(shown)
 
     def mousePressEvent(self, event):
         self._press = event.position().toPoint()

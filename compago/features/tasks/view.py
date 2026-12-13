@@ -23,7 +23,7 @@ from .board import Board
 from .dialog import TaskDialog
 from compago.i18n import tr
 
-MIN_WIDTH, MAX_WIDTH = 560, 860
+MIN_WIDTH, MAX_WIDTH = 360, 860          # 360: still fits a window snapped to a third
 PLAN_ROWS = 200     # rows in the timeline
 PAGE = 50           # rows built at once (a row costs ~1 ms); "Weitere anzeigen" adds more
 EMPTY = {
