@@ -320,6 +320,69 @@ TEXTS = {
         "il tuo desktop per progetti, tempo e idee. Tutto gira in locale sul tuo PC.",
         "seu desktop para projetos, tempo e ideias. Tudo roda localmente no seu PC.",
         "projeler, zaman ve fikirler için masaüstün. Her şey bilgisayarında yerel çalışır."),
+    "die Desktop-App für Content Creator. Alles läuft lokal auf deinem PC.": (
+        "the desktop app for content creators. Everything runs locally on your PC.",
+        "la app de escritorio para creadores de contenido. Todo funciona en local en tu PC.",
+        "l'application de bureau pour les créateurs de contenu. Tout tourne en local sur ton PC.",
+        "l'app desktop per content creator. Tutto gira in locale sul tuo PC.",
+        "o app de desktop para criadores de conteúdo. Tudo roda localmente no seu PC.",
+        "içerik üreticileri için masaüstü uygulaması. Her şey bilgisayarında yerel çalışır."),
+    "Was Compago macht": ("What Compago does", "Qué hace Compago", "Ce que fait Compago", "Cosa fa Compago",
+                          "O que o Compago faz", "Compago ne yapar"),
+    "Compago bündelt deine Arbeit als Creator an einem Ort, von der ersten Idee bis zu den Zahlen danach.": (
+        "Compago brings your work as a creator into one place, from the first idea to the numbers afterwards.",
+        "Compago reúne tu trabajo como creador en un solo lugar, desde la primera idea hasta los números de después.",
+        "Compago rassemble ton travail de créateur au même endroit, de la première idée jusqu'aux chiffres qui suivent.",
+        "Compago riunisce il tuo lavoro da creator in un unico posto, dalla prima idea ai numeri che seguono.",
+        "O Compago reúne seu trabalho como criador em um só lugar, da primeira ideia até os números depois.",
+        "Compago, içerik üreticisi olarak yaptığın işi ilk fikirden sonraki rakamlara kadar tek bir yerde toplar."),
+    "Erstellen: Ideen sammeln, Beiträge vom Einfall bis zur Veröffentlichung planen und Titel, Beschreibungen "
+    "und Hashtags schreiben, auf Wunsch mit KI-Hilfe.": (
+        "Create: collect ideas, plan posts from the first thought to publishing, and write titles, descriptions "
+        "and hashtags, with AI help if you like.",
+        "Crear: reunir ideas, planificar publicaciones desde la ocurrencia hasta la publicación y escribir títulos, "
+        "descripciones y hashtags, con ayuda de IA si quieres.",
+        "Créer : rassembler des idées, planifier les publications de l'idée jusqu'à la mise en ligne et écrire "
+        "titres, descriptions et hashtags, avec l'aide de l'IA si tu veux.",
+        "Creare: raccogliere idee, pianificare i post dall'idea alla pubblicazione e scrivere titoli, descrizioni "
+        "e hashtag, con l'aiuto dell'IA se vuoi.",
+        "Criar: reunir ideias, planejar publicações da ideia até a publicação e escrever títulos, descrições "
+        "e hashtags, com ajuda de IA se quiser.",
+        "Üret: fikir topla, gönderileri ilk fikirden yayına kadar planla; başlık, açıklama ve hashtag yaz, "
+        "istersen yapay zekâ yardımıyla."),
+    "Organisieren: Projekte, Aufgaben, Kalender und Fokus-Timer an einem Platz. OBS und dein Schnittprogramm "
+    "steuerst du direkt aus Compago.": (
+        "Organise: projects, tasks, calendar and focus timer in one place. You control OBS and your video editor "
+        "right from Compago.",
+        "Organizar: proyectos, tareas, calendario y temporizador de enfoque en un solo sitio. Controlas OBS y tu "
+        "editor de vídeo directamente desde Compago.",
+        "Organiser : projets, tâches, calendrier et minuteur de concentration au même endroit. Tu pilotes OBS et "
+        "ton logiciel de montage directement depuis Compago.",
+        "Organizzare: progetti, attività, calendario e timer di concentrazione in un unico posto. Controlli OBS e "
+        "il tuo programma di montaggio direttamente da Compago.",
+        "Organizar: projetos, tarefas, calendário e timer de foco em um só lugar. Você controla o OBS e seu editor "
+        "de vídeo direto do Compago.",
+        "Düzenle: projeler, görevler, takvim ve odak sayacı tek yerde. OBS'i ve video düzenleyicini doğrudan "
+        "Compago'dan yönetirsin."),
+    "Wachsen: Follower, Aufrufe und Likes je Plattform verfolgen, Ziele setzen und sehen, wann du am besten "
+    "postest.": (
+        "Grow: track followers, views and likes per platform, set goals and see when it's best for you to post.",
+        "Crecer: seguir seguidores, visualizaciones y me gusta por plataforma, fijar metas y ver cuándo te conviene "
+        "publicar.",
+        "Grandir : suivre abonnés, vues et j'aime par plateforme, te fixer des objectifs et voir quand publier.",
+        "Crescere: seguire follower, visualizzazioni e mi piace per piattaforma, fissare obiettivi e vedere quando "
+        "conviene pubblicare.",
+        "Crescer: acompanhar seguidores, visualizações e curtidas por plataforma, definir metas e ver a melhor "
+        "hora para postar.",
+        "Büyü: platform başına takipçi, görüntülenme ve beğenileri izle, hedef koy ve ne zaman paylaşman "
+        "gerektiğini gör."),
+    "Deine Daten bleiben auf deinem PC. Nur wenn du selbst einen Dienst verbindest, geht etwas dorthin.": (
+        "Your data stays on your PC. Only when you connect a service yourself does anything go there.",
+        "Tus datos se quedan en tu PC. Solo se envía algo a un servicio si tú mismo lo conectas.",
+        "Tes données restent sur ton PC. Rien ne part ailleurs, sauf vers un service que tu connectes toi-même.",
+        "I tuoi dati restano sul tuo PC. Qualcosa esce solo verso un servizio che colleghi tu.",
+        "Seus dados ficam no seu PC. Só vai algo para fora quando você mesmo conecta um serviço.",
+        "Verilerin bilgisayarında kalır. Yalnızca kendin bir hizmet bağladığında oraya bir şey gider."),
     "Tastenkürzel": ("Keyboard shortcuts", "Atajos de teclado", "Raccourcis clavier", "Scorciatoie da tastiera", "Atalhos de teclado", "Klavye kısayolları"),
     # --- dates
     "Mo": ("Mon", "lun", "lun", "lun", "seg", "Pzt"),

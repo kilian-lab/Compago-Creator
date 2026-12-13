@@ -37,6 +37,16 @@ LEGAL = ["© 2026 Compago. Alle Rechte vorbehalten.",
          "Recht dies erlaubt.",
          "Compago ist ein unabhängiges Softwareprojekt. Alle Marken, Dienste und Komponenten Dritter bleiben "
          "Eigentum ihrer jeweiligen Inhaber."]
+# v0.67.2: what Compago does, in plain words (Settings → About)
+ABOUT_WHAT = [
+    "Compago bündelt deine Arbeit als Creator an einem Ort, von der ersten Idee bis zu den Zahlen danach.",
+    "Erstellen: Ideen sammeln, Beiträge vom Einfall bis zur Veröffentlichung planen und Titel, Beschreibungen "
+    "und Hashtags schreiben, auf Wunsch mit KI-Hilfe.",
+    "Organisieren: Projekte, Aufgaben, Kalender und Fokus-Timer an einem Platz. OBS und dein Schnittprogramm "
+    "steuerst du direkt aus Compago.",
+    "Wachsen: Follower, Aufrufe und Likes je Plattform verfolgen, Ziele setzen und sehen, wann du am besten "
+    "postest.",
+    "Deine Daten bleiben auf deinem PC. Nur wenn du selbst einen Dienst verbindest, geht etwas dorthin."]
 SHORTCUTS = [(tr("Strg + K"), tr("Suchen oder starten")), (tr("Strg + I"), tr("Kurz in die Inbox")), (tr("Strg + L"), tr("Sperren")),
              (tr("Strg + ,"), tr("Einstellungen")), (tr("Strg + 1 … 9"), tr("Seiten der Leiste")), ("Alt + ← / →", tr("Zurück / vor")),
              (tr("Strg + Z"), tr("Gelöschtes zurückholen")), ("F1", tr("Alle Tastenkürzel")),
@@ -642,9 +652,15 @@ class SettingsView(FeaturePage):
         head.addStretch()
         card.body.addLayout(head)
         card.body.addWidget(label(tr(brand.TAGLINE), "brandTagline"))
-        card.body.addWidget(label(f"{APP_NAME} {version_label()} – " + tr("dein Desktop für Projekte, Zeit und Ideen. "
+        card.body.addWidget(label(f"{APP_NAME} {version_label()} – " + tr("die Desktop-App für Content Creator. "
                                                          "Alles läuft lokal auf deinem PC."), "rowMeta", wrap=True))
         col.addWidget(card)
+        # v0.67.2 (developer, 13.12.2026: "ein Text, der beschreibt, was Compago macht")
+        what = Card(tr("Was Compago macht"))
+        what.body.setSpacing(12)
+        for text in ABOUT_WHAT:
+            what.body.addWidget(label(tr(text), "bodyText", wrap=True))
+        col.addWidget(what)
         from ...ui.update_panel import UpdatePanel        # Phase 59: update in place, no new Setup by hand
         self.update_panel = UpdatePanel(self._db)
         col.addWidget(self.update_panel)
