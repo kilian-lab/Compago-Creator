@@ -523,7 +523,7 @@ QPushButton#railButton {{
 }}
 QPushButton#railButton[wide="true"] {{    /* v0.65.6: icon and name, like the Finder sidebar */
     text-align: left;
-    padding-left: 10px;
+    padding-left: 11px;                     /* v0.67.6: the icon stays exactly where it was */
     font-size: {px("callout")}px;
     color: {TEXT_HEX};
 }}

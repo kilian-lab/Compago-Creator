@@ -2,7 +2,8 @@
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QCursor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
-from PySide6.QtWidgets import QButtonGroup, QFrame, QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QMenu, QPushButton, QScrollArea,
+                               QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
 
 from . import brand, motion, symbols, theme
 from .glass import paint_glass
@@ -85,6 +86,14 @@ class _Icons(QWidget):
         p.drawRoundedRect(box, r, r)
 
 
+def _column_line(line, length):
+    """A thin line as wide as a button with the visible part centred, so it stays in the icon
+    column when the rail opens (v0.67.6)."""
+    line.setFixedSize(40, 1)
+    side = (40 - length) // 2
+    line.setStyleSheet(f"margin-left: {side}px; margin-right: {side}px;")
+
+
 class _RailButton(QPushButton):
     """The icon grows a little under the mouse."""
     base = 18.0
@@ -121,7 +130,7 @@ class Rail(QFrame):
 
         self.logo = brand.MarkLabel(40)             # the Compago mark (Figma, 03.12.2026)
         self.logo.setToolTip(APP_NAME)
-        layout.addWidget(self.logo, alignment=Qt.AlignHCenter)
+        self._logo_gap = self._column(layout, self.logo)
         layout.addSpacing(18)
 
         # The icons sit in an invisible scroll area: with many features (or a small window)
@@ -175,11 +184,11 @@ class Rail(QFrame):
             btn.setFixedSize(40, 40)
             btn.clicked.connect(lambda checked=False, k=key: self.view_requested.emit(k))
             group.addButton(btn)
-            layout.addWidget(btn, alignment=Qt.AlignHCenter)
+            layout.addWidget(btn, alignment=Qt.AlignLeft)
             self.buttons[key] = btn
         self.divider = QFrame()
         self.divider.setObjectName("divider")
-        self.divider.setFixedSize(28, 1)
+        _column_line(self.divider, 28)
         self.divider.hide()
         self._layout = layout
         self.hidden_keys = set()
@@ -191,12 +200,13 @@ class Rail(QFrame):
         self.toggle = button("", "railToggle", tr("Seitenleiste mit Namen ein- oder ausblenden (Strg+Alt+S)"))
         self.toggle.setFixedSize(36, 28)
         self.toggle.clicked.connect(lambda: self.set_expanded(not self.expanded))
-        layout.addWidget(self.toggle, alignment=Qt.AlignHCenter)
+        self._toggle_gap = self._column(layout, self.toggle)
         self._toggle_icon()
 
         self.avatar = button("?", "avatar", tr("Profil"))
         self.avatar.setFixedSize(36, 36)
-        layout.addWidget(self.avatar, alignment=Qt.AlignHCenter)
+        self._avatar_gap = self._column(layout, self.avatar)
+        self._place_column()
 
         self.menu = QMenu(self)
         self.settings_action = self.menu.addAction(tr("Einstellungen …	Strg+,"))
@@ -239,10 +249,10 @@ class Rail(QFrame):
         self._layout.removeWidget(self.divider)
         index = start
         for key in pinned:
-            self._layout.insertWidget(index, self.buttons[key], alignment=Qt.AlignHCenter)
+            self._layout.insertWidget(index, self.buttons[key], alignment=Qt.AlignLeft)
             index += 1
         if pinned and rest:
-            self._layout.insertWidget(index, self.divider, alignment=Qt.AlignHCenter)
+            self._layout.insertWidget(index, self.divider, alignment=Qt.AlignLeft)
             index += 1
         for line in self.group_lines:
             self._layout.removeWidget(line)
@@ -255,9 +265,9 @@ class Rail(QFrame):
             if previous is not None and group != previous:
                 line = QFrame()
                 line.setObjectName("divider")
-                line.setFixedSize(20, 1)
+                _column_line(line, 20)
                 line.setProperty("narrow_only", True)
-                self._layout.insertWidget(index, line, alignment=Qt.AlignHCenter)
+                self._layout.insertWidget(index, line, alignment=Qt.AlignLeft)
                 self.group_lines.append(line)
                 index += 1
             if group != previous and PILLARS.get(group):
@@ -267,7 +277,7 @@ class Rail(QFrame):
                 self.group_lines.append(head)
                 index += 1
             previous = group
-            self._layout.insertWidget(index, self.buttons[key], alignment=Qt.AlignHCenter)
+            self._layout.insertWidget(index, self.buttons[key], alignment=Qt.AlignLeft)
             index += 1
         shown = set(pinned) | set(rest) | {"home"}
         self.hidden_keys = set(self.buttons) - shown
@@ -311,7 +321,7 @@ class Rail(QFrame):
     def enterEvent(self, event):
         super().enterEvent(event)
         if not self.expanded and not self.peeking:
-            self._peek_timer.start()
+            self.set_peek(True)                  # v0.67.6: at once, no waiting
 
     def leaveEvent(self, event):
         super().leaveEvent(event)
@@ -321,8 +331,6 @@ class Rail(QFrame):
 
     def set_peek(self, on):
         if self.expanded or on == self.peeking:
-            return
-        if on and not self.underMouse():
             return
         if on:
             self.peeking = True
@@ -341,6 +349,34 @@ class Rail(QFrame):
             if not on:
                 closed()
 
+    # ---- v0.67.6: every icon keeps its place whether the rail is narrow, peeking or wide ----
+    def _column(self, layout, widget):
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        gap = QSpacerItem(0, 0, QSizePolicy.Fixed, QSizePolicy.Minimum)
+        row.addItem(gap)
+        row.addWidget(widget)
+        row.addStretch()
+        layout.addLayout(row)
+        return (row, gap, widget)
+
+    def _column_offset(self):
+        """Where a 40 px button sits in the narrow rail (it used to be centred there)."""
+        inner = theme.opt("rail_width") - (CAPSULE_X + 6) - (CAPSULE_X + 2)
+        return max(0, (inner - 40) // 2)
+
+    def _place_column(self):
+        off = self._column_offset()
+        self._layout.setContentsMargins(off, 0, 0, 0)
+        for entry in (getattr(self, "_logo_gap", None), getattr(self, "_toggle_gap", None),
+                      getattr(self, "_avatar_gap", None)):
+            if entry is None:
+                continue
+            row, gap, widget = entry
+            gap.changeSize(off + (40 - widget.width()) // 2, 0, QSizePolicy.Fixed, QSizePolicy.Minimum)
+            row.invalidate()
+
     def _width(self):
         return WIDE_WIDTH if self.expanded else theme.opt("rail_width")
 
@@ -356,9 +392,11 @@ class Rail(QFrame):
                 btn.setMaximumWidth(16777215)
             else:
                 btn.setFixedWidth(40)
-            self._layout.setAlignment(btn, Qt.Alignment() if wide else Qt.AlignHCenter)
+            self._layout.setAlignment(btn, Qt.Alignment() if wide else Qt.AlignLeft)
+        # v0.67.6: section titles only in the pinned wide sidebar; while it only peeks open,
+        # nothing is added above the icons, so they do not jump up and down
         for item in self.group_lines:
-            item.setVisible(bool(item.property("wide_only")) == wide)
+            item.setVisible(bool(item.property("wide_only")) == self.expanded)
         self.icons.update()
 
     def _toggle_icon(self):
@@ -382,6 +420,8 @@ class Rail(QFrame):
         """Width, icon size and spacing (Darstellung → Layout)."""
         if not getattr(self, "peeking", False):          # an open peek keeps its width
             self._set_width(self._width() if hasattr(self, "expanded") else theme.opt("rail_width"))
+        if hasattr(self, "_layout"):
+            self._place_column()
         size = theme.opt("rail_icon")
         for btn in self.buttons.values():
             btn.base = float(size)

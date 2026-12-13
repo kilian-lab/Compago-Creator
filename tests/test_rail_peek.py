@@ -33,6 +33,23 @@ class RailPeekTest(unittest.TestCase):
         self.assertEqual(self.rail.width(), self.narrow)
         self.assertEqual(self.rail.buttons["tasks"].text(), "")
 
+    def test_icons_keep_their_place(self):
+        # v0.67.6: nothing jumps sideways or up and down when the rail opens
+        self.rail.resize(self.rail.width(), 800)
+        self.rail.show()
+        app.processEvents()
+        before = {k: b.pos() for k, b in self.rail.buttons.items() if b.isVisible()}
+        self.rail.set_peek(True)
+        app.processEvents()
+        after = {k: self.rail.buttons[k].pos() for k in before}
+        self.assertEqual(before, after)
+
+    def test_opens_at_once_on_enter(self):
+        from PySide6.QtCore import QPointF
+        from PySide6.QtGui import QEnterEvent
+        self.rail.enterEvent(QEnterEvent(QPointF(5, 5), QPointF(5, 5), QPointF(5, 5)))
+        self.assertTrue(self.rail.peeking)
+
     def test_pinning_while_peeking_makes_room(self):
         self.rail.set_peek(True)
         self.rail.set_expanded(True, animate=False)

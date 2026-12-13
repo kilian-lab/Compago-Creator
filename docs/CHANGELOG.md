@@ -6,6 +6,7 @@ Git tag (`v0.62.3-beta`). The history starts with Compago Creator (v0.55.0).
 
 | Version | Datum | Was |
 |---|---|---|
+| v0.67.6 Beta | 13.12.2026 | **Seitenleiste ohne Warten und ohne Springen**: sie klappt sofort auf, sobald die Maus sie berührt. Symbole, Logo, Profil und Trennlinien bleiben beim Öffnen und Schließen exakt an ihrem Platz; die Abschnittstitel erscheinen nur, wenn die Leiste dauerhaft offen ist |
 | v0.67.5 Beta | 13.12.2026 | **Seitenleiste klappt beim Überfahren auf**: bleibt die Maus kurz auf der schmalen Leiste, öffnet sie sich mit Namen und Abschnitten über der Seite, ohne die Seite zu verschieben; verlässt die Maus sie, wird sie wieder schmal. Der Knopf über dem Profil (Strg+Alt+S) hält sie weiterhin dauerhaft offen. **Knöpfe füllen sich nicht mehr** beim Überfahren, auch keine Reste mehr unter den Einstellungs-Bereichen |
 | v0.67.4 Beta | 13.12.2026 | **Licht unter dem Zeiger nur noch auf der Startseite**: die Karten auf Home leuchten weiter dort, wo die Maus ist; Projektkarten, Popover und Mitteilungen bleiben ruhig |
 | v0.67.3 Beta | 13.12.2026 | **Knöpfe bleiben stehen**: sie wandern nicht mehr zum Mauszeiger. Dafür **lädt sich jetzt jeder Knopf auf**: die Füllung steigt beim Überfahren von unten, auch bei Textknöpfen, „Passwort vergessen?“ und der Zeile „Nächste Aufgabe“ |
