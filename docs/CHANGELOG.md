@@ -6,6 +6,7 @@ Git tag (`v0.62.3-beta`). The history starts with Compago Creator (v0.55.0).
 
 | Version | Datum | Was |
 |---|---|---|
+| v0.67.4 Beta | 13.12.2026 | **Licht unter dem Zeiger nur noch auf der Startseite**: die Karten auf Home leuchten weiter dort, wo die Maus ist; Projektkarten, Popover und Mitteilungen bleiben ruhig |
 | v0.67.3 Beta | 13.12.2026 | **Knöpfe bleiben stehen**: sie wandern nicht mehr zum Mauszeiger. Dafür **lädt sich jetzt jeder Knopf auf**: die Füllung steigt beim Überfahren von unten, auch bei Textknöpfen, „Passwort vergessen?“ und der Zeile „Nächste Aufgabe“ |
 | v0.67.2 Beta | 13.12.2026 | Einstellungen → Über Compago: neue Karte **„Was Compago macht“** – in einfachen Worten, was die App kann (Erstellen, Organisieren, Wachsen) und dass deine Daten auf deinem PC bleiben, in allen sieben Sprachen. Die Zeile unter dem Logo sagt jetzt „die Desktop-App für Content Creator“ statt des alten „Desktop für Projekte, Zeit und Ideen“ |
 | v0.67.1 Beta | 13.12.2026 | **Schmale Fenster**: Compago lässt sich jetzt auf 640 px verkleinern (vorher 760), damit passt es beim Andocken in Dritteln auf einen Full-HD-Bildschirm. Unter 640 px Seitenbreite rücken nebeneinanderliegende Karten untereinander und die Seite scrollt, Reihen aus Filtern und Knöpfen brechen in die nächste Zeile um, Kartenraster bekommen weniger Spalten, die Ränder werden schmaler. Die Befehlsleiste auf Home wächst mit, die Einstellungs-Bereiche werden zu Chips über dem Inhalt, lange Termine im Kalender enden auf „…“. Breite Fenster sehen aus wie vorher |

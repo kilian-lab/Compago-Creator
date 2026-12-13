@@ -10,6 +10,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QPointF, QRectF, Qt                        # noqa: E402
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap           # noqa: E402
 
+from PySide6.QtWidgets import QWidget                                # noqa: E402
 from compago.ui import glass, motion                                  # noqa: E402
 from compago.ui.glass import GlassFrame, lens_zone, paint_lens        # noqa: E402
 from compago.ui.qt import application                                 # noqa: E402
@@ -80,13 +81,20 @@ class MaterializeTest(unittest.TestCase):
 
 
 class PointerLightTest(unittest.TestCase):
-    def test_clickable_cards_and_floating_glass_light_up(self):
+    def test_only_start_page_cards_light_up(self):
+        # v0.67.4: the light follows the pointer only on the start page (Home)
+        class HomeView(QWidget):
+            pass
         with mock.patch.object(glass.theme, "GLASS_FLAT", False):
-            card = GlassFrame()
+            home = HomeView()
+            card = GlassFrame(parent=home)
             self.assertFalse(card._lights())
             card.set_hoverable()
             self.assertTrue(card._lights())
-            self.assertTrue(GlassFrame(glass=True)._lights())
+            other = GlassFrame()
+            other.set_hoverable()
+            self.assertFalse(other._lights())                 # any other page: no light
+            self.assertFalse(GlassFrame(glass=True)._lights())  # popovers and toasts: no light
 
     def test_light_is_painted_only_with_strength(self):
         img = QImage(100, 100, QImage.Format_ARGB32)

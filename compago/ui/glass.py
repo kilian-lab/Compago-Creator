@@ -649,6 +649,15 @@ def paint_light(painter, rect, radius, point, strength):
     painter.restore()
 
 
+def _on_start_page(widget):
+    w = widget
+    while w is not None:
+        if type(w).__name__ == "HomeView":
+            return True
+        w = w.parentWidget()
+    return False
+
+
 class GlassFrame(QFrame):
     """A QFrame that paints itself as a surface: matte for content (cards, columns, tiles), glass
     for the navigation layer – pass `glass=True` (popovers, the floating greeting, toasts, the lock
@@ -685,7 +694,9 @@ class GlassFrame(QFrame):
         self.update()
 
     def _lights(self):
-        return (self._hoverable or self.glass) and not theme.GLASS_FLAT
+        # v0.67.4: only the cards of the start page (Home) light up under the pointer; the
+        # developer found it too much everywhere else
+        return self._hoverable and not theme.GLASS_FLAT and _on_start_page(self)
 
     def _set_lit(self, value):
         self._lit = value
