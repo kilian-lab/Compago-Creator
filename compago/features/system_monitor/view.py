@@ -80,7 +80,7 @@ class SystemView(FeaturePage):
             self.interval.addItem(text, ms)
         self.interval.currentIndexChanged.connect(self._set_interval)
         bar.addWidget(self.interval)
-        export = button(tr("Bericht exportieren"), "ghostButton")
+        export = button(tr("Bericht exportieren"), "ghostButton", opens_window=True)
         export.clicked.connect(self.export_report)
         bar.addWidget(export)
         col.addLayout(bar)

@@ -41,18 +41,29 @@ def calm_caps(text):
     return " ".join(words)
 
 
+# v0.66.0 (P6): labels that show changing numbers use figures of equal width (tnum)
+TABULAR = ("chartFigure", "statValue", "procValue", "netSpeed", "focusClock", "lockClock")
+
+
 def label(text, name=None, wrap=False):
     if name in QUIET_CAPS:
         text = calm_caps(text)
     lbl = QLabel(text)
     if name:
         lbl.setObjectName(name)
+    if name in TABULAR:
+        theme.tabular(lbl)
     lbl.setWordWrap(wrap)
     return lbl
 
 
-def button(text, name, tooltip=None):
-    btn = QPushButton(text)
+def more(text):
+    """v0.66.0 (P6): a button that opens another window says so with "…" (Apple's rule)."""
+    return text if text.rstrip().endswith("…") else f"{text} …"
+
+
+def button(text, name, tooltip=None, opens_window=False):
+    btn = QPushButton(more(text) if opens_window else text)
     btn.setObjectName(name)
     btn.setCursor(Qt.PointingHandCursor)
     if tooltip:
@@ -166,7 +177,7 @@ class FeaturePage(QWidget):
         self.setMaximumWidth(limit if limit >= 600 else 16777215)
 
     # ---- v0.65.6: a large title that gets smaller while the page's list scrolls (like iOS) ----
-    TITLE_PX, SMALL_TITLE_PX, SQUEEZE_PX = 34, 22, 96
+    TITLE_PX, SMALL_TITLE_PX, SQUEEZE_PX = theme.px("large_title"), theme.px("title2"), 96
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -186,7 +197,8 @@ class FeaturePage(QWidget):
         if px == getattr(self, "_title_px", self.TITLE_PX):
             return
         self._title_px = px
-        self.title_label.setStyleSheet("" if px == self.TITLE_PX else f"font-size: {px}px;")
+        self.title_label.setStyleSheet("" if px == self.TITLE_PX else
+                                       f"font-size: {px}px; letter-spacing: {theme.tracking(px)}px;")
         self.subtitle_label.setVisible(px > self.SMALL_TITLE_PX + 4 and bool(self.subtitle_label.text()))
 
     def refresh(self):

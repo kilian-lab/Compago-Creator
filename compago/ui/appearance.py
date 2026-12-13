@@ -17,7 +17,11 @@ from . import appearance_options as options
 from compago.i18n import tr
 
 DEFAULT_ACCENT = "#EDEDF0"          # the Liquid Glass accent (theme fallback)
-DEFAULT_PRESET = "compago"           # since 03.12.2026: the Compago colours (the Figma logo)
+# v0.66.0 (Apple-Design-Recherche P6): "System" is the default – Compago Salbei while the system is
+# dark, Grau-Weiß while it is light. Apple advises against an app's own light/dark switch; the
+# styles stay as a choice. (03.12.–12.12.2026 the default was "compago".)
+DEFAULT_PRESET = "system"
+SYSTEM_DARK, SYSTEM_LIGHT = "compago", "grey_white"
 DEFAULTS = {"preset": DEFAULT_PRESET, "accent": None, "glass": 1.0, "blur": 10, "animated": True,
             "reduced_motion": False, "font_scale": 1.0, **options.DEFAULTS}
 KEY = "appearance"
@@ -25,12 +29,13 @@ CUSTOM_KEY = "appearance_presets"
 
 # token overrides per built-in preset (anything missing = the Liquid Glass value)
 PRESETS = {
+    "system": {"label": tr("System"), "tokens": {}},      # resolve() picks a style by the system
     # Compago: the colours of the logo (Figma "Compago · Technisch und Salbeigrün"). v0.64.4: sage
     # is the accent on a neutral graphite base (Apple's dark mode: base and elevated greys, the colour
     # lives in the content) instead of green on green-tinted black. The default for everyone.
     "compago": {"label": tr("Compago Salbei"), "tokens": {
         "accent": "#D5E3BE", "bg": "#111112", "text": "#EDEDED", "muted": "#A1A1A6", "label": "#8E8E94",
-        "dim": "#636368", "tiny": "#85858B", "bright": "#F7F7F8",
+        "dim": "#636368", "tiny": "#8E8E94", "bright": "#F7F7F8",
         "panel": "#18181A", "raised": "#212123", "track": "#2A2A2D", "tooltip_line": "#3A3A3E",
         "menu": "rgba(28, 28, 30, 250)", "dialog_top": "#1E1E20", "dialog_bottom": "#131314",
         "primary": "rgba(213, 227, 190, 232)", "primary_hover": "rgba(228, 238, 212, 246)",
@@ -128,6 +133,8 @@ def resolve(settings, custom_presets=None):
             return resolve(DEFAULTS)
         underlying = base.get("preset", "liquid_glass")
         return resolve({**base, "preset": underlying if underlying in PRESETS else "liquid_glass"}, None)
+    if preset == "system":
+        preset = system_preset()
     tokens.update(PRESETS[preset]["tokens"])
     # explicit user choices win over the preset (except when they are still the defaults)
     if s["accent"]:
@@ -147,6 +154,12 @@ def resolve(settings, custom_presets=None):
     if not s["dots_on"]:
         tokens["dots"] = 0
     return tokens
+
+
+def system_preset():
+    """The style "System" stands for right now."""
+    from ..system import desktop
+    return SYSTEM_LIGHT if desktop.prefers_light() else SYSTEM_DARK
 
 
 # --- contrast (WCAG) ----------------------------------------------------------------------

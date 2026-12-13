@@ -90,7 +90,7 @@ class ProjectCard(GlassFrame):
     menu_requested = Signal(int, object)
 
     def __init__(self, project):
-        super().__init__(radius=20)
+        super().__init__()                  # v0.66.0: the card radius (P5)
         self.setObjectName("projectCard")
         self.project = project
         self.setCursor(Qt.PointingHandCursor)
@@ -176,7 +176,7 @@ class ProjectWorkspace(QWidget):
         back.clicked.connect(self.back_requested.emit)
         top.addWidget(back)
         top.addStretch()
-        self.edit_button = button(tr("Bearbeiten"), "ghostButton")
+        self.edit_button = button(tr("Bearbeiten"), "ghostButton", opens_window=True)
         self.edit_button.clicked.connect(self.edit)
         self.archive_button = button(tr("Archivieren"), "ghostButton")
         self.archive_button.clicked.connect(self.toggle_archive)
@@ -233,7 +233,7 @@ class ProjectWorkspace(QWidget):
         grid.setSpacing(16)
         # tasks of this project
         self.tasks_card = Card(tr("Aufgaben"))
-        new_task = button(tr("+ Mit Details"), "ghostButton")
+        new_task = button(tr("+ Mit Details"), "ghostButton", opens_window=True)
         new_task.clicked.connect(self.new_task)
         self.tasks_card.header.addWidget(new_task)
         self.task_input = QLineEdit()
@@ -250,7 +250,7 @@ class ProjectWorkspace(QWidget):
         side.setContentsMargins(0, 0, 0, 0)
         side.setSpacing(16)
         self.milestones_card = Card(tr("Meilensteine"))
-        new_ms = button(tr("+ Meilenstein"), "ghostButton")
+        new_ms = button(tr("+ Meilenstein"), "ghostButton", opens_window=True)
         new_ms.clicked.connect(lambda: self.new_milestone())
         self.milestones_card.header.addWidget(new_ms)
         self.milestone_box = QVBoxLayout()
@@ -565,7 +565,7 @@ class ProjectsView(FeaturePage):
         self.templates_button = button(tr("Vorlagen …"), "ghostButton", tr("Fertige Projekte, Listen und Notizen anlegen"))
         self.templates_button.clicked.connect(self.open_templates)
         bar.addWidget(self.templates_button)
-        self.new_button = button(tr("+ Neues Projekt"), "ghostButton")
+        self.new_button = button(tr("+ Neues Projekt"), "ghostButton", opens_window=True)
         self.new_button.clicked.connect(self.new_project)
         bar.addWidget(self.new_button)
         col.addLayout(bar)

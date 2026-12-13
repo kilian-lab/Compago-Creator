@@ -113,7 +113,7 @@ class TimeView(FeaturePage):
         nav.addWidget(nxt)
         nav.addWidget(self.week_label)
         nav.addStretch()
-        export = button(tr("CSV exportieren"), "ghostButton")
+        export = button(tr("CSV exportieren"), "ghostButton", opens_window=True)
         export.clicked.connect(lambda: self.export_csv())
         nav.addWidget(export)
         card.body.addLayout(nav)

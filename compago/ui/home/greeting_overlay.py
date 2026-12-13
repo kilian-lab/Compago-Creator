@@ -30,7 +30,7 @@ class GreetingOverlay(GlassFrame):
     dismissed = Signal()
 
     def __init__(self, parent):
-        super().__init__(parent, radius=24, tint=theme.GLASS_TINT_STRONG)
+        super().__init__(parent, radius=24, tint=theme.GLASS_TINT_STRONG, glass=True)
         self.setObjectName("greetingCard")
         self.setFixedWidth(WIDTH)
         self.setCursor(Qt.PointingHandCursor)

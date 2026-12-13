@@ -94,7 +94,7 @@ class PostCard(QFrame):
 
 class StatusColumn(GlassFrame):
     def __init__(self, key, name, parent=None):
-        super().__init__(radius=20, parent=parent)
+        super().__init__(parent=parent)
         self.setObjectName("stageColumn")
         self.key = key
         layout = QVBoxLayout(self)
@@ -257,7 +257,7 @@ class PlannerView(FeaturePage):
         self.platform_box.activated.connect(lambda i: self.set_platform(self.platform_box.itemData(i)))
         bar.addWidget(self.platform_box)
         bar.addStretch()
-        self.new_button = button(tr("+ Neuer Beitrag"), "")
+        self.new_button = button(tr("+ Neuer Beitrag"), "", opens_window=True)
         self.new_button.setMinimumWidth(self.new_button.fontMetrics().horizontalAdvance(self.new_button.text()) + 44)
         self.new_button.clicked.connect(lambda: self.edit_post(None))
         bar.addWidget(self.new_button)

@@ -234,12 +234,12 @@ class CalendarView(FeaturePage):
             group.addButton(chip)
             bar.addWidget(chip)
             self.view_buttons[key] = chip
-        add = button(tr("+ Termin"), "ghostButton")
+        add = button(tr("+ Termin"), "ghostButton", opens_window=True)
         add.clicked.connect(lambda: self.new_event(self.current))
         bar.addWidget(add)
         self.body.addLayout(bar)
 
-        self.surface = GlassFrame(radius=22)
+        self.surface = GlassFrame()
         self.surface.setObjectName("glassCard")
         self.surface_layout = QVBoxLayout(self.surface)
         self.surface_layout.setContentsMargins(12, 12, 12, 12)

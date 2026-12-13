@@ -55,6 +55,11 @@ class MainWindow(QMainWindow):
         from . import appearance
         saved, custom = appearance.load(db_path)
         appearance.apply(saved, None, custom)
+        # v0.66.0 (P6): "System" follows the system's light / dark switch while Compago runs
+        from PySide6.QtGui import QGuiApplication
+        hints = QGuiApplication.styleHints()
+        if hasattr(hints, "colorSchemeChanged"):
+            hints.colorSchemeChanged.connect(lambda _scheme: self._follow_system_look(db_path))
         # Phase 53 Matt-Glas: a see-through window must be made so before it is created;
         # switching the style later takes effect at the next start
         self.see_through = theme.SEE_THROUGH and titlebar.see_through_supported()
@@ -345,6 +350,15 @@ class MainWindow(QMainWindow):
             titlebar.install_frame(self, self.see_through, own_corners=self.rounded)
         self.titlebar.window_state_changed()
         self._place_version_tag()
+
+    def _follow_system_look(self, db_path):
+        from . import appearance
+        try:
+            saved, custom = appearance.load(db_path)
+            if saved["preset"] == "system":
+                appearance.apply(saved, self, custom)
+        except Exception:                      # never let an exception out of a Qt signal (PySide)
+            pass
 
     def nativeEvent(self, event_type, message):
         handled = titlebar.native_event(self, self.titlebar, bytes(event_type), message)

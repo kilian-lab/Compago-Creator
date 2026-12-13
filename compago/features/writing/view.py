@@ -392,7 +392,7 @@ class ToolsView(FeaturePage):
         self.ai_count = label("", "dim")
         foot.addWidget(self.ai_count)
         foot.addStretch()
-        b = button(tr("Kopieren"), "")
+        b = button(tr("Kopieren"), "ghostButton")    # P4: one accent per view
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44)
         b.clicked.connect(lambda: copy(self.ai_text.toPlainText()))
         foot.addWidget(b)
@@ -631,7 +631,7 @@ class ToolsView(FeaturePage):
         self.d_count = label("", "dim")
         foot.addWidget(self.d_count)
         foot.addStretch()
-        b = button(tr("Kopieren"), "")
+        b = button(tr("Kopieren"), "ghostButton")    # P4: one accent per view
         b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44)
         b.clicked.connect(lambda: copy(self.d_result.toPlainText()))
         foot.addWidget(b)

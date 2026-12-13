@@ -11,6 +11,11 @@ docs/research/smooth-animation.md.
 - v0.65.4 (Kilian: buttons only react after ~1 s on a new page): the cover hands every part
   back to the real page the moment it has arrived (no visible step left), so hover and press
   work there at once; a click, key or scroll ends the whole glide at once.
+- v0.66.0 (Apple-Design-Recherche P3): springs instead of fixed curves. A spring is set by its
+  `duration` (how long it feels) and `bounce` (0 = no overshoot, the default; 0.15 only where a
+  gesture ends). `animate` runs one whenever no other curve is asked for, and a spring that is
+  sent somewhere new while it moves keeps its speed (no jerk, Apple's "interruptible").
+  "Weniger Bewegung" turns movement into cross-fades: pages fade instead of gliding.
 """
 
 import math
@@ -24,8 +29,8 @@ from PySide6.QtWidgets import QWidget
 
 from . import theme
 
-PRESS_MS, HOVER_MS, LEAVE_MS, SMALL_MS, DATA_MS = 70, 110, 140, 150, 500
-PAGE_MS = 420                   # one part of a page (v0.64.4, Kilian: "langsamer wie bei Apple")
+GESTURE_BOUNCE = 0.15           # only at the end of a swipe or drag
+FADE_MS = 200                   # "Weniger Bewegung": a page fades in instead
 STAGGER_MS = 45                 # each further card starts this much later …
 MAX_STAGGER = 4                 # … but never more than this many steps (v0.65.4: was 55 × 6)
 HANDOVER = 0.985                # a part this far in is handed to the real page (< 0.5 px and 1.5 % left)
@@ -38,23 +43,63 @@ def _bezier(x1, y1, x2, y2):
     return curve
 
 
-ENTER = _bezier(0.16, 1.0, 0.3, 1.0)          # steep start, long glide
-EXIT = QEasingCurve(QEasingCurve.InCubic)     # starts calm, then gets out of the way
-NUDGE = QEasingCurve(QEasingCurve.OutBack)    # goes a hair too far and comes back
-NUDGE.setOvershoot(0.7)
+# ------------------------------------------------------------------ springs
+SETTLE = 0.001                  # a spring is at rest within 0.1 % of the way
 
 
-def _spring(t):
-    """A damped spring like SwiftUI's default (v0.65.3, Kilian: "mehr Apple Motion"): it settles with
-    about 3 % overshoot instead of stopping dead. Damping ratio ~0.75, starts with no speed."""
-    if t >= 1.0:
-        return 1.0
-    return 1.0 - math.exp(-9.0 * t) * (math.cos(8.0 * t) + 9.0 / 8.0 * math.sin(8.0 * t))
+def spring_step(t, duration, bounce=0.0):
+    """Where a spring that starts at rest is after `t` seconds, from 0 to 1 (SwiftUI's model:
+    stiffness (2π/duration)², damping ratio 1 - bounce)."""
+    if t <= 0:
+        return 0.0
+    omega = 2 * math.pi / duration
+    zeta = 1.0 - max(0.0, min(0.9, bounce))
+    if zeta >= 1.0:
+        return 1.0 - (1.0 + omega * t) * math.exp(-omega * t)
+    wd = omega * math.sqrt(1 - zeta * zeta)
+    return 1.0 - math.exp(-zeta * omega * t) * (math.cos(wd * t) + zeta * omega / wd * math.sin(wd * t))
 
 
-SPRING = QEasingCurve(QEasingCurve.Custom)
-SPRING.setCustomType(_spring)
-SPRING_MS = 520
+def settle_ms(duration_ms, bounce=0.0):
+    """How long a spring that feels like `duration_ms` takes until it is really at rest."""
+    zeta = 1.0 - max(0.0, min(0.9, bounce))
+    omega = 2 * math.pi / (duration_ms / 1000)
+    t = -math.log(SETTLE) / (zeta * omega) if zeta < 1.0 else 9.23 / omega
+    return round(t * 1000)
+
+
+def feel_ms(settle, bounce=0.0):
+    """The other way round: the duration a spring feels like that is at rest after `settle` ms."""
+    zeta = 1.0 - max(0.0, min(0.9, bounce))
+    omega = (-math.log(SETTLE) / zeta if zeta < 1.0 else 9.23) / (max(1.0, settle) / 1000)
+    return 2 * math.pi / omega * 1000
+
+
+# Every `ms` given to animate() is the time until things are at rest. The durations below are
+# what each spring FEELS like (report: hover 150–200 ms, page 300–350 ms, dialogs 350–450 ms) –
+# turned into the time it needs to come to rest.
+PRESS_MS, HOVER_MS, LEAVE_MS, SMALL_MS = settle_ms(90), settle_ms(180), settle_ms(200), 150
+DATA_MS = settle_ms(340)        # a number or bar that changes (≈ 500 ms until it is still)
+DIALOG_MS = settle_ms(400)
+
+
+def spring_curve(duration_ms, bounce=0.0):
+    """The spring as an easing curve over its settle time (for one-way runs that need a curve)."""
+    total = settle_ms(duration_ms, bounce) / 1000
+    end = spring_step(total, duration_ms / 1000, bounce)
+    curve = QEasingCurve()
+    curve.setCustomType(lambda p: 1.0 if p >= 1.0 else spring_step(p * total, duration_ms / 1000, bounce) / end)
+    curve.spring = (duration_ms, bounce)
+    return curve
+
+
+PAGE_FEEL_MS = 350              # a page change feels this long (report: 300–350 ms) …
+PAGE_MS = settle_ms(PAGE_FEEL_MS)   # … and is really at rest after this long
+ENTER = spring_curve(PAGE_FEEL_MS)            # arriving: a spring without bounce
+EXIT = QEasingCurve(QEasingCurve.InCubic)     # leaving: starts calm, then gets out of the way
+NUDGE = spring_curve(300, GESTURE_BOUNCE)     # goes a hair too far and comes back
+SPRING = ENTER
+SPRING_MS = PAGE_MS
 SCALE_FROM = 0.965              # a card grows into place from just under its size, like on iOS
 
 
@@ -65,6 +110,11 @@ def travel_ms(pixels):
 
 def enabled():
     return not theme.REDUCED_MOTION
+
+
+def fades_only():
+    """"Weniger Bewegung": nothing moves, but a page may still fade in."""
+    return theme.REDUCED_MOTION
 
 
 # ------------------------------------------------------------------ frame clock
@@ -104,7 +154,10 @@ class _Clock(QObject):
             if not isValid(tween):               # its widget is gone
                 self.remove(tween)
                 continue
-            tween._advance(now)
+            try:
+                tween._advance(now)
+            except RuntimeError:                 # its widget died during the frame (v0.66.0): drop it,
+                self.remove(tween)               # never let an exception out of a Qt timer slot
 
 
 _clock = None
@@ -170,40 +223,168 @@ class Tween(QObject):
             self.finished.emit()
 
 
-def animate(owner, name, start, end, ms, on_value, curve=ENTER, on_done=None):
-    """Animate start → end. A running animation with the same `name` on the owner is replaced.
+def _vector(value):
+    if isinstance(value, (QPoint, QPointF)):
+        return [float(value.x()), float(value.y())]
+    if isinstance(value, (tuple, list)):
+        return [float(v) for v in value]
+    return [float(value)]
+
+
+def _unvector(like, values):
+    if isinstance(like, QPoint):
+        return QPoint(round(values[0]), round(values[1]))
+    if isinstance(like, QPointF):
+        return QPointF(values[0], values[1])
+    if isinstance(like, (tuple, list)):
+        return type(like)(values)
+    return values[0]
+
+
+class Spring(QObject):
+    """A value that follows its target like a spring, on the shared frame clock. `go()` while it
+    moves keeps where it is and how fast it goes (interruptible). Signals like Tween."""
+
+    valueChanged = Signal(object)
+    finished = Signal()
+
+    def __init__(self, owner, start, end, ms, bounce=0.0):
+        super().__init__(owner)
+        self._like = end
+        self._x, self._v = _vector(start), [0.0] * len(_vector(start))
+        self._target = _vector(end)
+        self._span = max(1e-6, max(abs(a - b) for a, b in zip(self._x, self._target)))
+        self.set_feel(ms, bounce)
+        self._last = self._since = None
+
+    def set_feel(self, ms, bounce=0.0):
+        """`ms`: the time until the spring is at rest (it feels about two thirds as long)."""
+        self._total, self._bounce = max(1.0, ms), bounce
+        self._ms = feel_ms(self._total, bounce)
+        duration = self._ms / 1000
+        self._k = (2 * math.pi / duration) ** 2
+        self._c = 4 * math.pi * (1 - max(0.0, min(0.9, bounce))) / duration
+
+    def duration(self):
+        return round(self._total)
+
+    def velocity(self):
+        return _unvector(self._like, self._v)
+
+    def continues_from(self, start):
+        """True when `start` is where the spring is now (the caller passed the shown value)."""
+        values = _vector(start)
+        return len(values) == len(self._x) and all(abs(a - b) <= max(0.5, 0.02 * self._span)
+                                                     if self._span > 2 else abs(a - b) <= 0.02 * max(self._span, 1.0)
+                                                     for a, b in zip(values, self._x))
+
+    def go(self, end):
+        """A new target; position and speed stay."""
+        self._like = end
+        target = _vector(end)
+        self._span = max(1e-6, max(abs(a - b) for a, b in zip(self._x, target)), self._span * 0.25)
+        self._target = target
+        self._since = time.perf_counter()
+        if not self.is_running():
+            self.start()
+
+    def start(self):
+        self._last = self._since = time.perf_counter()
+        _frame_clock().add(self)
+
+    def stop(self):
+        if self._last is not None:
+            self._last = None
+            _frame_clock().remove(self)
+
+    def is_running(self):
+        return self._last is not None
+
+    def _advance(self, now):
+        if self._last is None:
+            return
+        dt, self._last = min(1.0, now - self._last), now     # follows the wall clock, like a Tween
+        # small steps keep a stiff spring stable (semi-implicit Euler needs h·ω well under 2)
+        steps = max(1, math.ceil(dt / min(0.004, 0.25 / math.sqrt(self._k))))
+        h = dt / steps
+        for _ in range(steps):
+            for i, target in enumerate(self._target):
+                a = -self._k * (self._x[i] - target) - self._c * self._v[i]
+                self._v[i] += a * h
+                self._x[i] += self._v[i] * h
+        rest = all(abs(x - t) <= SETTLE * self._span and abs(v) * (self._ms / 1000) <= SETTLE * 4 * self._span
+                   for x, t, v in zip(self._x, self._target, self._v))
+        rest = rest or (now - self._since) * 1000 > 2 * self._total     # never runs on and on
+        if rest:
+            self._x, self._v = list(self._target), [0.0] * len(self._target)
+            self.valueChanged.emit(self._like)
+            self.stop()
+            self.finished.emit()
+            return
+        self.valueChanged.emit(_unvector(self._like, self._x))
+
+
+def _is_spring(curve):
+    return curve is None or hasattr(curve, "spring") or curve is ENTER or curve is NUDGE
+
+
+def animate(owner, name, start, end, ms, on_value, curve=ENTER, on_done=None, bounce=None, force=False):
+    """Animate start → end. Without another curve this is a spring that feels `ms` long; when one
+    with the same `name` still runs it is sent to the new end and keeps its speed. A curve
+    (EXIT, Linear …) runs a fixed tween instead, which a new one replaces.
     Without motion the end value is set at once."""
     running = owner.__dict__.setdefault("_animations", {})
-    old = running.pop(name, None)
+    old = running.get(name)
+    if (old is not None and isValid(old) and isinstance(old, Spring) and old.is_running() and _is_spring(curve)
+            and enabled() and owner.isVisible() and old.continues_from(start)):
+        old.valueChanged.disconnect()
+        old.finished.disconnect()
+        old.valueChanged.connect(on_value)
+        old.set_feel(ms / theme.MOTION_SPEED, old._bounce if bounce is None else bounce)
+        _when_done(owner, name, old, on_done)
+        old.go(end)
+        return old
+    running.pop(name, None)
     if old is not None:
         old.stop()
         old.deleteLater()
-    if not enabled() or not owner.isVisible() or start == end:
+    if not (enabled() or force) or not owner.isVisible() or start == end:
         on_value(end)
         if on_done:
             on_done()
         return None
     on_value(start)                          # otherwise the end state flashes for one frame
-    anim = Tween(owner, start, end, ms / theme.MOTION_SPEED, curve)
+    if _is_spring(curve):
+        if bounce is None:
+            bounce = curve.spring[1] if hasattr(curve, "spring") and curve is not ENTER else 0.0
+        anim = Spring(owner, start, end, ms / theme.MOTION_SPEED, bounce)
+    else:
+        anim = Tween(owner, start, end, ms / theme.MOTION_SPEED, curve)
     anim.valueChanged.connect(on_value)
-
-    def finished():
-        if running.get(name) is anim:
-            del running[name]
-        anim.deleteLater()
-        if on_done:
-            on_done()
-    anim.finished.connect(finished)
+    _when_done(owner, name, anim, on_done)
     running[name] = anim
     anim.start()
     return anim
 
 
+def _when_done(owner, name, anim, on_done):
+    running = owner.__dict__.setdefault("_animations", {})
+
+    def finished():
+        if running.get(name) is anim:
+            del running[name]
+            anim.deleteLater()
+        if on_done:
+            on_done()
+    anim.finished.connect(finished)
+
+
 class _Cover(QWidget):
     """Opaque sheet over a page: the scene, and the page's picture gliding in."""
 
-    def __init__(self, target, backdrop):
+    def __init__(self, target, backdrop, fade=False):
         super().__init__(target.parentWidget())
+        self.fade = fade                       # "Weniger Bewegung": one cross-fade, nothing moves
         self.setObjectName("motionCover")
         self.setAttribute(Qt.WA_OpaquePaintEvent)
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
@@ -225,16 +406,19 @@ class _Cover(QWidget):
         self.show()
         self.raise_()
         steps = max(step for _, step in self.parts)
-        self.total = PAGE_MS + steps * STAGGER_MS
+        self.total = FADE_MS if fade else PAGE_MS + steps * STAGGER_MS
         self.handed, self.ended = set(), False             # steps the real page shows again
         QGuiApplication.instance().installEventFilter(self)  # a click, key or scroll ends the glide
         linear = QEasingCurve(QEasingCurve.Linear)           # the clock; every part has its own curve
-        animate(self, "reveal", 0.0, 1.0, self.total, self._step, linear, self._end)
+        animate(self, "reveal", 0.0, 1.0, self.total, self._step, linear, self._end, force=fade)
 
     def _split(self):
         """Parts of the picture: everything that is not a card first, then card by card."""
         from .glass import GlassFrame
         whole = QRegion(self.target.rect())
+        if self.fade:
+            self.parts = [(whole, 0)]
+            return
         cards = []
         frames = self.target.findChildren(GlassFrame)
         frames.sort(key=lambda f: f.graphicsEffect() is None)       # floating cards stay in one piece
@@ -254,6 +438,8 @@ class _Cover(QWidget):
 
     def part_progress(self, step):
         """0..1 of one part at the current moment (it starts `step` × STAGGER_MS later)."""
+        if self.fade:
+            return min(1.0, max(0.0, self.progress))
         t = (self.progress * self.total - step * STAGGER_MS) / PAGE_MS
         return ENTER.valueForProgress(min(1.0, max(0.0, t)))
 
@@ -310,9 +496,9 @@ class _Cover(QWidget):
             done = self.part_progress(step)
             if done <= 0.0 or step in self.handed:
                 continue
-            shift = RISE_PX * theme.MOTION_AMOUNT * (1 - done)
+            shift = 0 if self.fade else RISE_PX * theme.MOTION_AMOUNT * (1 - done)
             p.save()
-            p.setOpacity(min(1.0, done * 1.4))
+            p.setOpacity(done if self.fade else min(1.0, done * 1.4))
             if step:                                        # a card: rise and grow from its centre
                 springy = SPRING.valueForProgress(min(1.0, max(0.0, self._raw(step))))
                 scale = SCALE_FROM + (1 - SCALE_FROM) * springy
@@ -374,13 +560,15 @@ class Glider(QWidget):
             self.update()
             return
 
-        def step(k):
-            self.rect_now = QRect(round(start.x() + (end.x() - start.x()) * k),
-                                  round(start.y() + (end.y() - start.y()) * k),
-                                  round(start.width() + (end.width() - start.width()) * k),
-                                  round(start.height() + (end.height() - start.height()) * k))
+        def step(r):
+            self._shown = r
+            self.rect_now = QRect(round(r[0]), round(r[1]), round(r[2]), round(r[3]))
             self.update()
-        animate(self, "slide", 0.0, 1.0, SPRING_MS, step, SPRING)
+        shown = getattr(self, "_shown", None)
+        if shown is None or QRect(*(round(v) for v in shown)) != start:
+            shown = (start.x(), start.y(), start.width(), start.height())
+        # a spring on the rectangle itself: a second click while it slides keeps its speed
+        animate(self, "slide", shown, (end.x(), end.y(), end.width(), end.height()), SPRING_MS, step)
 
     def paintEvent(self, event):
         if self.rect_now is None:
@@ -413,14 +601,16 @@ def reveal(widget):
     """Let `widget` (already in place and laid out) glide in. Does nothing without motion."""
     from .glass import find_backdrop
     backdrop = find_backdrop(widget)
-    if not enabled() or backdrop is None or not widget.isVisible() or widget.width() < 2 or widget.height() < 2:
+    fade = fades_only()
+    if (not enabled() and not fade) or backdrop is None or not widget.isVisible() or widget.width() < 2 \
+            or widget.height() < 2:
         return None
     parent = widget.parentWidget()
     for old in parent.findChildren(_Cover, "motionCover", Qt.FindDirectChildrenOnly):
         old._end()
     if widget.layout() is not None:
         widget.layout().activate()
-    return _Cover(widget, backdrop)
+    return _Cover(widget, backdrop, fade=fade)
 
 
 _NUMBER = re.compile(r"\d[\d.,]*")
@@ -429,6 +619,8 @@ _NUMBER = re.compile(r"\d[\d.,]*")
 def count_to(label, text):
     """v0.65.6: show `text`; its first whole number counts from the one shown before, like Apple's
     numeric text transition. Decimals, hidden labels and "Bewegung: aus" just set the text."""
+    if not label.property("tabular"):
+        theme.tabular(label)              # v0.66.0 (P6): figures of equal width, nothing jitters
     found = _NUMBER.search(text)
     groups = re.split(r"[.,]", found.group()) if found else []
     whole = found and all(len(g) == 3 for g in groups[1:])          # 1.234 or 1,234 – not 1,5
@@ -448,7 +640,13 @@ def count_to(label, text):
     head, tail = text[:found.start()], text[found.end():]
 
     def show(value):
+        if not isValid(label):
+            return
+        label.__dict__["_count_shown"] = value
         n = int(round(value))
         label.setText(head + (f"{n:,}".replace(",", sep) if sep else str(n)) + tail)
 
-    animate(label, "count", float(before), float(target), DATA_MS, show, ENTER, lambda: label.setText(text))
+    running = label.__dict__.get("_animations", {}).get("count")
+    start = label.__dict__.get("_count_shown", float(before)) if running is not None else float(before)
+    # v0.66.0: a spring – a new number while it still counts keeps the counting speed
+    animate(label, "count", float(start), float(target), DATA_MS, show, ENTER, lambda: label.setText(text))

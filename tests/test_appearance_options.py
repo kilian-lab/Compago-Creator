@@ -48,7 +48,7 @@ class RulesTest(unittest.TestCase):
         before = theme().STYLESHEET
         t = appearance.apply({**appearance.DEFAULTS, **options.DEFAULTS})
         self.assertEqual(t.STYLESHEET, before)
-        self.assertEqual((t.GLASS_RADIUS, t.GLASS_TINT.alpha(), t.GLASS_SHADOW.alpha(), t.DENSITY), (30, 15, 70, 1.0))   # Phase 53: 22 × 135 %
+        self.assertEqual((t.GLASS_RADIUS, t.GLASS_TINT.alpha(), t.GLASS_SHADOW.alpha(), t.DENSITY), (22, 15, 70, 1.0))   # v0.66.0: 16 × 135 % (P5)
 
     def test_every_option_changes_tokens_or_paint(self):
         for o in options.OPTIONS:
@@ -65,7 +65,7 @@ class RulesTest(unittest.TestCase):
                               "focus": "#0A0B0C", "weight": 600, "letter": 5, "font": "Arial",
                               "button_radius": 0.5, "heading": 1.2})
         for part in ("#AABBCC", "17, 34, 51", "68, 85, 102", "rgba(1, 2, 3", "#0A0B0C", "font-weight: 600",
-                     "letter-spacing: 0.5px", '"Arial"', "font-size: 41px"):
+                     "letter-spacing: 0.5px", '"Arial"', "font-size: 36px"):      # 1.2 × large_title (30 px, v0.66.0)
             self.assertIn(part, t.STYLESHEET, part)
         self.assertIn("border-radius: 7px", t.STYLESHEET)             # 14 px buttons, half as round
 
@@ -117,7 +117,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(theme().GLASS_RADIUS, 10)
         self.assertEqual(self.window.home.today_card._radius, 10)     # cards that already exist, too
         self.page.reset_group("glas")
-        self.assertEqual((theme().GLASS_RADIUS, theme().opt("edge")), (30, 1.0))           # Phase 53: default cards 22 × 135 %
+        self.assertEqual((theme().GLASS_RADIUS, theme().opt("edge")), (22, 1.0))           # v0.66.0: default cards 16 × 135 %
         self.assertEqual(theme().opt("card"), "#336699")              # another group stays
         self.window.close()
         app.processEvents()
@@ -135,7 +135,7 @@ class PageTest(unittest.TestCase):
         self.page.rename_custom("Meins", "Neu")
         self.assertEqual(set(self.page.custom), {"Neu"})
         self.page.choose_preset("custom:Neu")
-        self.assertEqual(theme().GLASS_RADIUS, 30)                    # the saved style itself did not change
+        self.assertEqual(theme().GLASS_RADIUS, 22)                    # the saved style itself did not change
 
     def test_wallpaper(self):
         self.page.pick_image("wallpaper", self.picture())

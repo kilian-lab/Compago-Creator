@@ -72,7 +72,7 @@ class IdeasView(FeaturePage):
         self._db = db_path
         card = Card(tr("Ideen"))
         card.setMaximumWidth(900)
-        new = button(tr("+ Mit Details"), "ghostButton")
+        new = button(tr("+ Mit Details"), "ghostButton", opens_window=True)
         new.clicked.connect(lambda: self.edit(None))
         card.header.addWidget(new)
         self.input = QLineEdit()

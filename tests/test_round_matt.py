@@ -133,12 +133,12 @@ class WindowCornerTest(unittest.TestCase):
 
     def test_radius_follows_the_look_and_the_window_state(self):
         from PySide6.QtWidgets import QWidget
-        self.assertEqual(theme.WINDOW_RADIUS, 22)                           # 16 px × 135 %
+        self.assertEqual(theme.WINDOW_RADIUS, 16)                           # v0.66.0: 12 px × 135 % (medium)
         top = QWidget()
         top.resize(300, 200)
         self.assertEqual(glass.window_radius(top), 0)                       # not a rounded window
         glass.WINDOW_ROUNDED = True
-        self.assertEqual(glass.window_radius(top), 22)
+        self.assertEqual(glass.window_radius(top), 16)
         top.showMaximized()
         app.processEvents()
         self.assertEqual(glass.window_radius(top), 0)                       # maximized: square, as Windows does

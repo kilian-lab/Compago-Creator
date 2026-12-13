@@ -128,7 +128,7 @@ class Toast(GlassFrame):
     clicked = Signal(dict)
 
     def __init__(self, parent):
-        super().__init__(parent, radius=18, tint=theme.GLASS_TINT_STRONG)
+        super().__init__(parent, radius=18, tint=theme.GLASS_TINT_STRONG, glass=True)
         self.setObjectName("glassCard")
         self.setFixedWidth(340)
         col = QVBoxLayout(self)

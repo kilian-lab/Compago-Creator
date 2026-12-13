@@ -101,7 +101,7 @@ class GlassTest(unittest.TestCase):
                      "GLASS_EDGE_TOP", "GLASS_EDGE_BOTTOM", "GLASS_SPECULAR", "GLASS_SHADOW",
                      "BACKDROP_BLOBS", "BACKDROP_FPS", "BLUR_FACTOR", "FROSTED_WHITE"):
             self.assertTrue(hasattr(theme, name), name)
-        self.assertEqual(theme.GLASS_RADIUS, 30)            # Phase 53: 22 px × 135 % rounding
+        self.assertEqual(theme.GLASS_RADIUS, 22)            # v0.66.0: 16 px × 135 % (P5, medium)
         self.assertLessEqual(theme.BACKDROP_FPS, 20)
         self.assertRegex(theme.ACCENT_HEX, r"^#[0-9A-Fa-f]{6}$")   # depends on the preset
 

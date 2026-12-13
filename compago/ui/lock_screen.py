@@ -88,7 +88,7 @@ class LockScreen(QWidget):
         self.clock, self.date = self.clock_block.classic, self.clock_block.caption
         outer.addWidget(self.clock_block, alignment=Qt.AlignHCenter)
         outer.addSpacing(30)
-        self.card = GlassFrame(radius=26, tint=theme.GLASS_TINT_STRONG)
+        self.card = GlassFrame(radius=26, tint=theme.GLASS_TINT_STRONG, glass=True)   # floats over the scene
         self.card.setFixedSize(440, 470)
         self.card.shimmer_always = True        # a slow light runs around its edge
         outer.addWidget(self.card, alignment=Qt.AlignHCenter)

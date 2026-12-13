@@ -143,9 +143,19 @@ class MotionTest(_Window):
         self.assertEqual(self.covers(), [])
         self.assertEqual(self.shell.current_key(), "tasks")
 
-    def test_reduced_motion_turns_everything_off(self):
+    def test_reduced_motion_turns_movement_into_a_fade(self):
+        """v0.66.0 (P3): "Weniger Bewegung" – a page only fades in, nothing moves or springs."""
         theme.REDUCED_MOTION = True
         self.shell.show_view("ideas")
+        covers = self.covers()
+        self.assertEqual(len(covers), 1)
+        self.assertTrue(covers[0].fade)
+        self.assertEqual([step for _, step in covers[0].parts], [0])
+        self.assertLessEqual(covers[0].total, motion.FADE_MS)
+        for _ in range(40):
+            QTest.qWait(20)
+            if not self.covers():
+                break
         self.assertEqual(self.covers(), [])
         ring = Ring()
         ring.show()
@@ -256,7 +266,7 @@ class MotionTest(_Window):
         self.shell.show_view("home")
         cover = self.covers()[0]
         self.assertGreater(len(cover.parts), 3)
-        cover._step(0.45)                          # the first parts are there, the last still glide
+        cover._step(0.5)                           # the first parts are there, the last still glide
         self.assertIn(0, cover.handed)
         self.assertNotIn(max(step for _, step in cover.parts), cover.handed)
         first = next(region for region, step in cover.parts if step == 0)

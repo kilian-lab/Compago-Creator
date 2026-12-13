@@ -132,6 +132,7 @@ class ClockBlock(QWidget):
         self.dots = DotClock(step)
         self.classic = QLabel("")
         self.classic.setObjectName("lockClock")
+        theme.tabular(self.classic)
         self.caption = QLabel("")
         self.caption.setObjectName("lockDate")
         box.addWidget(self.dots, alignment=Qt.AlignHCenter)

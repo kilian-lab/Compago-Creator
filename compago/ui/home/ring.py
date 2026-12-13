@@ -1,7 +1,7 @@
 """Round gauge (0..100 %) painted with QPainter."""
 
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QFont, QPainter, QPen
+from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from .. import motion, theme
@@ -53,9 +53,7 @@ class Ring(QWidget):
             p.setPen(QPen(self._color, STROKE, Qt.SolidLine, Qt.RoundCap))
             p.drawArc(box, 90 * 16, span)
 
-        font = QFont(self.font())
-        font.setPixelSize(theme.font_px(17))
-        font.setWeight(QFont.DemiBold)
+        font = theme.font("title3", emphasized=True, tabular=True, base=self.font())
         p.setFont(font)
         p.setPen(theme.TEXT)
         text = "–" if self._value is None else f"{self._value:.0f}%"

@@ -150,3 +150,40 @@ def program_command(path, *args):
     if MAC and str(path).endswith(".app"):
         return ["open", "-a", str(path), *args]          # files given after -a are opened by the app
     return [str(path), *args]
+
+
+def _personalize(name):
+    """A value under HKCU\\...\\Themes\\Personalize on Windows (None elsewhere or when unset)."""
+    if not WINDOWS:
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as key:
+            return winreg.QueryValueEx(key, name)[0]
+    except OSError:
+        return None
+
+
+def transparency_enabled():
+    """Windows → Personalisierung → Farben → "Transparenzeffekte" (v0.66.0, P4). Off: Compago's
+    glass turns milky (solid) like the system's own. Other systems: on."""
+    return _personalize("EnableTransparency") != 0
+
+
+def prefers_light():
+    """True when the system uses light mode for apps (for the "System" appearance, P6).
+    Qt's style hints first (all systems), then the Windows registry."""
+    try:
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QGuiApplication
+        app = QGuiApplication.instance()
+        if app is not None:
+            scheme = app.styleHints().colorScheme()
+            if scheme == Qt.ColorScheme.Light:
+                return True
+            if scheme == Qt.ColorScheme.Dark:
+                return False
+    except (ImportError, AttributeError):
+        pass
+    return _personalize("AppsUseLightTheme") == 1

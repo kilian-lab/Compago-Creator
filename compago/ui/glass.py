@@ -407,8 +407,11 @@ def blur_pixmap(pixmap, factor=None):
 
 
 def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, shadow=True,
-                behind=None):
+                behind=None, matte=False):
     """Paint one glass surface into `widget` (call from its paintEvent).
+
+    `matte` (v0.66.0, P4): a content card – a calm solid surface instead of glass. Glass is kept
+    for the navigation layer (sidebar, menus, popovers, floating cards), never glass on glass.
 
     `rect` defaults to the widget's rect minus a small margin for the outer shadow.
     `behind` (optional): a pre-blurred pixmap of what is under the widget, used by
@@ -428,10 +431,10 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
         offset = widget.mapToGlobal(QPoint(0, 0)) - backdrop.mapToGlobal(QPoint(0, 0))
         inner = g.adjusted(radius * 0.3, radius * 0.3, -radius * 0.3, -radius * 0.3)
         source = QRectF(inner.x() + offset.x(), inner.y() + offset.y(), inner.width(), inner.height())
-        if theme.GLASS_FLAT:
+        if theme.GLASS_FLAT or matte:
             path = QPainterPath()
             path.addRoundedRect(g, radius, radius)
-            painter.fillPath(path, theme.PANEL)
+            painter.fillPath(path, theme.MATTE if matte and not theme.GLASS_FLAT else theme.PANEL)
         elif backdrop._wallpaper() is not None:
             # glass over a picture differs from the picture: exact rounded corners (a brush
             # fills antialiased; a picture does not move, so this is painted rarely)
@@ -442,7 +445,7 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
             painter.fillPath(path, brush)
         else:
             painter.drawPixmap(inner, backdrop.blurred(), source)
-        painter.drawPixmap(0, 0, _surface(widget, g, radius, tint, glow, m))
+        painter.drawPixmap(0, 0, _surface(widget, g, radius, tint, glow, m, matte))
         return
     _paint_shadow(painter, g, radius, glow, m)
     path = QPainterPath()
@@ -454,7 +457,7 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
         painter.restore()
     else:
         painter.fillPath(path, theme.PANEL)     # separate windows: no scene to blur
-    _paint_surface(painter, path, g, radius, tint, glow)
+    _paint_surface(painter, path, g, radius, tint, glow, matte)
 
 
 def paint_wash(painter, rect, radius, color, strength=1.0):
@@ -502,10 +505,11 @@ def clear_surfaces():
     _surface_bytes = 0
 
 
-def _surface(widget, g, radius, tint, glow, m):
+def _surface(widget, g, radius, tint, glow, m, matte=False):
     global _surface_bytes
     dpr = widget.devicePixelRatioF()
-    key = (widget.width(), widget.height(), g.x(), g.y(), g.width(), g.height(), radius, tint.rgba(), glow, m, dpr)
+    key = (widget.width(), widget.height(), g.x(), g.y(), g.width(), g.height(), radius, tint.rgba(), glow, m, dpr,
+           matte)
     pix = _surfaces.get(key)
     if pix is not None:
         _surfaces.move_to_end(key)
@@ -518,7 +522,7 @@ def _surface(widget, g, radius, tint, glow, m):
     _paint_shadow(p, g, radius, glow, m)
     path = QPainterPath()
     path.addRoundedRect(g, radius, radius)
-    _paint_surface(p, path, g, radius, tint, glow)
+    _paint_surface(p, path, g, radius, tint, glow, matte)
     p.end()
     _surfaces[key] = pix
     _surface_bytes += pix.width() * pix.height() * 4
@@ -541,10 +545,10 @@ def _paint_shadow(painter, g, radius, glow, m):
                                     radius + i, radius + i)
 
 
-def _paint_surface(painter, path, g, radius, tint, glow):
+def _paint_surface(painter, path, g, radius, tint, glow, matte=False):
     # 3) white tint and 4) a specular highlight along the top inner edge
     painter.fillPath(path, tint)
-    if theme.GLASS_FLAT:
+    if theme.GLASS_FLAT or matte:
         painter.setPen(QPen(theme.GLASS_EDGE_BOTTOM, theme.opt("line")))
         painter.setBrush(Qt.NoBrush)
         painter.drawRoundedRect(g.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
@@ -564,11 +568,14 @@ def _paint_surface(painter, path, g, radius, tint, glow):
 
 
 class GlassFrame(QFrame):
-    """A QFrame that paints itself as glass. Every glass surface in the app uses this."""
+    """A QFrame that paints itself as a surface: matte for content (cards, columns, tiles), glass
+    for the navigation layer – pass `glass=True` (popovers, the floating greeting, toasts, the lock
+    card). v0.66.0 (Apple-Design-Recherche P4): glass only where things float over content."""
 
-    def __init__(self, parent=None, radius=None, tint=None, shadow=True):
+    def __init__(self, parent=None, radius=None, tint=None, shadow=True, glass=False):
         super().__init__(parent)
         self.setObjectName("glassCard")
+        self.glass = glass
         self._own_radius = radius                # None = the style's radius (can change live)
         self._tint = tint
         self._glow = False
@@ -640,7 +647,8 @@ class GlassFrame(QFrame):
     def paintEvent(self, event):
         painter = QPainter(self)
         paint_glass(painter, self, radius=self._radius, tint=self._tint,
-                    glow=self._glow, shadow=self._shadow, behind=self._behind)
+                    glow=self._glow, shadow=self._shadow, behind=self._behind,
+                    matte=not self.glass and self._behind is None)
         if self.wash is not None:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             area = max(1, self.width() * self.height())

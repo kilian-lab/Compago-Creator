@@ -240,7 +240,7 @@ class Timeline(QWidget):
         line = theme.ink(26)
         text = QColor(theme.MUTED_HEX)
         font = p.font()
-        font.setPixelSize(theme.font_px(10))
+        font.setPixelSize(theme.font_px(theme.px("caption")))      # nothing under 11 px (P1)
         p.setFont(font)
         for hour in range(self.first, self.last + 1):
             x = self._x(hour, left, width)

@@ -120,8 +120,15 @@ class DotField(QWidget):
         font = QFont(self.font())
         if display:                                         # the chosen heading font first, if any
             font.setFamilies([f for f in (theme.opt("heading_font"), theme.opt("font")) if f] + DISPLAY)
-        font.setPixelSize(px)
+        size = theme.px(theme.style_for(px))           # v0.66.0: only sizes of the type scale
+        font.setPixelSize(size)
         font.setWeight(QFont.Weight(weight))
+        if display:
+            theme.tabular_figures(font)                 # the big figure counts up: tnum
+        else:
+            spacing = theme.tracking(size)
+            if spacing:
+                font.setLetterSpacing(QFont.AbsoluteSpacing, spacing)
         return font
 
     def _card(self, p, rect, index, tint):

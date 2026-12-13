@@ -16,7 +16,7 @@ switches it all off. Numbers come from the Content-Planer and Analytics.
 from datetime import date, timedelta
 
 from PySide6.QtCore import QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ...core import platforms
@@ -169,7 +169,7 @@ def _badge(change, unit=""):
     color = UP_HEX if change > 0 else DOWN_HEX
     text = f"{'+' if change > 0 else '−'}{_number(abs(change))}{unit}"
     return text, (f"color: {color}; background: {theme.with_alpha(color, 30).name(QColor.HexArgb)};"
-                  f" border-radius: 10px; padding: 0 8px; font-size: {theme.font_px(11)}px; font-weight: 600;")
+                  f" border-radius: 10px; padding: 0 8px; font-size: {theme.font_px(theme.px('caption'))}px; font-weight: 600;")
 
 
 class KpiTile(GlassFrame):
@@ -304,14 +304,11 @@ class HeroRing(_PlayOnShow, QWidget):
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
             p.setPen(QPen(self.ink, 11, Qt.SolidLine, Qt.RoundCap))
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
-        font = QFont(self.font())
-        font.setPixelSize(theme.font_px(28))
-        font.setWeight(QFont.DemiBold)
+        font = theme.font("large_title", tabular=True, base=self.font())     # a number that counts: tnum
         p.setFont(font)
         p.setPen(self.ink)
         p.drawText(self.rect().adjusted(0, -10, 0, -10), Qt.AlignCenter, f"{self.shown * 100:.0f}%")
-        font.setPixelSize(theme.font_px(11))
-        font.setWeight(QFont.Normal)
+        font = theme.font("caption", weight_=400, base=self.font())
         p.setFont(font)
         p.setPen(theme.with_alpha(self.ink, 190))
         p.drawText(self.rect().adjusted(0, 30, 0, 30), Qt.AlignCenter, tr("veröffentlicht"))
@@ -338,21 +335,21 @@ class HeroCard(Card):
         left.setSpacing(10)
         self.pill = QLabel("")
         self.pill.setStyleSheet(f"color: {ink}; background: {theme.with_alpha(self.ink, 34).name(QColor.HexArgb)};"
-                                f" border-radius: 12px; padding: 4px 12px; font-size: {theme.font_px(12)}px;")
+                                f" border-radius: 12px; padding: 4px 12px; font-size: {theme.font_px(theme.px('subhead'))}px;")
         pill_row = QHBoxLayout()
         pill_row.addWidget(self.pill)
         pill_row.addStretch()
         left.addLayout(pill_row)
         self.headline = QLabel("")
         self.headline.setWordWrap(True)
-        heading = theme.opt("heading_font")
-        family = f'font-family: "{heading}";' if heading else ""
-        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(26)}px;"
-                                    f" font-weight: 600; {family}")
+        # v0.66.0: a title1 in the text font – Unbounded is kept for the display level (P1)
+        size = theme.px("title1")
+        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(size)}px;"
+                                    f" font-weight: {theme.weight('title1')}; letter-spacing: {theme.tracking(size)}px;")
         left.addWidget(self.headline)
         self.line = QLabel("")
         self.line.setWordWrap(True)
-        self.line.setStyleSheet(f"color: {soft}; background: transparent; font-size: {theme.font_px(14)}px;")
+        self.line.setStyleSheet(f"color: {soft}; background: transparent; font-size: {theme.font_px(theme.px('body'))}px;")
         left.addWidget(self.line)
         left.addStretch()
         buttons = QHBoxLayout()
@@ -361,13 +358,13 @@ class HeroCard(Card):
         self.plan_button = QPushButton(tr("Beitrag planen"))
         self.plan_button.setStyleSheet(
             f"QPushButton {{ background: {ink}; color: {back}; border: none; border-radius: 16px;"
-            f" padding: 0 20px; min-width: 0; font-size: {theme.font_px(13)}px; font-weight: 600; }}"
+            f" padding: 0 20px; min-width: 0; font-size: {theme.font_px(theme.px('body'))}px; font-weight: 600; }}"
             f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 225).name(QColor.HexArgb)}; }}")
         self.idea_button = QPushButton(tr("Neue Idee"))
         self.idea_button.setStyleSheet(
             f"QPushButton {{ background: transparent; color: {ink}; border-radius: 16px;"
             f" border: 1px solid {theme.with_alpha(self.ink, 120).name(QColor.HexArgb)};"
-            f" padding: 0 20px; font-size: {theme.font_px(13)}px; font-weight: 600; }}"
+            f" padding: 0 20px; font-size: {theme.font_px(theme.px('body'))}px; font-weight: 600; }}"
             f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 30).name(QColor.HexArgb)}; }}")
         for b in (self.plan_button, self.idea_button):
             b.setCursor(Qt.PointingHandCursor)
@@ -518,14 +515,11 @@ class Donut(_PlayOnShow, QWidget):
                     p.setPen(QPen(QColor(color), 16, Qt.SolidLine, Qt.FlatCap))
                     p.drawArc(box, int((angle - gap / 2) * 16), int(-draw * 16))
                 angle -= span
-        font = QFont(self.font())
-        font.setPixelSize(theme.font_px(26))
-        font.setWeight(QFont.DemiBold)
+        font = theme.font("title1", tabular=True, base=self.font())
         p.setFont(font)
         p.setPen(QColor(theme.TEXT_HEX))
         p.drawText(self.rect().adjusted(0, -8, 0, -8), Qt.AlignCenter, str(round(total * self.sweep)))
-        font.setPixelSize(theme.font_px(11))
-        font.setWeight(QFont.Normal)
+        font = theme.font("caption", weight_=400, base=self.font())
         p.setFont(font)
         p.setPen(QColor(theme.MUTED_HEX))
         p.drawText(self.rect().adjusted(0, 26, 0, 26), Qt.AlignCenter, tr("Beiträge"))

@@ -48,8 +48,8 @@ RAISED_HEX = _T.get("raised", "#18181B")
 BRIGHT_HEX = _T.get("bright", "#FFFFFF")     # the brightest text/edges (selected, hovered, titles)
 TEXT_HEX = _T.get("text", "#E7E7EA")        # main text (contrast ≥ 4.5 on glass, tested)
 MUTED_HEX = _T.get("muted", "#9A9AA2")       # secondary text
-LABEL_HEX = _T.get("label", "#8A8A92")       # small uppercase section labels
-TINY_HEX = _T.get("tiny", "#80808A")        # tiny status text
+LABEL_HEX = _T.get("label", "#8E8E96")       # small section labels (≥ 4.5:1 on glass, v0.66.0)
+TINY_HEX = _T.get("tiny", "#8E8E98")        # tiny status text (≥ 4.5:1 on glass, v0.66.0)
 DIM_HEX = _T.get("dim", "#62626A")         # hints, done items
 SECONDARY_HEX = opt("secondary") or "#8A8A92"   # second data colour (e.g. RAM ring)
 TRACK_HEX = _T.get("track", "#26262B")       # empty part of ring gauges
@@ -80,6 +80,9 @@ TOOLTIP_LINE = _T.get("tooltip_line", "#3A3A40")
 BG = QColor(BG_HEX)
 BASE = BG
 PANEL = QColor(PANEL_HEX)
+# v0.66.0 (P4): content cards are matte – the panel colour, under the style's faint tint (on the
+# dark styles that gives about #262628, the surface every contrast check here is made against)
+MATTE = QColor(PANEL_HEX)
 TEXT = QColor(TEXT_HEX)
 MUTED = QColor(MUTED_HEX)
 DIM = QColor(DIM_HEX)
@@ -135,16 +138,21 @@ BLUR_FACTOR = int(_T.get("blur", 10))  # blur: render at 1/10 size, scale up smo
 
 # --- Glass panels (ui/glass.py) --------------------------------------------
 ROUND = float(opt("round"))                     # Phase 53: rounder corners everywhere
-# the card slider is an exact pixel value; left at its default, the cards follow the rounding
-GLASS_RADIUS = opt("radius") if opt("radius") != _options.DEFAULTS["radius"] else round(opt("radius") * ROUND)
+# the card slider is an exact pixel value; left at its default, the cards follow the rounding.
+# v0.66.0 (P5): medium – cards 22 px, the window 16 px (was 30 and 22)
+CARD_RADIUS_BASE, WINDOW_RADIUS_BASE = 16, 12
+GLASS_RADIUS = opt("radius") if opt("radius") != _options.DEFAULTS["radius"] else round(CARD_RADIUS_BASE * ROUND)
 # Matt-Glas: the window lets the desktop shimmer through (only where Windows can blur it,
 # see titlebar.see_through_supported; MainWindow decides once at start)
-SEE_THROUGH = bool(_T.get("see_through", False))
+# Windows "Transparenzeffekte" off (v0.66.0, P4): the glass turns milky like the system's own
+from ..system import desktop as _desktop
+SYSTEM_TRANSPARENCY = _desktop.transparency_enabled()
+SEE_THROUGH = bool(_T.get("see_through", False)) and SYSTEM_TRANSPARENCY
 # Phase 53c (developer: "bitte runde die software an sich"): the window itself, much rounder
 # than the small Windows 11 corner (8 px). 0 = square (the user wants sharp corners).
-WINDOW_RADIUS = round(16 * ROUND) if ROUND >= 1.0 else 0
+WINDOW_RADIUS = round(WINDOW_RADIUS_BASE * ROUND) if ROUND >= 1.0 else 0
 SEE_THROUGH_ALPHA = 150                         # how much of the own dark base stays
-GLASS_FLAT = not opt("glass_on")                  # flat panels instead of glass
+GLASS_FLAT = not opt("glass_on") or not SYSTEM_TRANSPARENCY       # flat panels instead of glass
 CARD_HEX, EDGE_HEX = opt("card") or "#FFFFFF", opt("border") or "#FFFFFF"
 _TINT = 2.2 if opt("card") else 1.0               # a colour needs a little more to be seen
 GLASS_TINT = with_alpha(CARD_HEX, _a(15 * _TINT))          # ≈ 0.06
@@ -167,6 +175,118 @@ MOTION_SPEED, MOTION_AMOUNT = opt("speed"), opt("amount")
 GRAPH_COLORS = {k: opt(f"graph_{k}") for k in ("note", "project", "task") if opt(f"graph_{k}")}
 GRAPH_EDGE_HEX = opt("graph_edge") or "#FFFFFF"
 
+# --- Type scale (v0.66.0, Apple-Design-Recherche P1) ---------------------------------------
+# Named sizes modelled on Apple's text styles, in pixels for Windows (Windows text looks smaller
+# than macOS points at 100 %). Every font size in the stylesheet and in QPainter code comes from
+# here. New hierarchy only through the weight ("emphasized"), never through a new size. Nothing is
+# smaller than MIN_PX. Unbounded only on `display`. Monocraft keeps its own 9/18/27 px grid.
+TYPE = {
+    # name           px  line  weight  emphasized
+    "display":      (40, 44, 400, 600),       # Unbounded: start screen, big brand moments
+    "large_title":  (30, 36, 600, 700),       # page titles
+    "title1":       (24, 30, 600, 700),
+    "title2":       (19, 24, 600, 700),
+    "title3":       (16, 21, 500, 600),       # card and section titles
+    "headline":     (14, 19, 600, 700),
+    "body":         (14, 20, 400, 600),       # running text, buttons, fields
+    "callout":      (13, 18, 400, 600),
+    "subhead":      (12, 16, 400, 500),
+    "caption":      (11, 14, 500, 600),       # the smallest text there is
+}
+NUMERAL = {"focus_clock": 54, "lock_clock": 76}     # clocks are pictures of numbers, not text styles
+MIN_PX = 11
+
+
+def px(name):
+    """The pixel size of a text style ("body" -> 14)."""
+    return TYPE[name][0]
+
+
+def line_px(name):
+    """Line height of a text style; three lines or more get 2 px extra (QPainter text, rich text)."""
+    return TYPE[name][1]
+
+
+def weight(name, emphasized=False):
+    return TYPE[name][3 if emphasized else 2]
+
+
+def style_for(size):
+    """The text style a pixel size belongs to (the nearest; ties go to the smaller, then the lighter)."""
+    return min(TYPE, key=lambda n: (abs(TYPE[n][0] - size), TYPE[n][0], TYPE[n][2]))
+
+
+# --- Tracking (P1): letter spacing by size -------------------------------------------------
+# Geist has no optical size axis, so small text is opened up and big text tightened by hand, like
+# SF Pro does on its own. Unlike SF Pro, big titles stay slightly negative (about -1.5 % of the size).
+# Values in pixels (QFont.AbsoluteSpacing); sizes between two points are interpolated.
+TRACKING = ((11, 0.1), (12, 0.0), (13, -0.08), (14, -0.15), (16, -0.3), (19, -0.4), (24, -0.45),
+            (30, -0.5), (40, -0.6))
+TRACKED_FAMILIES = ("Geist", "Inter")
+
+
+def tracking(size, family=None):
+    """Letter spacing in px for `size` px text in `family` (the UI font by default)."""
+    family = opt("font") if family is None else family
+    if not family or not any(family.startswith(f) for f in TRACKED_FAMILIES):
+        return 0.0
+    if size <= TRACKING[0][0]:
+        return TRACKING[0][1]
+    if size >= TRACKING[-1][0]:
+        return round(-0.015 * size, 2)
+    for (a, ta), (b, tb) in zip(TRACKING, TRACKING[1:]):
+        if a <= size <= b:
+            return round(ta + (tb - ta) * (size - a) / (b - a), 2)
+    return 0.0
+
+
+def font(name, emphasized=False, weight_=None, tabular=False, family=None, base=None):
+    """A QFont in a text style, with its tracking – for QPainter code and widgets without a rule.
+    `base` (e.g. widget.font()) keeps that font's family; otherwise the UI font is used."""
+    from PySide6.QtGui import QFont
+    size = px(name)
+    f = QFont(base) if base is not None else QFont()
+    first = family or (base.family() if base is not None else opt("font"))
+    if family is None and name == "display" and opt("heading_font"):
+        first = opt("heading_font")
+    if family or base is None or first != f.family():
+        if first:
+            f.setFamilies([first, "Segoe UI"])
+    f.setPixelSize(font_px(size))
+    f.setWeight(QFont.Weight(weight_ or weight(name, emphasized)))
+    spacing = tracking(size, first or "")
+    if spacing:
+        f.setLetterSpacing(QFont.AbsoluteSpacing, spacing)
+    return tabular_figures(f) if tabular else f
+
+
+def tabular_figures(f):
+    """P6: figures of equal width (OpenType `tnum`), so a number that counts up does not jitter.
+    Geist has `tnum`; fonts without it simply ignore the feature."""
+    from PySide6.QtGui import QFont
+    try:
+        f.setFeature(QFont.Tag("tnum"), 1)
+    except (AttributeError, TypeError):          # Qt older than 6.7
+        pass
+    return f
+
+
+def tabular(widget):
+    """Turn on tabular figures for a widget (KPI numbers). Survives the stylesheet's font size."""
+    widget.setFont(tabular_figures(widget.font()))
+    widget.setProperty("tabular", True)
+    return widget
+
+
+# --- Corner radii (P5): concentric ----------------------------------------------------------
+# One base: the window. Everything inside is the radius of its container minus the gap to it,
+# so curves run parallel (Apple's concentric corners). Maximized and full screen windows are
+# square (glass.window_radius). Windows 11 itself uses 8 px windows and 4 px controls; Compago
+# stays a little rounder but medium (Apple itself went back from 26 to 20 pt in macOS 27).
+def concentric(outer, padding, minimum=4):
+    """The radius of something that sits `padding` px inside a shape with radius `outer`."""
+    return max(minimum, round(outer - padding))
+
 # --- Stylesheet ----------------------------------------------------------
 STYLESHEET = f"""
 QWidget {{
@@ -176,37 +296,36 @@ QWidget {{
 
 /* ===================== welcome / onboarding ===================== */
 QLabel#wordmark {{
-    font-size: 44px;
+    font-size: {px("display")}px;
     font-weight: 300;
     letter-spacing: 2px;
     color: {BRIGHT_HEX};
 }}
 QLabel#subtitle, QLabel#subgreeting {{
-    font-size: 15px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLabel#greeting {{
-    font-size: 20px;
+    font-size: {px("title2")}px;
     font-weight: 400;
 }}
 QLabel#step {{
-    font-size: 12px;
-    letter-spacing: 1px;
+    font-size: {px("subhead")}px;
     color: {LABEL_HEX};
 }}
 QLabel#question {{
-    font-size: 20px;
+    font-size: {px("title2")}px;
     font-weight: 400;
 }}
 QLabel#summaryKey {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QLabel#summaryValue {{
-    font-size: 14px;
+    font-size: {px("body")}px;
 }}
 QLabel#status {{
-    font-size: 14px;
+    font-size: {px("headline")}px;
     font-weight: 600;
     color: {ACCENT_HEX};
 }}
@@ -220,27 +339,26 @@ QLabel#brandSmall {{
     font-weight: 500;
     color: {TEXT_HEX};
 }}
-QLabel#startTitle {{
+QLabel#startTitle {{                  /* display level: the start screen (Unbounded in Compago Salbei) */
     font-family: "Segoe UI Variable Display", "Segoe UI";
-    font-size: 28px;
-    font-weight: 600;
+    font-size: {px("display")}px;
+    font-weight: {weight("display")};
     color: {TEXT_HEX};
 }}
 QWidget#startPanel QLabel#subtitle, QWidget#startPanel QLabel#subgreeting {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QWidget#startPanel QLabel#question, QWidget#startPanel QLabel#greeting {{
-    font-size: 22px;
+    font-size: {px("title1")}px;
     font-weight: 500;
 }}
 QWidget#startPanel QLabel#step {{
-    font-size: 12px;
-    letter-spacing: 0px;
+    font-size: {px("subhead")}px;
     color: {LABEL_HEX};
 }}
 QLabel#fieldLabel {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 500;
     color: {TEXT_HEX};
 }}
@@ -250,7 +368,7 @@ QWidget#startPanel QLineEdit, QWidget#startPanel QPlainTextEdit {{   /* v0.64.4 
     border-radius: 12px;
     padding: 0 14px;
     min-height: 42px;
-    font-size: 14px;
+    font-size: {px("body")}px;
 }}
 QWidget#startPanel QPlainTextEdit {{
     padding: 10px 14px;
@@ -264,7 +382,7 @@ QPushButton#startPrimary {{              /* a soft light from the top, the accen
     border-radius: 12px;
     min-height: 48px;
     padding: 0 20px;
-    font-size: 15px;
+    font-size: {px("headline")}px;
     font-weight: 600;
     color: {BG_HEX};
 }}
@@ -281,14 +399,14 @@ QComboBox#startLanguage {{
     background: transparent;
     border: none;
     color: {MUTED_HEX};
-    font-size: 13px;
+    font-size: {px("callout")}px;
     padding: 4px 8px;
 }}
 QComboBox#startLanguage:hover {{
     color: {TEXT_HEX};
 }}
 QLabel#startFoot {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {DIM_HEX};
 }}
 
@@ -299,14 +417,14 @@ QLineEdit, QPlainTextEdit {{
     border: 1px solid {GLASS_LINE};
     border-radius: 14px;
     padding: 9px 14px;
-    font-size: 15px;
+    font-size: {px("body")}px;
     color: {TEXT_HEX};
     selection-background-color: rgba({ACCENT_RGB}, 200);
     selection-color: {BG_HEX};
 }}
 QPlainTextEdit {{
     padding: 6px 10px;
-    font-size: 14px;
+    font-size: {px("body")}px;
 }}
 QLineEdit:focus, QPlainTextEdit:focus {{
     border: 1px solid rgba({ACCENT_RGB}, 190);
@@ -323,7 +441,7 @@ QPushButton {{
     border: 1px solid rgba(255, 255, 255, 200);
     border-radius: 19px;
     padding: 9px 0;
-    font-size: 15px;
+    font-size: {px("headline")}px;           /* buttons: body size, semibold (P1) */
     font-weight: 600;
     color: {BG_HEX};
 }}
@@ -345,7 +463,7 @@ QPushButton#chip {{
     border: 1px solid {GLASS_LINE};
     border-radius: 14px;
     padding: 5px 0;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 400;
     color: {TEXT_HEX};
 }}
@@ -370,7 +488,7 @@ QPushButton#textButton {{
     background: transparent;
     border: none;
     padding: 6px 4px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 400;
     color: {MUTED_HEX};
 }}
@@ -391,7 +509,7 @@ QLabel#logo {{
                                 stop:0 rgba(255, 255, 255, 245), stop:1 rgba(220, 220, 226, 230));
     color: {BG_HEX};
     border-radius: 13px;
-    font-size: 18px;
+    font-size: {px("title2")}px;
     font-weight: 700;
 }}
 QPushButton#railButton {{
@@ -399,21 +517,21 @@ QPushButton#railButton {{
     border: 1px solid transparent;
     border-radius: 14px;
     padding: 0;
-    font-size: 18px;
+    font-size: {px("title2")}px;
     font-weight: 400;
     color: {MUTED_HEX};
 }}
 QPushButton#railButton[wide="true"] {{    /* v0.65.6: icon and name, like the Finder sidebar */
     text-align: left;
     padding-left: 10px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {TEXT_HEX};
 }}
 QPushButton#railButton[wide="true"]:checked {{
     font-weight: 600;
 }}
 QLabel#railSection {{
-    font-size: 11px;
+    font-size: {px("caption")}px;
     font-weight: 600;
     color: {MUTED_HEX};
     padding: 10px 0 2px 12px;
@@ -439,7 +557,7 @@ QPushButton#avatar {{
     border: 1px solid {GLASS_LINE};
     border-radius: 18px;
     padding: 0;
-    font-size: 14px;
+    font-size: {px("headline")}px;
     font-weight: 600;
     color: {TEXT_HEX};
 }}
@@ -451,56 +569,56 @@ QPushButton#avatar[active="true"] {{       /* Einstellungen is open */
 }}
 
 QLabel#pageTitle {{
-    font-size: 34px;
+    font-size: {px("large_title")}px;
     font-weight: 600;
 }}
 QLabel#hello {{
-    font-size: 28px;
+    font-size: {px("large_title")}px;
     font-weight: 300;
 }}
 QLabel#lockClock {{                 /* big time above the lock card */
-    font-size: 76px;
+    font-size: {NUMERAL["lock_clock"]}px;
     font-weight: 200;
     color: {TEXT_HEX};
 }}
 QLabel#lockDate {{
-    font-size: 15px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLabel#brandTagline {{              /* v0.64.0: "The app grows with you" */
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLabel#chartLabel {{                /* shared charts (widgets/charts.py): label · figure · change */
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
 }}
 QLabel#chartFigure {{
-    font-size: 30px;
+    font-size: {px("large_title")}px;
     font-weight: 600;
     color: {BRIGHT_HEX if not LIGHT else TEXT_HEX};
 }}
 QLabel#chartChange {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QLabel#chartChange[trend="up"] {{ color: {"#2E8B57" if LIGHT else "#6FCF97"}; }}
 QLabel#chartChange[trend="down"] {{ color: {"#B5473F" if LIGHT else "#E5847E"}; }}
 QLabel#lockDate[dots="true"] {{      /* caption under the dot-matrix clock */
     font-family: {FONT_FAMILY if _fonts.grid(opt("font")) else MONO_FAMILY};
-    font-size: 13px;
+    font-size: {px("callout")}px;
     letter-spacing: 1px;
 }}
 QLabel#muted {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
 }}
 QLabel#dim {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {DIM_HEX};
 }}
 QLabel#versionTag {{               /* v0.54.2: the version, small, bottom right of the window */
-    font-size: 10px;
+    font-size: {px("caption")}px;
     color: {DIM_HEX};
     background: transparent;
 }}
@@ -511,26 +629,25 @@ QFrame#glassCard, QFrame#commandPopup {{
     background: transparent;
     border: none;
 }}
-QLabel#cardTitle {{                /* v0.65.1: Apple-style widget title, sentence case, no tracking */
-    font-size: 15px;
+QLabel#cardTitle {{                /* Apple-style widget title (title3), sentence case */
+    font-size: {px("title3")}px;
     font-weight: 600;
-    letter-spacing: 0px;
     color: {TEXT_HEX};
 }}
 QLabel#bigMuted {{
-    font-size: 17px;
+    font-size: {px("title3")}px;
     font-weight: 300;
     color: {MUTED_HEX};
 }}
 
 /* pipeline */
 QLabel#stageTitle {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     font-weight: 600;
     color: {TEXT_HEX};
 }}
 QLabel#stageCount {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {DIM_HEX};
 }}
 QLabel#contentCard {{
@@ -539,7 +656,7 @@ QLabel#contentCard {{
     border: 1px solid {GLASS_LINE};
     border-radius: 12px;
     padding: 8px 10px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
 }}
 QLabel#contentCard:hover {{
     border: 1px solid rgba({ACCENT_RGB}, 170);
@@ -551,7 +668,7 @@ QPushButton#iconButton {{
     border: 1px solid {GLASS_LINE};
     border-radius: 12px;
     padding: 0;
-    font-size: 15px;
+    font-size: {px("body")}px;
     font-weight: 400;
     color: {TEXT_HEX};
 }}
@@ -565,7 +682,7 @@ QPushButton#ghostButton {{
     border: 1px solid {GLASS_LINE_STRONG};
     border-radius: 14px;
     padding: 6px 14px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 400;
     color: {TEXT_HEX};
 }}
@@ -580,7 +697,7 @@ QPushButton#ghostButton:disabled {{
 QLineEdit#inlineEdit {{
     border-radius: 12px;
     padding: 6px 10px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
 }}
 
 /* quick start tiles */
@@ -590,7 +707,7 @@ QPushButton#launcher {{
     border: 1px solid {GLASS_LINE};
     border-radius: 16px;
     padding: 0;
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     font-weight: 400;
     color: {TEXT_HEX};
 }}
@@ -600,7 +717,7 @@ QPushButton#launcher:hover {{
 
 /* tasks: glass checkboxes */
 QCheckBox {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     spacing: 10px;
 }}
 QCheckBox[done="true"] {{
@@ -685,7 +802,18 @@ QMessageBox QPushButton, QInputDialog QPushButton {{
     min-width: 90px;
     padding: 7px 16px;
     border-radius: 16px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
+}}
+/* v0.66.0 (P4): one accent button per view – in a message box only the default answer is
+   the accent, "Nein" / "Abbrechen" are calm glass */
+QMessageBox QPushButton:!default, QInputDialog QPushButton:!default {{
+    background: {GLASS_CTRL};
+    border: 1px solid {GLASS_LINE_STRONG};
+    font-weight: 400;
+    color: {TEXT_HEX};
+}}
+QMessageBox QPushButton:!default:hover, QInputDialog QPushButton:!default:hover {{
+    background: {GLASS_CTRL_HOVER};
 }}
 
 /* ===================== Home (Workspaces) ===================== */
@@ -704,7 +832,7 @@ QLabel#brandName {{                 /* "Compago" under the mark (start and lock 
     color: {ACCENT_HEX};
 }}
 QLabel#clock {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLineEdit#commandBar {{
@@ -713,19 +841,19 @@ QLineEdit#commandBar {{
     border: 1px solid rgba(255, 255, 255, 52);
     border-radius: 23px;
     padding: 0 76px 0 38px;      /* room for the ">" and the Ctrl K hint */
-    font-size: 14px;
+    font-size: {px("body")}px;
 }}
 QLineEdit#commandBar:focus {{
     border: 1px solid rgba({ACCENT_RGB}, 200);
     background: rgba(255, 255, 255, 30);
 }}
 QLabel#prompt {{
-    font-size: 15px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLabel#kbd {{
     font-family: {MONO_FAMILY};
-    font-size: 11px;
+    font-size: {px("caption")}px;
     color: {MUTED_HEX};
     background: rgba(255, 255, 255, 12);
     border: 1px solid rgba(255, 255, 255, 40);
@@ -736,7 +864,7 @@ QListWidget#commandResults {{
     background: transparent;          /* sits inside a floating glass frame */
     border: none;
     padding: 4px;
-    font-size: 14px;
+    font-size: {px("body")}px;
     outline: none;
 }}
 QListWidget#commandResults::item {{
@@ -749,11 +877,11 @@ QListWidget#commandResults::item:selected {{
     color: {BRIGHT_HEX};
 }}
 QLabel#greetingSmall {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QLabel#bigQuestion {{
-    font-size: 34px;
+    font-size: {px("large_title")}px;
     font-weight: 600;
 }}
 
@@ -762,7 +890,7 @@ QLabel#wsIcon {{
                                 stop:0 rgba(255, 255, 255, 30), stop:1 rgba(255, 255, 255, 10));
     border: 1px solid rgba(255, 255, 255, 50);
     border-radius: 14px;
-    font-size: 18px;
+    font-size: {px("title2")}px;
     font-weight: 600;
 }}
 QLabel#wsIcon[active="true"] {{
@@ -771,11 +899,11 @@ QLabel#wsIcon[active="true"] {{
     color: {BG_HEX};
 }}
 QLabel#wsName {{
-    font-size: 20px;
+    font-size: {px("title2")}px;
     font-weight: 600;
 }}
 QLabel#wsItems {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
 }}
 QPushButton#nextTask {{                 /* "Jetzt dran": the task itself, big and plain */
@@ -783,7 +911,7 @@ QPushButton#nextTask {{                 /* "Jetzt dran": the task itself, big an
     border: none;
     text-align: left;
     padding: 2px 0;
-    font-size: 19px;
+    font-size: {px("title2")}px;
     font-weight: 600;
     color: {TEXT_HEX};
 }}
@@ -796,18 +924,18 @@ QPushButton#nextTask:disabled {{
     color: {MUTED_HEX};
 }}
 QLabel#wsLink {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {TEXT_HEX};
 }}
 QLabel#wsStatus {{
-    font-size: 11px;
+    font-size: {px("caption")}px;
     color: {TINY_HEX};
 }}
 QLabel#wsStatus[warn="true"] {{
     color: {WARN_HEX};
 }}
 QLabel#wsActive {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QPushButton#wsStart {{                  /* secondary: clear glass, rounded rectangle (v0.65.1) */
@@ -815,7 +943,7 @@ QPushButton#wsStart {{                  /* secondary: clear glass, rounded recta
     border: 1px solid {GLASS_LINE_STRONG};
     border-radius: 12px;
     padding: 0;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 600;
     color: {TEXT_HEX};
 }}
@@ -834,7 +962,7 @@ QPushButton#moreButton {{
     border: none;
     border-radius: 13px;
     padding: 0;
-    font-size: 18px;
+    font-size: {px("title2")}px;
     font-weight: 600;
     color: {MUTED_HEX};
 }}
@@ -846,7 +974,7 @@ QPushButton#newWorkspace {{            /* v0.64.1: solid hairline – Qt draws a
     background: rgba(255, 255, 255, 6);
     border: 1px solid rgba(255, 255, 255, 22);
     border-radius: {min(GLASS_RADIUS, 31)}px;
-    font-size: 14px;
+    font-size: {px("body")}px;
     font-weight: 400;
     color: {MUTED_HEX};
 }}
@@ -863,7 +991,7 @@ QPushButton#settingsNav {{               /* the sections on the left */
     border-radius: 10px;
     padding: 8px 12px;
     text-align: left;
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {MUTED_HEX};
 }}
 QPushButton#settingsNav:hover {{
@@ -880,7 +1008,7 @@ QPushButton#settingsNav[glide="true"]:checked {{
     border: 1px solid transparent;
 }}
 QLabel#statValue {{                      /* big numbers in "Deine Bilanz" */
-    font-size: 24px;
+    font-size: {px("title1")}px;
     font-weight: 600;
     color: {BRIGHT_HEX};
 }}
@@ -889,16 +1017,15 @@ QPushButton#colorDot {{                  /* avatar colour choice */
     border: 1px solid {GLASS_LINE};
     border-radius: 15px;
     padding: 0;
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QPushButton#colorDot:checked {{
     border: 2px solid {BRIGHT_HEX};
 }}
 QLabel#sectionLabel {{
-    font-size: 15px;
+    font-size: {px("title3")}px;
     font-weight: 600;
-    letter-spacing: 0px;
     color: {TEXT_HEX};
 }}
 QPushButton#stepRow {{                 /* v0.65.1: "Erste Schritte" as a list, not a wall of pills */
@@ -908,7 +1035,7 @@ QPushButton#stepRow {{                 /* v0.65.1: "Erste Schritte" as a list, n
     padding: 0 12px;
     min-height: 40px;
     text-align: left;
-    font-size: 14px;
+    font-size: {px("body")}px;
     font-weight: 400;
     color: {TEXT_HEX};
 }}
@@ -920,15 +1047,15 @@ QPushButton#stepRow:disabled {{
     color: {DIM_HEX};
 }}
 QLabel#ringLabel {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QLabel#netName {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 600;
 }}
 QLabel#netSpeed {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
 }}
 QLabel#netName[offline="true"] {{
@@ -936,10 +1063,10 @@ QLabel#netName[offline="true"] {{
     font-weight: 400;
 }}
 QLabel#procName {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
 }}
 QLabel#procValue {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
 }}
 QFrame#divider {{
@@ -951,28 +1078,27 @@ QFrame#divider {{
 
 /* startup greeting card (floating glass, painted by ui/glass.py) */
 QLabel#greetingMeta {{                 /* v0.65.1: no tracking, normal case */
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     font-weight: 600;
-    letter-spacing: 0px;
     color: {LABEL_HEX};
 }}
 QLabel#greetingCaps {{
-    font-size: 21px;
+    font-size: {px("title2")}px;
     font-weight: 600;
     letter-spacing: 1.5px;
     color: {BRIGHT_HEX};
 }}
 QLabel#greetingText {{             /* the calm greeting on the startup card */
-    font-size: 20px;
+    font-size: {px("title2")}px;
     font-weight: 400;
     color: {BRIGHT_HEX};
 }}
 QLabel#greetingQuote {{
-    font-size: 15px;
+    font-size: {px("body")}px;
     color: #C4C4CA;
 }}
 QLabel#greetingNext {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {TEXT_HEX};
 }}
 
@@ -982,7 +1108,7 @@ QListWidget#itemList {{
     border: 1px solid {GLASS_LINE};
     border-radius: 14px;
     padding: 4px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     outline: none;
 }}
 QListWidget#itemList::item {{
@@ -998,7 +1124,7 @@ QSpinBox {{
     border: 1px solid {GLASS_LINE};
     border-radius: 12px;
     padding: 5px 8px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
 }}
 QSpinBox:focus {{
     border: 1px solid rgba({ACCENT_RGB}, 190);
@@ -1015,14 +1141,14 @@ QDialog#formDialog QPushButton {{
     min-width: 96px;
     padding: 7px 16px;
     border-radius: 16px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
 }}
 QComboBox, QDateEdit, QTimeEdit {{
     background: {GLASS_CTRL};
     border: 1px solid {GLASS_LINE};
     border-radius: 12px;
     padding: 6px 10px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {TEXT_HEX};
 }}
 QComboBox:focus, QDateEdit:focus, QTimeEdit:focus {{
@@ -1066,45 +1192,45 @@ QFrame#itemRow[selected="true"] {{
     border: 1px solid rgba({ACCENT_RGB}, 170);
 }}
 QLabel#rowTitle {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: {TEXT_HEX};
 }}
 QLabel#rowTitle[done="true"] {{
     color: {DIM_HEX};
 }}
 QLabel#rowMeta {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
 QLabel#chatUser {{                    /* v0.63 KI-Chat: what the creator wrote */
-    font-size: 13px;
+    font-size: {px("callout")}px;
     padding: 6px 2px 0 60px;
 }}
 QLabel#chatAnswer {{                  /* the assistant's answer */
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
     padding: 2px 60px 2px 2px;
 }}
 QLabel#chatAction {{                  /* "✓ Termin eingetragen: …" */
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {ACCENT_HEX};
     padding: 0 60px 0 2px;
 }}
 QLabel#rowWarn {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {WARN_HEX};
 }}
 QLabel#priority {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     font-weight: 700;
     color: {ACCENT_HEX};
 }}
 QLabel#bigName {{
-    font-size: 26px;
+    font-size: {px("title1")}px;
     font-weight: 600;
 }}
 QLabel#bodyText {{
-    font-size: 14px;
+    font-size: {px("body")}px;
     color: #C4C4CA;
 }}
 
@@ -1131,7 +1257,7 @@ QProgressBar::chunk {{                 /* v0.65.1: a bar that brightens toward i
 QListWidget#sideList, QTreeWidget#sideList {{
     background: transparent;
     border: none;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     outline: none;
     color: {TEXT_HEX};
 }}
@@ -1156,7 +1282,7 @@ QPushButton#linkRow {{
     border: 1px solid transparent;
     border-radius: 10px;
     padding: 6px 8px;
-    font-size: 13px;
+    font-size: {px("callout")}px;
     font-weight: 400;
     color: {TEXT_HEX};
     text-align: left;
@@ -1175,7 +1301,7 @@ STYLESHEET += f"""
 QLineEdit#noteTitle {{
     background: transparent;
     border: 1px solid transparent;
-    font-size: 22px;
+    font-size: {px("title1")}px;
     font-weight: 600;
     padding: 4px 6px;
 }}
@@ -1185,7 +1311,7 @@ QLineEdit#noteTitle:focus {{
 }}
 QPlainTextEdit#noteEditor {{
     font-family: {MONO_FAMILY};
-    font-size: 14px;
+    font-size: {px("body")}px;
     padding: 10px 12px;
 }}
 QTextBrowser#notePreview {{
@@ -1235,13 +1361,13 @@ QFrame#dayCell[selected="true"] {{
     background: rgba(255, 255, 255, 22);
 }}
 QLabel#emptyTitle {{                   /* v0.65.3: an empty list, Apple style */
-    font-size: 17px;
+    font-size: {px("title3")}px;
     font-weight: 600;
     color: {TEXT_HEX};
     background: transparent;
 }}
 QLabel#emptyText {{
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {MUTED_HEX};
     background: transparent;
 }}
@@ -1252,12 +1378,12 @@ QLabel#dayNumber[today="true"] {{      /* v0.65.3: Apple Calendar's red circle *
     font-weight: 700;
 }}
 QLabel#dayNumber {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     font-weight: 600;
     color: {MUTED_HEX};
 }}
 QLabel#calEntry {{
-    font-size: 12px;
+    font-size: {px("subhead")}px;
     color: {TEXT_HEX};
     background: rgba(255, 255, 255, 16);
     border-radius: 6px;
@@ -1278,7 +1404,7 @@ QLabel#calEntry:hover {{
 """
 STYLESHEET += f"""
 QLabel#focusClock {{
-    font-size: 54px;
+    font-size: {NUMERAL["focus_clock"]}px;
     font-weight: 300;
     font-family: {MONO_FAMILY};
     color: {TEXT_HEX};
@@ -1290,7 +1416,7 @@ QTableWidget#procTable {{
     background: transparent;
     border: none;
     gridline-color: {GLASS_DIVIDER};
-    font-size: 13px;
+    font-size: {px("callout")}px;
     color: {TEXT_HEX};
     selection-background-color: rgba(255, 255, 255, 30);
     outline: none;
@@ -1301,7 +1427,7 @@ QHeaderView::section {{
     border: none;
     border-bottom: 1px solid {GLASS_DIVIDER};
     padding: 6px 8px;
-    font-size: 11px;
+    font-size: {px("caption")}px;
     font-weight: 600;
     color: {LABEL_HEX};
 }}
@@ -1381,10 +1507,32 @@ if opt("button_radius") != 1.0:
     def _rounder(match):
         return match.group(1) + f"{max(2, round(int(match.group(2)) * opt('button_radius')))}px"
     STYLESHEET = re.sub(r"(QPushButton#(?:ghostButton|chip|iconButton)[^{]*\{[^}]*?border-radius: )(\d+)px", _rounder, STYLESHEET)
+# headings: the size slider scales them; the heading font (Unbounded in "Compago Salbei") only goes
+# on the display level (P1: start screen and brand moments). A heading font the user picked
+# himself in Darstellung still goes on every big title.
+_OWN_HEADING = _T.get("options", {}).get("heading_font")
+HEADINGS = (("wordmark", "display"), ("startTitle", "display"), ("pageTitle", "large_title"),
+            ("bigQuestion", "large_title"), ("bigName", "title1"), ("wsName", "title2"))
 if opt("heading") != 1.0 or opt("heading_font"):
     _family = f'font-family: "{opt("heading_font")}", {FONT_FAMILY};' if opt("heading_font") else ""
-    STYLESHEET += "".join(f"\nQLabel#{name} {{ font-size: {round(size * opt('heading'))}px; {_family} }}"
-                          for name, size in (("pageTitle", 34), ("bigQuestion", 34), ("startTitle", 28), ("bigName", 26), ("wsName", 20)))
+    STYLESHEET += "".join(
+        f"\nQLabel#{name} {{ font-size: {round(px(style) * opt('heading'))}px; "
+        f"{_family if (style == 'display' or _OWN_HEADING) else ''} }}" for name, style in HEADINGS)
+# --- concentric corners (P5): what sits close inside a rounded shape follows its curve ---------
+def _rounded(r):
+    """A stylesheet radius after the "Rundung" pass above (small corners get rounder)."""
+    return min(round(r * ROUND), 14) if ROUND != 1.0 and r <= 12 else r
+
+
+MENU_RADIUS, MENU_PADDING = _rounded(12), 5
+LIST_RADIUS, LIST_PADDING = 14, 4
+CONCENTRIC = {                        # selector of the inner shape -> (outer radius, gap between them)
+    "QMenu::item": (MENU_RADIUS, MENU_PADDING),
+    "QListWidget#itemList::item": (LIST_RADIUS, LIST_PADDING),
+    "QListWidget#commandResults::item": (22, 4 + 6),          # the command popup (glass, radius 22)
+}
+STYLESHEET += "".join(f"\n{selector} {{ border-radius: {concentric(outer, gap)}px; }}"
+                      for selector, (outer, gap) in CONCENTRIC.items())
 # focus must stay visible for the keyboard, in every style
 STYLESHEET += f"""
 QPushButton:focus, QCheckBox:focus, QListWidget:focus, QTableWidget:focus {{ outline: none; }}
@@ -1403,7 +1551,27 @@ QToolTip {{
 FONT_SCALE = float(_T.get("font_scale", 1.0))
 if FONT_SCALE != 1.0:
     STYLESHEET = re.sub(r"font-size: (\d+)px",
-                        lambda m: f"font-size: {max(9, round(int(m.group(1)) * FONT_SCALE))}px", STYLESHEET)
+                        lambda m: f"font-size: {max(MIN_PX, round(int(m.group(1)) * FONT_SCALE))}px", STYLESHEET)
+
+
+# --- tracking (P1): every rule with a size gets the letter spacing of that size ---------------
+# Only for the UI font (Geist), only where a rule does not set its own spacing or another family,
+# and not when the user set a letter spacing in Darstellung (his value wins everywhere).
+def _track_block(match):
+    selector, body = match.group(1), match.group(2)
+    size = re.search(r"font-size: (\d+)px", body)
+    if size is None or "letter-spacing" in body:
+        return match.group(0)
+    family = re.search(r"font-family: ([^;]*);", body)
+    first = family.group(1).split(",")[0].strip().strip('"') if family else opt("font")
+    spacing = tracking(int(size.group(1)), first or "")
+    if not spacing:
+        return match.group(0)
+    return selector + "{" + body.rstrip() + f"\n    letter-spacing: {spacing}px;\n" + "}"
+
+
+if not opt("letter"):
+    STYLESHEET = re.sub(r"([^{}]+)\{([^}]*)\}", _track_block, STYLESHEET)
 
 # --- pixel fonts (Monocraft): every size on the font's pixel grid ----------------------------
 # v0.63.2: Monocraft at 13 px or 20 px looked smeared and uneven – its pixels fell between the

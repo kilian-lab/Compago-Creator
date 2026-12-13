@@ -191,7 +191,7 @@ class HomeView(QWidget):
             self.grid.addWidget(card, n // self._columns, n % self._columns)
             self.cards[ws["id"]] = card
         if len(spaces) < workspace_store.MAX_WORKSPACES:
-            new = button(tr("+  Neuer Workspace"), "newWorkspace")
+            new = button(tr("+  Neuer Workspace"), "newWorkspace", opens_window=True)
             new.setMinimumHeight(64)
             new.clicked.connect(self.new_workspace)
             # v0.64.1: inset like the glass cards (their shadow margin), so the edges line up

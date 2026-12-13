@@ -106,10 +106,8 @@ def nice_scale(low, high, ticks=4):
 
 
 def axis_font(widget, px=11):
-    font = QFont(widget.font())
-    font.setPixelSize(theme.font_px(px))
-    font.setWeight(QFont.Normal)
-    return font
+    """Axis labels: caption (11) or subhead (12), regular, with tabular figures (P6)."""
+    return theme.font(theme.style_for(max(theme.MIN_PX, px)), weight_=400, tabular=True, base=widget.font())
 
 
 def axis_pen():
@@ -226,6 +224,7 @@ class ChartHeader(QWidget):
         self.label.setObjectName("chartLabel")
         self.figure = QLabel("–")
         self.figure.setObjectName("chartFigure")
+        theme.tabular(self.figure)                       # P6: the big number does not jitter
         self.change = QLabel("")
         self.change.setObjectName("chartChange")
         for w in (self.label, self.figure, self.change):

@@ -129,9 +129,9 @@ class FilesView(FeaturePage):
         up = button("↑", "iconButton", tr("Übergeordneter Ordner"))
         up.setFixedSize(28, 28)
         up.clicked.connect(self.go_up)
-        new = button(tr("+ Ordner"), "ghostButton")
+        new = button(tr("+ Ordner"), "ghostButton", opens_window=True)
         new.clicked.connect(self.new_folder)
-        add = button(tr("+ Dateien"), "ghostButton")
+        add = button(tr("+ Dateien"), "ghostButton", opens_window=True)
         add.setToolTip(tr("Dateien zur Sammlung hinzufügen (oder aus dem Explorer hierher ziehen)"))
         add.clicked.connect(self.pick_files)
         for w in (up, new, add):

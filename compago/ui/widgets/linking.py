@@ -108,7 +108,7 @@ class LinksDialog(FormDialog):
         self.list.itemDoubleClicked.connect(self._open)
         self.add_row("", self.list)
         line = QHBoxLayout()
-        add = button(tr("+ Verknüpfen"), "ghostButton")
+        add = button(tr("+ Verknüpfen"), "ghostButton", opens_window=True)
         add.clicked.connect(lambda: self.add())
         attach = button(tr("Datei anhängen …"), "ghostButton")
         attach.clicked.connect(lambda: self.add(types=("file",)))

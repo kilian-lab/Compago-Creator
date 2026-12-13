@@ -68,7 +68,7 @@ class CommandBar(QWidget):
     def _ensure_results(self):
         if self.results is None:
             # A floating glass frame, child of the main window, so it sits above the cards.
-            self.popup = GlassFrame(self.window(), radius=22, tint=theme.GLASS_TINT_STRONG)
+            self.popup = GlassFrame(self.window(), radius=22, tint=theme.GLASS_TINT_STRONG, glass=True)   # popover (P4)
             self.popup.setObjectName("commandPopup")
             inner = QVBoxLayout(self.popup)
             inner.setContentsMargins(10, 10, 10, 10)

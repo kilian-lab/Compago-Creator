@@ -27,7 +27,7 @@ class AppearanceRulesTest(unittest.TestCase):
     def test_clean_resolve_contrast(self):
         s = appearance.clean({"glass": 9, "blur": 1, "font_scale": 3, "accent": "red", "preset": "?"})
         self.assertEqual((s["glass"], s["blur"], s["font_scale"], s["accent"], s["preset"]),
-                         (2.5, 4, 1.35, None, "compago"))           # unknown -> the default
+                         (2.5, 4, 1.35, None, "system"))            # unknown -> the default
         self.assertEqual(appearance.resolve({"preset": "neon"})["accent"], "#7CF5FF")
         self.assertEqual(appearance.resolve({"preset": "neon", "accent": "#FFD36E"})["accent"], "#FFD36E")
         self.assertFalse(appearance.resolve({"reduced_motion": True})["animated"])
@@ -38,7 +38,7 @@ class AppearanceRulesTest(unittest.TestCase):
 
     def test_default_is_compago_sage(self):
         # Phase 35: everyone who has not changed the look gets the Compago colours (Figma logo)
-        self.assertEqual(appearance.clean({})["preset"], "compago")
+        self.assertEqual(appearance.clean({})["preset"], "system")
         t = appearance.apply(appearance.DEFAULTS)
         self.assertEqual((t.ACCENT_HEX, t.BG_HEX, t.BLUR_FACTOR, t.GLASS_TINT.alpha()), ("#D5E3BE", "#111112", 10, 15))
         self.assertEqual(t.BACKDROP_DOT.name().upper(), "#8E8E94")
