@@ -31,10 +31,11 @@ MAGNET_MAX = (7.0, 4.0)      # … but at most this far (x, y) – desktop: smal
 MAGNET_FOLLOW = 0.25
 SPRING_MS = 420              # back to rest, with a small overshoot (rule 9)
 FILL_MS = 260
-NO_MAGNET = {"railButton", "avatar", "textButton", "nextTask",
-             "titleButton", "titleNav"}   # Phase 53d: – □ × and ‹ › paint their own square hover   # the rail has its own motion; text
-                                                      # buttons stay still (no box, no moving)
-NO_FILL = {"textButton"}                  # text-only buttons: no box appears around them
+NO_MAGNET = {"railButton", "avatar",
+             "titleButton", "titleNav"}   # Phase 53d: – □ × and ‹ › paint their own square hover; the
+                                          # rail and the avatar have their own motion
+NO_FILL = set()                           # v0.67.2: every other button charges up on hover, text
+                                          # buttons and the "next task" row included
 
 SHIMMER_ROUND_S = 6.0        # one round of the light along the edge (rule 10: ≥ 4 s)
 SHIMMER_FPS = 30
