@@ -3,9 +3,8 @@
 Everything here follows docs/research/smooth-animation.md (rules 9 and 10) and runs on the
 shared frame clock of ui/motion.py; "Weniger Bewegung" turns all of it off.
 
-- Magnet       every push button fills from the bottom on hover and gives way on press.
-               (v0.67.1: buttons no longer lean towards the mouse; the developer found it
-               restless. MOVES = False keeps them in place.)
+- Magnet       (off since v0.67.5: FILLS and MOVES are False) a push button could fill from
+               the bottom on hover and lean towards the mouse.
 - shimmer      a slow light runs around the edge of the glass card under the mouse
                (always on for the cards of the start and lock screen).
 - shake        a short "no" (wrong password, empty field).
@@ -25,6 +24,7 @@ from shiboken6 import isValid
 
 from . import motion, smooth_scroll, theme
 
+FILLS = False                # v0.67.5: no fill rising in buttons either ("gar nicht füllen")
 MOVES = False                # v0.67.1: buttons stay where they are (no leaning towards the mouse)
 MAGNET_SHARE = 0.22          # the button moves this share of the mouse's distance from its centre …
 MAGNET_MAX = (7.0, 4.0)      # … but at most this far (x, y) – desktop: small
@@ -74,7 +74,7 @@ class _Fill(QWidget):
         self.update()
 
     def paintEvent(self, event):
-        if (self.amount <= 0.0 and self.press <= 0.0) or self.parentWidget().objectName() in NO_FILL:
+        if not FILLS or (self.amount <= 0.0 and self.press <= 0.0) or self.parentWidget().objectName() in NO_FILL:
             return
         button = self.parentWidget()
         self.setGeometry(button.rect())
@@ -207,7 +207,7 @@ class _AppFilter(QObject):
             return isinstance(area, QAbstractScrollArea) and smooth_scroll.wheel(area, event)
         if kind in (QEvent.HoverMove, QEvent.HoverEnter, QEvent.HoverLeave,
                     QEvent.MouseButtonPress, QEvent.MouseButtonRelease) and isinstance(obj, QPushButton):
-            if obj.objectName() in NO_MAGNET or not on() or not obj.isEnabled():
+            if not (FILLS or MOVES) or obj.objectName() in NO_MAGNET or not on() or not obj.isEnabled():
                 return False
             magnet = obj.__dict__.get("_magnet")
             if magnet is None:

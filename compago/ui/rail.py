@@ -1,7 +1,7 @@
 """Left icon rail: logo, Home, one icon per registered feature, profile menu at the bottom."""
 
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QBrush, QColor, QCursor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QButtonGroup, QFrame, QMenu, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from . import brand, motion, symbols, theme
@@ -16,6 +16,7 @@ CAPSULE_X = 10        # gap between the window edge and the glass capsule
 ICON_PX = 40          # drawn at 2x for sharpness, shown at 20 px
 WIDE_WIDTH = 232      # v0.65.6: the sidebar with names (like the Finder/Mail sidebar)
 WIDE_MS = 260
+PEEK_DELAY_MS = 220   # v0.67.5: the mouse rests this long on the narrow rail before it opens
 
 
 def _icon(draw):
@@ -108,6 +109,7 @@ class Rail(QFrame):
     customize_requested = Signal()
     settings_requested = Signal()           # "Einstellungen …" (Phase 38)
     expanded_changed = Signal(bool)         # v0.65.6: the user showed or hid the names
+    docked_width_changed = Signal(int)      # v0.67.5: the room the page has to leave (not the peek)
 
     def __init__(self, features=(), parent=None):
         super().__init__(parent)
@@ -143,6 +145,13 @@ class Rail(QFrame):
         self.buttons = {}
         self.names = {}
         self.expanded = False
+        # v0.67.5: with the mouse on the narrow rail it opens over the page (names shown), and
+        # closes again when the mouse leaves; the page does not move
+        self.peeking = False
+        self._peek_timer = QTimer(self)
+        self._peek_timer.setSingleShot(True)
+        self._peek_timer.setInterval(PEEK_DELAY_MS)
+        self._peek_timer.timeout.connect(lambda: self.set_peek(True))
         group = QButtonGroup(self)
         group.setExclusive(True)
         self._group = group
@@ -275,25 +284,68 @@ class Rail(QFrame):
         on = bool(on)
         if on == self.expanded:
             return
+        self._peek_timer.stop()
+        was_peeking, self.peeking = self.peeking, False
         self.expanded = on
         self.names_action.setChecked(on)
         self._toggle_icon()
         start, end = float(self.width()), float(self._width())
+        if was_peeking:                          # pinned while open: the page makes room now
+            self.docked_width_changed.emit(round(end))
         if on:
             self._apply_wide()                   # names in at once; the rail opens around them
         if animate and self.isVisible() and theme.MOTION_AMOUNT > 0:
-            motion.animate(self, "width", start, end, WIDE_MS, lambda v: self.setFixedWidth(round(v)),
+            motion.animate(self, "width", start, end, WIDE_MS, self._set_width,
                            motion.SPRING if on else motion.ENTER, self._apply_wide)
         else:
-            self.setFixedWidth(round(end))
+            self._set_width(end)
             self._apply_wide()
         self.expanded_changed.emit(on)
+
+    def _set_width(self, value):
+        self.setFixedWidth(round(value))
+        if not self.peeking:
+            self.docked_width_changed.emit(round(value))
+
+    # ---- v0.67.5: open over the page while the mouse is on the rail ----
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        if not self.expanded and not self.peeking:
+            self._peek_timer.start()
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self._peek_timer.stop()
+        if self.peeking and not self.rect().contains(self.mapFromGlobal(QCursor.pos())):
+            self.set_peek(False)
+
+    def set_peek(self, on):
+        if self.expanded or on == self.peeking:
+            return
+        if on and not self.underMouse():
+            return
+        if on:
+            self.peeking = True
+            self.raise_()
+            self._apply_wide()
+        end = float(WIDE_WIDTH if on else theme.opt("rail_width"))
+
+        def closed():
+            self.peeking = False
+            self._apply_wide()
+        if self.isVisible() and theme.MOTION_AMOUNT > 0:
+            motion.animate(self, "width", float(self.width()), end, WIDE_MS, self._set_width,
+                           motion.SPRING if on else motion.ENTER, None if on else closed)
+        else:
+            self._set_width(end)
+            if not on:
+                closed()
 
     def _width(self):
         return WIDE_WIDTH if self.expanded else theme.opt("rail_width")
 
     def _apply_wide(self):
-        wide = self.expanded
+        wide = self.expanded or self.peeking
         for key, btn in self.buttons.items():
             btn.setText(("  " + self.names[key]) if wide else "")
             btn.setProperty("wide", wide)
@@ -328,7 +380,8 @@ class Rail(QFrame):
 
     def apply_look(self):
         """Width, icon size and spacing (Darstellung → Layout)."""
-        self.setFixedWidth(self._width() if hasattr(self, "expanded") else theme.opt("rail_width"))
+        if not getattr(self, "peeking", False):          # an open peek keeps its width
+            self._set_width(self._width() if hasattr(self, "expanded") else theme.opt("rail_width"))
         size = theme.opt("rail_icon")
         for btn in self.buttons.values():
             btn.base = float(size)

@@ -86,6 +86,8 @@ class MagnetTest(unittest.TestCase):
         self.assertEqual(magnet.fill.amount, 0.0)
 
     def test_app_filter_attaches_on_hover(self):
+        live.FILLS = True                       # v0.67.5: off in the app, the mechanism stays
+        self.addCleanup(setattr, live, "FILLS", False)
         filt = live.install()
         filt.eventFilter(self.button, QEvent(QEvent.HoverEnter))
         self.assertIsNotNone(self.button.__dict__.get("_magnet"))
@@ -131,8 +133,8 @@ class LightAndShimmerTest(unittest.TestCase):
         self.assertFalse(hasattr(self.window.backdrop, "light"))    # Sam, 03.12.2026: gone
         self.assertFalse(hasattr(live, "CursorLight"))
 
-    def test_text_buttons_charge_up_too(self):
-        # v0.67.2: the developer wants the hover fill on every button, text buttons included
+    def test_buttons_never_fill(self):
+        # v0.67.5: the developer wants no hover fill in any button
         button = QPushButton("Passwort vergessen?", self.window)
         button.setObjectName("textButton")
         magnet = live.Magnet(button)
@@ -140,7 +142,9 @@ class LightAndShimmerTest(unittest.TestCase):
         pix = QPixmap(magnet.fill.size())
         pix.fill(QColor(0, 0, 0, 0))
         magnet.fill.render(pix, QPoint(), QRegion(), QWidget.DrawChildren)   # no window background
-        self.assertGreater(pix.toImage().pixelColor(pix.width() // 2, pix.height() // 2).alpha(), 0)
+        self.assertEqual(pix.toImage().pixelColor(pix.width() // 2, pix.height() // 2).alpha(), 0)
+        live.install().eventFilter(button, QEvent(QEvent.HoverEnter))
+        self.assertIsNone(button.__dict__.get("_magnet"))     # nothing is attached at all
 
     def test_shimmer_only_on_the_innermost_card(self):
         outer = GlassFrame()
@@ -203,9 +207,9 @@ class LockScreenLifeTest(unittest.TestCase):
         button = self.screen.switch_button
         rest = button.pos()
         live.install().eventFilter(button, QEvent(QEvent.HoverEnter))
-        self.assertIsNotNone(button.__dict__.get("_magnet"))  # v0.67.2: it charges up like all others …
+        self.assertIsNone(button.__dict__.get("_magnet"))     # v0.67.5: no fill, no movement
         settle()
-        self.assertEqual(button.pos(), rest)                  # … but never moves
+        self.assertEqual(button.pos(), rest)
         self.assertFalse(button.focusPolicy() & Qt.TabFocus and button.hasFocus())
 
     def test_typing_flashes_the_field(self):

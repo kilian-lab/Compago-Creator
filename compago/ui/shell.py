@@ -94,8 +94,15 @@ class AppShell(QWidget):
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
-        row.addWidget(self.rail)
+        # v0.67.5: the rail floats over a slot of its docked width, so it can open over the
+        # page while the mouse is on it without pushing the page aside
+        self.rail_slot = QWidget()
+        self.rail_slot.setFixedWidth(self.rail.width())
+        self.rail.docked_width_changed.connect(self.rail_slot.setFixedWidth)
+        row.addWidget(self.rail_slot)
         row.addWidget(self.views, 1)
+        self.rail.setParent(self)
+        self.rail.raise_()
 
         # Ctrl+K: jump to Home and type a command, from anywhere in the app
         shortcut = QShortcut(QKeySequence("Ctrl+K"), self)
@@ -431,6 +438,16 @@ class AppShell(QWidget):
 
     def showEvent(self, event):
         self.resume()
+        self._place_rail()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._place_rail()
+
+    def _place_rail(self):
+        self.rail.move(0, 0)
+        self.rail.setFixedHeight(self.height())
+        self.rail.raise_()
 
     def hideEvent(self, event):
         self.pause()
