@@ -17,7 +17,7 @@ import time
 from collections import OrderedDict
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer
-from PySide6.QtGui import (QBrush, QGuiApplication, QColor, QImage, QLinearGradient, QPainter, QPainterPath,
+from PySide6.QtGui import (QBrush, QCursor, QGuiApplication, QColor, QImage, QLinearGradient, QPainter, QPainterPath,
                            QPen, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import QFrame, QWidget
 
@@ -406,8 +406,56 @@ def blur_pixmap(pixmap, factor=None):
     return smooth_up(small, w, h)
 
 
+# v0.67.0: lensing. Real glass bends light at its rim – content near the edge looks pulled in
+# from further inside, the middle stays clear. No shader: the ONE blurred picture is drawn a
+# few more times as thin bands along the edge, each sampled a little further inward.
+LENS_RINGS = 5
+
+
+def lens_zone(g):
+    """Width of the bending rim: a quarter of the shorter side, at most 24 px."""
+    return min(24.0, min(g.width(), g.height()) * 0.25)
+
+
+def paint_lens(painter, g, pixmap, source, strength=1.0):
+    """Draw `pixmap` (the part `source` of it maps onto rect `g`) with a bent rim.
+
+    `source` is the pixmap rectangle that corresponds to `g` (same size in logical pixels).
+    The middle is drawn straight; each band of the rim samples `shift` px further inward.
+    """
+    zone = lens_zone(g)
+    if strength <= 0 or zone < 4:
+        painter.drawPixmap(g, pixmap, source)
+        return
+    sx = source.width() / max(g.width(), 1.0)
+    sy = source.height() / max(g.height(), 1.0)
+    painter.drawPixmap(g, pixmap, source)
+    step = zone / LENS_RINGS
+    amp = zone * 0.6 * strength
+    for k in range(LENS_RINGS):
+        d0, d1 = k * step, (k + 1) * step
+        t = 1.0 - (k + 0.5) / LENS_RINGS
+        shift = amp * t * t                              # strongest at the very edge
+        inner_w = g.width() - 2 * d0
+        inner_h = g.height() - 2 * d0
+        if inner_w <= 2 * step or inner_h <= 2 * step:
+            break
+        bands = (
+            # target band                                                      sample offset
+            (QRectF(g.left() + d0, g.top() + d0, inner_w, step), (0.0, shift)),            # top
+            (QRectF(g.left() + d0, g.bottom() - d1, inner_w, step), (0.0, -shift)),        # bottom
+            (QRectF(g.left() + d0, g.top() + d1, step, inner_h - 2 * step), (shift, 0.0)),     # left
+            (QRectF(g.right() - d1, g.top() + d1, step, inner_h - 2 * step), (-shift, 0.0)),   # right
+        )
+        for band, (ox, oy) in bands:
+            src = QRectF(source.left() + (band.left() - g.left() + ox) * sx,
+                         source.top() + (band.top() - g.top() + oy) * sy,
+                         band.width() * sx, band.height() * sy)
+            painter.drawPixmap(band, pixmap, src)
+
+
 def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, shadow=True,
-                behind=None, matte=False):
+                behind=None, matte=False, lens=1.0):
     """Paint one glass surface into `widget` (call from its paintEvent).
 
     `matte` (v0.66.0, P4): a content card – a calm solid surface instead of glass. Glass is kept
@@ -444,7 +492,7 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
             brush.setTransform(QTransform.fromTranslate(-offset.x(), -offset.y()))
             painter.fillPath(path, brush)
         else:
-            painter.drawPixmap(inner, backdrop.blurred(), source)
+            paint_lens(painter, inner, backdrop.blurred(), source, lens)
         painter.drawPixmap(0, 0, _surface(widget, g, radius, tint, glow, m, matte))
         return
     _paint_shadow(painter, g, radius, glow, m)
@@ -453,7 +501,14 @@ def paint_glass(painter, widget, rect=None, radius=None, tint=None, glow=False, 
     if behind is not None:
         painter.save()
         painter.setClipPath(path)
-        painter.drawPixmap(QRectF(widget.rect()), behind, QRectF(behind.rect()))
+        full = QRectF(widget.rect())
+        scale = behind.width() / behind.devicePixelRatioF() / max(full.width(), 1.0)
+        src = QRectF(g.x() * scale, g.y() * scale, g.width() * scale, g.height() * scale)
+        painter.drawPixmap(full, behind, QRectF(behind.rect()))
+        if lens > 0 and not theme.GLASS_FLAT:
+            dpr = behind.devicePixelRatioF()
+            paint_lens(painter, g, behind, QRectF(src.x() * dpr, src.y() * dpr, src.width() * dpr,
+                                                  src.height() * dpr), lens)
         painter.restore()
     else:
         painter.fillPath(path, theme.PANEL)     # separate windows: no scene to blur
@@ -566,6 +621,33 @@ def _paint_surface(painter, path, g, radius, tint, glow, matte=False):
     painter.setBrush(Qt.NoBrush)
     painter.drawRoundedRect(g.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
 
+    # 6) v0.67.0: Fresnel rim – light caught inside the thickness of the glass, bright where the
+    # light comes from (top left), a faint echo on the opposite side, nothing in between
+    rim = QLinearGradient(g.topLeft(), g.bottomRight())
+    rim.setColorAt(0.0, theme.with_alpha("#FFFFFF", round(70 * theme.opt("highlight"))))
+    rim.setColorAt(0.35, theme.with_alpha("#FFFFFF", 0))
+    rim.setColorAt(0.75, theme.with_alpha("#FFFFFF", 0))
+    rim.setColorAt(1.0, theme.with_alpha("#FFFFFF", round(26 * theme.opt("highlight"))))
+    painter.setPen(QPen(QBrush(rim), 1.5))
+    inset = 1.75
+    painter.drawRoundedRect(g.adjusted(inset, inset, -inset, -inset), max(0.0, radius - inset),
+                            max(0.0, radius - inset))
+
+
+def paint_light(painter, rect, radius, point, strength):
+    """v0.67.0: a soft light under the pointer – the surface answers where it is touched."""
+    if strength <= 0:
+        return
+    path = QPainterPath()
+    path.addRoundedRect(rect, radius, radius)
+    light = QRadialGradient(point, 140.0)
+    light.setColorAt(0.0, theme.with_alpha("#FFFFFF", round(30 * strength)))
+    light.setColorAt(1.0, theme.with_alpha("#FFFFFF", 0))
+    painter.save()
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.fillPath(path, QBrush(light))
+    painter.restore()
+
 
 class GlassFrame(QFrame):
     """A QFrame that paints itself as a surface: matte for content (cards, columns, tiles), glass
@@ -586,6 +668,13 @@ class GlassFrame(QFrame):
         self.shimmer_always = False             # start/lock screen: the edge light never stops
         self.wash = None                        # v0.65.1: a colour that lights the card from the top left
         self.wash_strength = 1.0                # pages with many cards light them a little softer
+        # v0.67.0: a light follows the pointer (clickable cards and floating glass), and floating
+        # glass materializes – its bending and shine build up instead of a plain fade
+        self._light_pos = None
+        self._lit = 0.0
+        self._light_timer = None
+        self._mat = 1.0
+        self._pressed = False
 
     def set_hoverable(self, on=True):
         """Light up softly under the mouse (for things that can be clicked)."""
@@ -595,25 +684,67 @@ class GlassFrame(QFrame):
         self._hover = value
         self.update()
 
+    def _lights(self):
+        return (self._hoverable or self.glass) and not theme.GLASS_FLAT
+
+    def _set_lit(self, value):
+        self._lit = value
+        self.update()
+
+    def _follow_pointer(self):
+        """Glide the light towards the pointer (a critically damped follow, no overshoot)."""
+        try:
+            target = QPointF(self.mapFromGlobal(QCursor.pos()))
+        except RuntimeError:
+            return
+        if self._light_pos is None:
+            self._light_pos = target
+        else:
+            gap = target - self._light_pos
+            if abs(gap.x()) + abs(gap.y()) < 0.3:
+                if not self._lit and self._light_timer is not None:
+                    self._light_timer.stop()
+                return                                   # resting: no repaint
+            k = 1.0 if motion.fades_only() else 0.3
+            self._light_pos = self._light_pos + gap * k
+        self.update()
+        if not self._lit and self._light_timer is not None:
+            self._light_timer.stop()
+
     def enterEvent(self, event):
         super().enterEvent(event)
         live.hover_enter(self)
         if self._hoverable:
             motion.animate(self, "hover", self._hover, 1.0, motion.HOVER_MS, self._set_hover)
+        if self._lights():
+            self._light_pos = None
+            if self._light_timer is None:
+                self._light_timer = QTimer(self)
+                self._light_timer.setInterval(16)
+                self._light_timer.timeout.connect(self._follow_pointer)
+            self._follow_pointer()
+            self._light_timer.start()
+            motion.animate(self, "lit", self._lit, 1.0, motion.HOVER_MS, self._set_lit)
 
     def leaveEvent(self, event):
         super().leaveEvent(event)
         live.hover_leave(self)
         if self._hover:
             motion.animate(self, "hover", self._hover, 0.0, motion.LEAVE_MS, self._set_hover)
+        if self._lit:
+            motion.animate(self, "lit", self._lit, 0.0, motion.LEAVE_MS, self._set_lit)
 
     # a press gives way a little, the release lets go again
     def mousePressEvent(self, event):
+        self._pressed = True
+        self.update()
         if self._hoverable:
             motion.animate(self, "hover", self._hover, 0.35, motion.PRESS_MS, self._set_hover)
         super().mousePressEvent(event)
 
     def mouseReleaseEvent(self, event):
+        self._pressed = False
+        self.update()
         if self._hoverable:
             target = 1.0 if self.underMouse() else 0.0
             motion.animate(self, "hover", self._hover, target, motion.PRESS_MS, self._set_hover)
@@ -646,9 +777,11 @@ class GlassFrame(QFrame):
 
     def paintEvent(self, event):
         painter = QPainter(self)
+        if self._mat < 1.0:
+            painter.setOpacity(max(0.0, min(1.0, 0.2 + self._mat * 2.0)))   # opacity only at the very start
         paint_glass(painter, self, radius=self._radius, tint=self._tint,
                     glow=self._glow, shadow=self._shadow, behind=self._behind,
-                    matte=not self.glass and self._behind is None)
+                    matte=not self.glass and self._behind is None, lens=self._mat)
         if self.wash is not None:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             area = max(1, self.width() * self.height())
@@ -661,13 +794,32 @@ class GlassFrame(QFrame):
             painter.setBrush(theme.ink(int(12 * self._hover)))
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(m + .5, m + .5, -m - .5, -m - .5),
                                     self._radius, self._radius)
+        if self._lit and self._light_pos is not None:
+            m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
+            press = 1.7 if self._pressed else 1.0
+            paint_light(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, self._light_pos,
+                        self._lit * press)
         strength = live.shimmer_strength(self)
         if strength:
             m = theme.GLASS_SHADOW_PX if self._shadow or self._glow else 0
             live.paint_shimmer(painter, QRectF(self.rect()).adjusted(m, m, -m, -m), self._radius, strength)
 
+    def _set_mat(self, value):
+        self._mat = value
+        self.update()
+
+    def materialize(self):
+        """Floating glass appears by gathering its glass: bending and shine build up with a spring."""
+        if not self.glass or motion.fades_only() or theme.GLASS_FLAT:
+            self._mat = 1.0
+            return
+        self._mat = 0.0
+        motion.animate(self, "mat", 0.0, 1.0, motion.DIALOG_MS, self._set_mat)
+
     def showEvent(self, event):
         super().showEvent(event)
+        if self.glass and not event.spontaneous():
+            self.materialize()
         if self.shimmer_always:
             live.shimmer().set(self, 1.0)
 
