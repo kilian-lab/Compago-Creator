@@ -39,7 +39,7 @@ class FeaturePagesTest(unittest.TestCase):
         rail = self.window.shell.rail
         self.assertEqual(list(rail.buttons), ["home"] + [f.id for f in RAIL_FEATURES])
         for f in RAIL_FEATURES:
-            self.assertEqual(rail.buttons[f.id].toolTip(), f.title)
+            self.assertEqual(rail.buttons[f.id].accessibleName(), f.title)
         self.assertNotIn("studio", rail.buttons)                # the Studio view is gone
 
     def test_tasks_add_and_tick(self):

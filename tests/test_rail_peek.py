@@ -44,6 +44,12 @@ class RailPeekTest(unittest.TestCase):
         after = {k: self.rail.buttons[k].pos() for k in before}
         self.assertEqual(before, after)
 
+    def test_no_tooltip_doubles_the_name(self):
+        # v0.67.8: the open rail shows the name; a black tooltip with the same text is gone
+        for key, btn in self.rail.buttons.items():
+            self.assertEqual(btn.toolTip(), "")
+            self.assertTrue(btn.accessibleName())
+
     def test_opens_at_once_on_enter(self):
         from PySide6.QtCore import QPointF
         from PySide6.QtGui import QEnterEvent

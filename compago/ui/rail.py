@@ -95,19 +95,9 @@ def _column_line(line, length):
 
 
 class _RailButton(QPushButton):
-    """The icon grows a little under the mouse."""
+    """A rail entry. v0.67.8: the icon no longer grows under the mouse – with the rail open,
+    a bigger icon pushed the name aside and looked like a jump."""
     base = 18.0
-
-    def _size(self, value):
-        self.setIconSize(QSize(round(value), round(value)))
-
-    def enterEvent(self, event):
-        super().enterEvent(event)
-        motion.animate(self, "size", float(self.iconSize().width()), self.base + 4, 90, self._size, motion.NUDGE)
-
-    def leaveEvent(self, event):
-        super().leaveEvent(event)
-        motion.animate(self, "size", float(self.iconSize().width()), self.base, 110, self._size)
 
 
 class Rail(QFrame):
@@ -129,7 +119,7 @@ class Rail(QFrame):
         layout.setSpacing(12)
 
         self.logo = brand.MarkLabel(40)             # the Compago mark (Figma, 03.12.2026)
-        self.logo.setToolTip(APP_NAME)
+        self.logo.setAccessibleName(APP_NAME)
         self._logo_gap = self._column(layout, self.logo)
         layout.addSpacing(18)
 
@@ -175,7 +165,7 @@ class Rail(QFrame):
             btn.setObjectName("railButton")
             make_pill(btn)                       # Phase 53b: round rail buttons
             btn.setCursor(Qt.PointingHandCursor)
-            btn.setToolTip(tip)
+            btn.setAccessibleName(tip)           # v0.67.8: no tooltip, the open rail shows the name
             btn.setIcon(_icon(draw))
             self._draws[key] = draw
             self.names[key] = tr("Home") if key == "home" else tip
@@ -230,6 +220,14 @@ class Rail(QFrame):
         """A floating vertical glass capsule (a little air on every side)."""
         painter = QPainter(self)
         capsule = QRectF(self.rect()).adjusted(CAPSULE_X, 12, -CAPSULE_X + 4, -12)
+        if not self.expanded and self.width() > theme.opt("rail_width"):
+            # v0.67.8: opened over the page – a solid base first, so no strip of the page
+            # shows through at the edge (the glass only knows the backdrop, not the page)
+            painter.setRenderHint(QPainter.Antialiasing)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(theme.BG)
+            r = min(capsule.width() / 2, 28.0)
+            painter.drawRoundedRect(capsule, r, r)
         paint_glass(painter, self, rect=capsule, radius=min(capsule.width() / 2, 28.0),   # v0.65.6: wide = a panel
                     tint=self._tint())
 
