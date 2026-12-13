@@ -6,6 +6,7 @@ Git tag (`v0.62.3-beta`). The history starts with Compago Creator (v0.55.0).
 
 | Version | Datum | Was |
 |---|---|---|
+| v0.67.7 Beta | 13.12.2026 | **Update-Hinweise in deiner Sprache**: was eine neue Version bringt, zeigt Compago jetzt in der eingestellten Sprache, und auf GitHub steht der Text in allen sieben Sprachen (Deutsch zuerst). Neu: `docs/release-notes/vX.Y.Z.json` je Version, `tools/release_notes.py`, `notes_i18n` in latest.json und latest-linux.json; ältere Versionen lesen weiter den deutschen Text |
 | v0.67.6 Beta | 13.12.2026 | **Seitenleiste ohne Warten und ohne Springen**: sie klappt sofort auf, sobald die Maus sie berührt. Symbole, Logo, Profil und Trennlinien bleiben beim Öffnen und Schließen exakt an ihrem Platz; die Abschnittstitel erscheinen nur, wenn die Leiste dauerhaft offen ist |
 | v0.67.5 Beta | 13.12.2026 | **Seitenleiste klappt beim Überfahren auf**: bleibt die Maus kurz auf der schmalen Leiste, öffnet sie sich mit Namen und Abschnitten über der Seite, ohne die Seite zu verschieben; verlässt die Maus sie, wird sie wieder schmal. Der Knopf über dem Profil (Strg+Alt+S) hält sie weiterhin dauerhaft offen. **Knöpfe füllen sich nicht mehr** beim Überfahren, auch keine Reste mehr unter den Einstellungs-Bereichen |
 | v0.67.4 Beta | 13.12.2026 | **Licht unter dem Zeiger nur noch auf der Startseite**: die Karten auf Home leuchten weiter dort, wo die Maus ist; Projektkarten, Popover und Mitteilungen bleiben ruhig |

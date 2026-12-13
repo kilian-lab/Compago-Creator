@@ -101,7 +101,18 @@ def check(url=None, opener=_open):
         raise UpdateError(tr("Die Update-Adresse ist nicht sicher (nur https)."))
     name = os.path.basename(urlparse(setup).path)
     return {"version": version, "url": setup, "file": name, "sha256": sha, "size": int(info.get("size") or 0),
-            "notes": str(info.get("notes") or "")[:2000]}
+            "notes": _notes(info)}
+
+
+def _notes(info):
+    """v0.67.7: the update note in the language Compago is set to (German, or the old single
+    text, when the feed has none in that language)."""
+    from ..i18n import language
+    texts = info.get("notes_i18n")
+    text = texts.get(language()) if isinstance(texts, dict) else None
+    if not text and isinstance(texts, dict):
+        text = texts.get("de")
+    return str(text or info.get("notes") or "")[:2000]
 
 
 def download(release, folder=None, progress=None, opener=_open):

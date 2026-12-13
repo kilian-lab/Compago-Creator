@@ -119,8 +119,9 @@ def write_feed(setup, out=None):
     """Phase 59: latest.json next to the Setup – what the app's updater reads. Upload both files
     to the same folder of the update server (the address in compago.UPDATE_FEED)."""
     digest = hashlib.sha256(setup.read_bytes()).hexdigest()
+    from release_notes import feed_fields                    # v0.67.7: notes in all seven languages
     feed = {"version": __version__, "label": version_label(), "file": setup.name, "sha256": digest,
-            "size": setup.stat().st_size, "notes": changelog_line()}
+            "size": setup.stat().st_size, **feed_fields(fallback=changelog_line())}
     path = (out or setup.parent) / "latest.json"
     path.write_text(json.dumps(feed, ensure_ascii=False, indent=2), encoding="utf-8")
     return path

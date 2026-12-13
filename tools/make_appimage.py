@@ -128,12 +128,14 @@ def make_appimage(appdir, tool):
 def write_feed(appimage, out=None, notes=None):
     """latest-linux.json next to the AppImage – what the Linux app's updater reads
     (compago.UPDATE_FEED_LINUX). Same fields as latest.json for Windows."""
-    if notes is None:
-        from make_setup import changelog_line
-        notes = changelog_line()
+    from make_setup import changelog_line
+    from release_notes import feed_fields                    # v0.67.7: notes in all seven languages
+    fields = feed_fields(fallback=changelog_line())
+    if notes is not None:
+        fields["notes"] = notes
     digest = hashlib.sha256(Path(appimage).read_bytes()).hexdigest()
     feed = {"version": __version__, "label": version_label(), "file": Path(appimage).name, "sha256": digest,
-            "size": Path(appimage).stat().st_size, "notes": notes}
+            "size": Path(appimage).stat().st_size, **fields}
     path = Path(out or Path(appimage).parent) / FEED_NAME
     path.write_text(json.dumps(feed, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
