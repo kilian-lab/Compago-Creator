@@ -69,7 +69,8 @@ class CheckTest(unittest.TestCase):
         with self.assertRaises(updater.UpdateError):
             updater.check(FEED, opener=FakeServer(file="http://evil.example.com/x.exe"))
         with self.assertRaises(updater.UpdateError):                  # no source set up yet
-            with mock.patch.object(updater, "UPDATE_FEED", ""), mock.patch.dict(os.environ, {}, clear=False):
+            with mock.patch.object(updater, "UPDATE_FEED", ""), mock.patch.object(updater, "UPDATE_FEED_LINUX", ""), \
+                    mock.patch.dict(os.environ, {}, clear=False):          # Linux reads its own feed
                 os.environ.pop("COMPAGO_UPDATE_FEED", None)
                 updater.check()
 
