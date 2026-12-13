@@ -131,7 +131,8 @@ class LightAndShimmerTest(unittest.TestCase):
         self.assertFalse(hasattr(self.window.backdrop, "light"))    # Sam, 03.12.2026: gone
         self.assertFalse(hasattr(live, "CursorLight"))
 
-    def test_text_buttons_get_no_fill_box(self):
+    def test_text_buttons_charge_up_too(self):
+        # v0.67.2: the developer wants the hover fill on every button, text buttons included
         button = QPushButton("Passwort vergessen?", self.window)
         button.setObjectName("textButton")
         magnet = live.Magnet(button)
@@ -139,7 +140,7 @@ class LightAndShimmerTest(unittest.TestCase):
         pix = QPixmap(magnet.fill.size())
         pix.fill(QColor(0, 0, 0, 0))
         magnet.fill.render(pix, QPoint(), QRegion(), QWidget.DrawChildren)   # no window background
-        self.assertEqual(pix.toImage().pixelColor(pix.width() // 2, pix.height() // 2).alpha(), 0)
+        self.assertGreater(pix.toImage().pixelColor(pix.width() // 2, pix.height() // 2).alpha(), 0)
 
     def test_shimmer_only_on_the_innermost_card(self):
         outer = GlassFrame()
@@ -198,10 +199,13 @@ class LockScreenLifeTest(unittest.TestCase):
         self.assertFalse(self.window.is_locked())         # … then open
         self.assertEqual(self.screen.card.pos(), rest)    # ready for the next lock
 
-    def test_forgot_password_button_stays_still_and_boxless(self):
+    def test_forgot_password_button_stays_still(self):
         button = self.screen.switch_button
+        rest = button.pos()
         live.install().eventFilter(button, QEvent(QEvent.HoverEnter))
-        self.assertIsNone(button.__dict__.get("_magnet"))     # no magnet: never moves, no fill
+        self.assertIsNotNone(button.__dict__.get("_magnet"))  # v0.67.2: it charges up like all others …
+        settle()
+        self.assertEqual(button.pos(), rest)                  # … but never moves
         self.assertFalse(button.focusPolicy() & Qt.TabFocus and button.hasFocus())
 
     def test_typing_flashes_the_field(self):
