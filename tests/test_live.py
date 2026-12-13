@@ -51,7 +51,23 @@ class MagnetTest(unittest.TestCase):
         self.host.close()
         spin(20)
 
+    def test_stays_in_place_but_fills(self):
+        # v0.67.1: buttons no longer lean towards the mouse
+        magnet = live.Magnet(self.button)
+        self.button.__dict__["_magnet"] = magnet
+        magnet.enter()
+        magnet.hover(QPointF(140, 40).toPoint())
+        for _ in range(40):
+            spin(10)
+        self.assertEqual(self.button.pos(), self.rest)
+        self.assertGreater(magnet.fill.amount, 0.0)
+        magnet.leave()
+        settle()
+        self.assertEqual(magnet.fill.amount, 0.0)
+
     def test_leans_towards_the_mouse_and_springs_back(self):
+        live.MOVES = True
+        self.addCleanup(setattr, live, "MOVES", False)
         magnet = live.Magnet(self.button)
         self.button.__dict__["_magnet"] = magnet
         magnet.enter()

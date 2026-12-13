@@ -3,8 +3,9 @@
 Everything here follows docs/research/smooth-animation.md (rules 9 and 10) and runs on the
 shared frame clock of ui/motion.py; "Weniger Bewegung" turns all of it off.
 
-- Magnet       every push button leans towards the mouse (a few pixels), fills from the
-               bottom on hover, gives way on press and springs back when the mouse leaves.
+- Magnet       every push button fills from the bottom on hover and gives way on press.
+               (v0.67.1: buttons no longer lean towards the mouse; the developer found it
+               restless. MOVES = False keeps them in place.)
 - shimmer      a slow light runs around the edge of the glass card under the mouse
                (always on for the cards of the start and lock screen).
 - shake        a short "no" (wrong password, empty field).
@@ -24,6 +25,7 @@ from shiboken6 import isValid
 
 from . import motion, smooth_scroll, theme
 
+MOVES = False                # v0.67.1: buttons stay where they are (no leaning towards the mouse)
 MAGNET_SHARE = 0.22          # the button moves this share of the mouse's distance from its centre …
 MAGNET_MAX = (7.0, 4.0)      # … but at most this far (x, y) – desktop: small
 MAGNET_FOLLOW = 0.25
@@ -134,10 +136,11 @@ class Magnet(QObject):
             self.home = self.button.pos()
         motion.animate(self.fill, "fill", self.fill.amount, 1.0, FILL_MS, self.fill.set_amount)
         motion.animate(self, "spring", 0.0, 0.0, 1, lambda v: None)      # cancel a running spring
-        self._start_follow()
+        if MOVES:
+            self._start_follow()
 
     def hover(self, local):
-        if self.home is None:
+        if self.home is None or not MOVES:
             return
         center = QPointF(self.button.width() / 2, self.button.height() / 2)
         d = (QPointF(local) - self.offset) - center
