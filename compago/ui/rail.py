@@ -223,8 +223,9 @@ class _RailButton(QPushButton):
             p.drawControl(QStyle.CE_PushButtonLabel, opt)
             return
         # cross-fade the grey icon into the bright one (QIcon.Active, see _icon); the style
-        # picks the Active pixmap for a label that has focus
-        p.setOpacity(1.0 - self.hover)
+        # picks the Active pixmap for a label that has focus. The grey one stays fully opaque and the
+        # bright one goes over it: two half-transparent copies let the name and icon fade out
+        # mid-way (measured under Windows: name alpha 255 → 193, icon darker before it brightens)
         p.drawControl(QStyle.CE_PushButtonLabel, opt)
         bright = QStyleOptionButton(opt)
         bright.state |= QStyle.State_HasFocus

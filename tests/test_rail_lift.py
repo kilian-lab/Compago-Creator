@@ -122,5 +122,22 @@ class RailLiftTest(unittest.TestCase):
         self.assertEqual(self.btn.hover, 0.0)
 
 
+    def test_cross_fade_never_dims_the_name(self):
+        # the name is drawn twice while the icon brightens; it must stay fully opaque mid-way
+        # (two half-transparent copies left it at alpha ~193 under Windows: a ghostly flicker)
+        self.rail.set_expanded(True, animate=False)
+        app.processEvents()
+
+        def name_alpha(h):
+            self.btn.hover = h
+            img = self.btn.grab().toImage()
+            self.btn.hover = 0.0
+            return max(img.pixelColor(x, y).alpha() for x in range(38, 100) for y in range(10, 30))
+
+        rest = name_alpha(0.0)
+        for h in (0.25, 0.5, 0.75, 1.0):
+            self.assertGreaterEqual(name_alpha(h), rest)
+
+
 if __name__ == "__main__":
     unittest.main()
