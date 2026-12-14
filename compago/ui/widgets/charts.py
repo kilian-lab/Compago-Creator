@@ -314,6 +314,8 @@ class LineChart(_DrawIn, QWidget):
     def _layout(self):
         keys, days = self._xs()
         values = [y for _, pts in self.series for _, y in pts]
+        if self.ghost:                                      # v0.68: the comparison shares the scale
+            values = values + [v for _, v in self.ghost if v is not None]
         if self.goal is not None and values and min(values) <= self.goal <= max(values) * 1.6:
             values = values + [self.goal]
         low, high = min(values), max(values)
@@ -322,7 +324,7 @@ class LineChart(_DrawIn, QWidget):
         bottom, top, step = nice_scale(low, high)
         fm = QFontMetrics(axis_font(self))                  # room for the widest y label
         left = max(fm.horizontalAdvance(short_number(v, step)) for v in (bottom, top, top - step)) + 12
-        ghost_h = (self.height() - 30) * GHOST_SHARE if self.ghost else 0
+        ghost_h = 0     # v0.68 "Ruhe": no mirrored band under the axis any more (it ran into the dates)
         area = QRectF(left, 14, self.width() - left - 10, self.height() - 14 - 26 - ghost_h)
         return keys, days, bottom, top, step, area, ghost_h
 
@@ -398,26 +400,23 @@ class LineChart(_DrawIn, QWidget):
 
         p.save()
         p.setClipRect(QRectF(0, 0, area.left() + area.width() * self.progress + 3, self.height()))
-        if self.ghost:                                        # comparison, mirrored under the zero line
+        if self.ghost:            # v0.68 "Ruhe": the period before as a dashed grey line on the same scale
             g_keys = [k for k, _ in self.ghost]
-            g_vals = [v for _, v in self.ghost if v is not None] or [0]
-            g_low, g_span = min(g_vals), (max(g_vals) - min(g_vals)) or 1
-            base = area.bottom() + 26
             pts = []
             for i, (k, v) in enumerate(self.ghost):
                 if v is None:
                     continue
                 x = area.left() + (i / (len(g_keys) - 1) if len(g_keys) > 1 else 0.5) * area.width()
-                share = (v - g_low) / g_span                  # its own range: the shape stays readable
-                pts.append(QPointF(x, base + share * (ghost_h - 8)))
-            p.setPen(QPen(theme.ink(30), 1))
-            p.drawLine(QPointF(area.left(), base), QPointF(area.right(), base))
-            if self.ghost_label:
-                p.setPen(axis_pen())
-                p.drawText(QRectF(area.left() + 6, base + 4, 260, 16), Qt.AlignLeft, self.ghost_label)
-            p.setPen(QPen(ghost_color(), LINE_PX, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-            p.setBrush(Qt.NoBrush)
-            p.drawPath(smooth_path(pts))
+                pts.append(QPointF(x, y_of(v)))
+            if pts:
+                pen = QPen(ghost_color(), LINE_PX, Qt.CustomDashLine, Qt.FlatCap, Qt.RoundJoin)
+                pen.setDashPattern([3, 3])
+                p.setPen(pen)
+                p.setBrush(Qt.NoBrush)
+                p.drawPath(smooth_path(pts))
+                if self.ghost_label:
+                    p.setPen(axis_pen())
+                    p.drawText(QRectF(area.right() - 266, pts[-1].y() + 14, 260, 16), Qt.AlignRight, self.ghost_label)
         for n, (name, pts) in enumerate(self.series):
             color = self.color_of(n)
             pos = [QPointF(self._x(area, keys, days, x), y_of(y)) for x, y in pts]

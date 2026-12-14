@@ -3,11 +3,11 @@ kind of colors, with all the diagrams and stuff" – after a TikTok dashboard in
 
 Four widgets for the Creator view:
 - HeroCard: the week as a big accent card with a progress ring (published of planned).
-- KpiCard: four tiles with numbers that count up, a change badge and a sparkline; a tile lifts
-  under the mouse.
+- KpiCard: four tiles with numbers that count up and their change in words (v0.68: no sparkline,
+  no pill); a tile lifts under the mouse.
 - GrowthChartCard: followers or views over 30 days as an area chart that draws itself in, with
   a crosshair and the value under the mouse.
-- PostMixCard: posts per platform as a donut that sweeps round.
+- PostMixCard: posts per platform as a ranked bar list (v0.68: was a donut).
 
 Everything is painted with QPainter and moves through motion.animate, so "Bewegung reduzieren"
 switches it all off. Numbers come from the Content-Planer and Analytics.
@@ -22,7 +22,6 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QPushButton, QVB
 from ...core import platforms
 from ...storage import post_store, stats_store
 from .. import motion, theme
-from ..dot_field import vivid
 from ..glass import GlassFrame
 from ..widgets import charts
 from ..widgets.common import Card, button, label
@@ -35,12 +34,11 @@ UP_HEX, DOWN_HEX = "#3F8F5F", "#B0413E"
 
 
 def _number(value):
+    """One format for every figure on Home: the whole number with a thousands dot (160.420).
+    v0.68 "Ruhe": 160k next to 51.160 read as two different apps; short forms stay on chart axes."""
     if value is None:
         return "–"
-    value = int(round(value))
-    if abs(value) >= 100_000:
-        return f"{value / 1000:.0f}k".replace(".", ",")
-    return f"{value:,}".replace(",", ".")
+    return charts.full_number(int(round(value)))
 
 
 def _luminance(color):
@@ -163,13 +161,14 @@ class Lift(QWidget):
 
 
 def _badge(change, unit=""):
-    """'+12 %' in green, '−3' in red, nothing without a change."""
+    """'+12 %' in green, '−3' in red, nothing without a change. v0.68 "Ruhe": quiet text next to what
+    it compares to, no glowing pill."""
     if not change:
         return "", ""
-    color = UP_HEX if change > 0 else DOWN_HEX
+    color = charts.UP_HEX if change > 0 else charts.DOWN_HEX
     text = f"{'+' if change > 0 else '−'}{_number(abs(change))}{unit}"
-    return text, (f"color: {color}; background: {theme.with_alpha(color, 30).name(QColor.HexArgb)};"
-                  f" border-radius: 10px; padding: 0 8px; font-size: {theme.font_px(theme.px('caption'))}px; font-weight: 600;")
+    return text, (f"color: {color}; background: transparent; font-size: {theme.font_px(theme.px('subhead'))}px;"
+                  f" font-weight: 500;")
 
 
 class KpiTile(GlassFrame):
@@ -179,22 +178,22 @@ class KpiTile(GlassFrame):
         super().__init__()
         self.set_hoverable()
         self.setCursor(Qt.PointingHandCursor)
+        # v0.68 "Ruhe": a figure card is a label, a number and its change with what it compares to.
+        # The sparkline is gone – under "5 published" it was a wave, not data.
         box = QVBoxLayout(self)
-        box.setContentsMargins(18, 16, 18, 12)
+        box.setContentsMargins(20, 18, 20, 18)
         box.setSpacing(4)
-        top = QHBoxLayout()
-        top.addWidget(label(title, "rowMeta"))
-        top.addStretch()
-        self.badge = QLabel("")
-        self.badge.setFixedHeight(20)
-        top.addWidget(self.badge, 0, Qt.AlignVCenter)
-        box.addLayout(top)
+        box.addWidget(label(title, "rowMeta"))
         self.value = CountLabel()
         box.addWidget(self.value)
+        bottom = QHBoxLayout()
+        bottom.setSpacing(6)
+        self.badge = QLabel("")
+        bottom.addWidget(self.badge)
         self.note = label("", "dim")
-        box.addWidget(self.note)
-        self.spark = Sparkline()
-        box.addWidget(self.spark)
+        bottom.addWidget(self.note)
+        bottom.addStretch()
+        box.addLayout(bottom)
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
@@ -208,7 +207,6 @@ class KpiTile(GlassFrame):
         self.badge.setStyleSheet(style)
         self.badge.setVisible(bool(text))
         self.note.setText(note)
-        self.spark.set_values(series)
 
 
 class KpiCard(Card):
@@ -217,7 +215,6 @@ class KpiCard(Card):
     feature_requested = Signal(str)
     PARTS = (("followers", tr("Follower")), ("views", tr("Aufrufe")),
              ("published", tr("Veröffentlicht")), ("planned", tr("Geplant")))
-    WASHES = {"followers": "#64D2FF", "views": "accent", "published": "#30D158", "planned": "#FF9F0A"}
 
     def __init__(self):
         super().__init__(tr("Kennzahlen"))
@@ -229,8 +226,6 @@ class KpiCard(Card):
         self.tiles, self.lifts = {}, []
         for key, title in self.PARTS:
             tile = KpiTile(title)
-            wash = self.WASHES[key]
-            tile.set_wash(vivid(theme.ACCENT_HEX) if wash == "accent" else wash)
             tile.clicked.connect(lambda k=key: self._open(k))
             self.tiles[key] = tile
             self.lifts.append(Lift(tile))
@@ -264,15 +259,14 @@ class KpiCard(Card):
                 continue
             values = [v for _, v in series]
             change = values[-1] - values[0] if len(values) > 1 else None
-            self.tiles[key].set(values[-1], change, note=tr("letzte 30 Tage"), series=values)
+            self.tiles[key].set(values[-1], change, note=tr("in 30 Tagen") if change else tr("letzte 30 Tage"))
         published = weekly_posts(db_path, published_only=True)
-        planned = weekly_posts(db_path)
-        self.tiles["published"].set(week["published"], published[-1] - published[-2],
-                                    note=tr("diese Woche"), series=published)
+        change = published[-1] - published[-2]
+        self.tiles["published"].set(week["published"], change,
+                                    note=tr("ggü. letzter Woche") if change else tr("diese Woche"))
         overdue = week["overdue"]
         self.tiles["planned"].set(week["planned"], None,
-                                  note=tr("{n} überfällig").format(n=overdue) if overdue else tr("diese Woche"),
-                                  series=planned)
+                                  note=tr("{n} überfällig").format(n=overdue) if overdue else tr("diese Woche"))
 
 
 class HeroRing(_PlayOnShow, QWidget):
@@ -448,6 +442,7 @@ class GrowthChartCard(Card):
         self.chips = {}
         for key, text in (("followers", tr("Follower")), ("views", tr("Aufrufe"))):
             chip = button(text, "chip")
+            chip.setMinimumWidth(chip.fontMetrics().horizontalAdvance(text) + 32)   # v0.68: text no longer clipped
             chip.setCheckable(True)
             chip.clicked.connect(lambda _=False, k=key: self.show_kind(k))
             self.header.addWidget(chip)
@@ -479,53 +474,6 @@ class GrowthChartCard(Card):
             self.head.set_value(None)
 
 
-class Donut(_PlayOnShow, QWidget):
-    """Parts of a whole as a ring; sweeps round when new data arrives."""
-
-    def __init__(self):
-        super().__init__()
-        self.parts, self.sweep = [], 1.0
-        self.setFixedSize(150, 150)
-
-    def set_parts(self, parts):
-        if parts == self.parts:
-            return
-        self.parts = list(parts)
-        self._play_later_or_now(lambda: motion.animate(self, "sweep", 0.0, 1.0, DRAW_MS + 200, self._go))
-        self.update()
-
-    def _go(self, value):
-        self.sweep = value
-        self.update()
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        box = QRectF(12, 12, self.width() - 24, self.height() - 24)
-        p.setPen(QPen(theme.ink(18), 16))
-        p.drawEllipse(box)
-        total = sum(n for _, n in self.parts)
-        if total:
-            angle, gap = 90.0, 3.0 if len(self.parts) > 1 else 0.0
-            end = 90.0 - 360.0 * self.sweep
-            for color, n in self.parts:
-                span = 360.0 * n / total
-                draw = min(span - gap, angle - end - gap)
-                if draw > 0:
-                    p.setPen(QPen(QColor(color), 16, Qt.SolidLine, Qt.FlatCap))
-                    p.drawArc(box, int((angle - gap / 2) * 16), int(-draw * 16))
-                angle -= span
-        font = theme.font("title1", tabular=True, base=self.font())
-        p.setFont(font)
-        p.setPen(QColor(theme.TEXT_HEX))
-        p.drawText(self.rect().adjusted(0, -8, 0, -8), Qt.AlignCenter, str(round(total * self.sweep)))
-        font = theme.font("caption", weight_=400, base=self.font())
-        p.setFont(font)
-        p.setPen(QColor(theme.MUTED_HEX))
-        p.drawText(self.rect().adjusted(0, 26, 0, 26), Qt.AlignCenter, tr("Beiträge"))
-        p.end()
-
-
 class PostMixCard(Card):
     """Which platforms the posts go to."""
 
@@ -537,39 +485,19 @@ class PostMixCard(Card):
         go.setFixedSize(24, 24)
         go.clicked.connect(lambda: self.feature_requested.emit("planner"))
         self.header.addWidget(go)
-        row = QHBoxLayout()
-        row.setSpacing(18)
-        self.donut = Donut()
-        row.addWidget(self.donut, 0, Qt.AlignVCenter)
-        self.legend = QVBoxLayout()
-        self.legend.setSpacing(6)
-        row.addLayout(self.legend, 1)
-        self.body.addLayout(row)
+        # v0.68 "Ruhe": a ranked list instead of a three-colour ring – the order reads at once, the
+        # biggest platform leads in the accent, the rest stay grey (YouTube and Instagram were both red)
+        self.total = label("", "rowMeta")
+        self.body.addWidget(self.total)
+        self.bars = charts.RankBars(empty=tr("Noch keine Beiträge. Plane den ersten im Content-Planer."))
+        self.body.addWidget(self.bars)
         self.body.addStretch()
 
     def load(self, db_path=None):
         mix = platform_mix(db_path)
-        self.donut.set_parts([(pl.color, n) for pl, n in mix])
-        while self.legend.count():
-            item = self.legend.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
         total = sum(n for _, n in mix)
-        if not mix:
-            self.legend.addWidget(label(tr("Noch keine Beiträge. Plane den ersten im Content-Planer."), "dim", wrap=True))
-        for pl, n in mix[:6]:
-            line = QWidget()
-            box = QHBoxLayout(line)
-            box.setContentsMargins(0, 0, 0, 0)
-            box.setSpacing(8)
-            dot = QLabel()
-            dot.setFixedSize(10, 10)
-            dot.setStyleSheet(f"background: {pl.color}; border-radius: 5px;")
-            box.addWidget(dot)
-            box.addWidget(label(pl.name, "rowTitle"), 1)
-            box.addWidget(label(f"{n} · {round(100 * n / total)} %", "rowMeta"))
-            self.legend.addWidget(line)
-        self.legend.addStretch()
-
+        self.total.setText(tr("{n} Beiträge geplant und veröffentlicht").format(n=total) if total else "")
+        self.bars.set_items([(pl.name, n) for pl, n in mix[:6]],
+                            fmt=lambda n: f"{round(n)} · {round(100 * n / total)} %" if total else str(n))
 
 TYPES = {"hero": HeroCard, "kpis": KpiCard, "growth_chart": GrowthChartCard, "post_mix": PostMixCard}

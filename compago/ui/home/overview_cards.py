@@ -88,16 +88,15 @@ class ListCard(Card):
         ys = [b.geometry().center().y() for b in buttons]
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        line = QColor(color)
-        line.setAlpha(70)
+        line = theme.ink(40)
         if len(ys) > 1:
             p.setPen(QPen(line, 1.5))
             p.drawLine(QPointF(x, ys[0]), QPointF(x, ys[-1]))
         p.setPen(Qt.NoPen)
         for i, (y, b) in enumerate(zip(ys, buttons)):
-            dot = QColor(theme.WARN_HEX) if b.property("warn") else QColor(color)
-            if i:                                   # the next one is full, the later ones quieter
-                dot.setAlpha(150)
+            # v0.68 "Ruhe": a dot only says something – the next one in the accent, an overdue one in
+            # the warning colour, all later ones a quiet grey (before, every dot was orange)
+            dot = QColor(theme.WARN_HEX) if b.property("warn") else QColor(color) if i == 0 else theme.ink(90)
             p.setBrush(dot)
             p.drawEllipse(QPointF(x, y), 4.5 if i == 0 else 3.5, 4.5 if i == 0 else 3.5)
         p.end()

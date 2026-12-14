@@ -27,6 +27,7 @@ from ..storage import database, notification_store, undo
 from compago.i18n import tr
 
 HOME = "home"
+LIGHT_PAGES = False      # v0.68 "Ruhe": no colour wash over a page's cards
 
 
 class LazyPages(dict):
@@ -253,6 +254,8 @@ class AppShell(QWidget):
 
     # v0.65.1: every page has its colour, like Apple's apps (Calendar red, Notes yellow …). Its cards are
     # lit softly in it; buttons, the rail and the dot field stay Compago sage. "accent" = the sage itself.
+    # v0.68 "Ruhe": pages are no longer washed in their colour (LIGHT_PAGES off); the colours stay
+    # for the content that means them.
     PAGE_COLORS = {"ideas": "#FFD60A", "planner": "#FF9F0A", "files": "#64D2FF", "tools": "#BF5AF2",
                    "projects": "#0A84FF", "tasks": "#66D4CF", "calendar": "#FF453A", "focus": "#5E5CE6",
                    "analytics": "accent", "youtube": "#FF453A", "time": "#40C8E0", "backup": "#30D158",
@@ -260,7 +263,7 @@ class AppShell(QWidget):
 
     def _light_page(self, key, page):
         """Wash the page's outer cards (not cards inside cards) in its colour."""
-        color = self.PAGE_COLORS.get(key)
+        color = self.PAGE_COLORS.get(key) if LIGHT_PAGES else None
         if not color or getattr(page, "_lit", False):
             return
         page._lit = True

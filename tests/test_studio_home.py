@@ -117,7 +117,7 @@ class CardsTest(unittest.TestCase):
         self.assertEqual(hero.ring.value, 0.0)
         self.assertEqual(kpis.tiles["followers"].value.text(), "–")
         self.assertEqual(growth.chart.points, [])
-        self.assertEqual(mix.donut.parts, [])
+        self.assertEqual(mix.bars.items, [])
 
     def test_with_numbers(self):
         today = date.today()
@@ -137,7 +137,7 @@ class CardsTest(unittest.TestCase):
         self.assertEqual(growth.chart.points[-1][1], 1250)
         growth.show_kind("views")
         self.assertEqual(growth.chart.points[-1][1], 9000)
-        self.assertEqual(len(mix.donut.parts), 2)
+        self.assertEqual(len(mix.bars.items), 2)
 
     def test_signals(self):
         hero, kpis = studio.HeroCard(), studio.KpiCard()

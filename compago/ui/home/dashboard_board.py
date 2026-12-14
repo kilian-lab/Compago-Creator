@@ -240,15 +240,10 @@ class DashboardBoard(QWidget):
             t.set_editing(on)
 
     # --- building --------------------------------------------------------------------
-    # v0.65.1: every kind of widget is lit in the colour of what it shows (Apple's system colours,
-    # toned for the dark base): planning orange, ideas yellow, people cyan, focus indigo, tasks mint,
-    # deadlines red; growth and numbers in the accent. System cards stay plain grey glass.
-    WASHES = {"calendar": "#FF9F0A", "upcoming_posts": "#FF9F0A", "dayplan": "#FF9F0A",
-              "deadlines": "#FF453A", "ideas": "#FFD60A", "blitz": "#FFD60A", "channel": "#64D2FF",
-              "focus": "#5E5CE6", "next_up": "#5E5CE6", "tasks": "#66D4CF", "streak": "#66D4CF",
-              "week": "#66D4CF", "continue": "#66D4CF", "projects": "#64D2FF", "recent_projects": "#64D2FF",
-              "growth": "accent", "growth_chart": "accent", "creator_week": "accent", "post_mix": "#64D2FF",
-              "start": "accent", "activity": "#8E8E93", "activity_graph": "#8E8E93", "obs": "#FF453A"}
+    # v0.65.1 lit every kind of widget in its own colour. v0.68 "Ruhe" (Kilian, 14.12.2026, after the
+    # senior-designer review): the cards stay neutral, colour belongs to the content – the week card
+    # (HeroCard paints its own accent) is the one bright moment on Home.
+    WASHES = {}
 
     def _card(self, w):
         kind = w["type"]
