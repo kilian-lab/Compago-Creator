@@ -1,9 +1,11 @@
 """Left icon rail: logo, Home, one icon per registered feature, profile menu at the bottom."""
 
-from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QCursor, QIcon, QLinearGradient, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QMenu, QPushButton, QScrollArea,
-                               QSizePolicy, QSpacerItem, QVBoxLayout, QWidget)
+                               QSizePolicy, QSpacerItem, QStyle, QStyleOptionButton,
+                               QStylePainter, QVBoxLayout, QWidget)
+from shiboken6 import isValid
 
 from . import brand, motion, symbols, theme
 from .glass import paint_glass
@@ -18,6 +20,7 @@ ICON_PX = 40          # drawn at 2x for sharpness, shown at 20 px
 WIDE_WIDTH = 232      # v0.65.6: the sidebar with names (like the Finder/Mail sidebar)
 WIDE_MS = 260
 PEEK_DELAY_MS = 220   # v0.67.5: the mouse rests this long on the narrow rail before it opens
+LIFT_PX = 1.5         # v0.67.10: icon and name rise this far under the mouse (open rail only)
 
 
 def _icon(draw):
@@ -96,8 +99,70 @@ def _column_line(line, length):
 
 class _RailButton(QPushButton):
     """A rail entry. v0.67.8: the icon no longer grows under the mouse – with the rail open,
-    a bigger icon pushed the name aside and looked like a jump."""
+    a bigger icon pushed the name aside and looked like a jump.
+
+    v0.67.10: with the rail open, the icon and its name rise a little under the mouse, like the
+    lift of an Apple sidebar row. Only the drawing moves (never the layout), the background
+    stays where it is, and a press lets the row sink back."""
     base = 18.0
+
+    def __init__(self):
+        super().__init__()
+        self.lift = 0.0                          # 0 = at rest, 1 = fully raised
+
+    def _lifts(self):
+        return bool(self.property("wide")) and motion.enabled() and theme.MOTION_AMOUNT > 0
+
+    def _lift_to(self, target, ms):
+        if not self._lifts():
+            target = 0.0
+        if target == self.lift and "lift" not in self.__dict__.get("_animations", {}):
+            return
+        if ms <= 0:
+            old = self.__dict__.get("_animations", {}).pop("lift", None)
+            if old is not None and isValid(old):
+                old.stop()
+                old.deleteLater()
+            return self._set_lift(target)
+        motion.animate(self, "lift", self.lift, target, ms, self._set_lift)
+
+    def _set_lift(self, value):
+        self.lift = value
+        self.update()
+
+    def enterEvent(self, event):
+        super().enterEvent(event)
+        self._lift_to(0.0 if self.isDown() else 1.0, motion.HOVER_MS)
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self._lift_to(0.0, motion.LEAVE_MS)
+
+    def mousePressEvent(self, event):
+        super().mousePressEvent(event)
+        self._lift_to(0.0, motion.PRESS_MS)
+
+    def mouseReleaseEvent(self, event):
+        super().mouseReleaseEvent(event)
+        inside = self.rect().contains(event.position().toPoint())
+        self._lift_to(1.0 if inside else 0.0, motion.HOVER_MS)
+
+    def event(self, event):
+        if event.type() == QEvent.DynamicPropertyChange and self.lift and not self._lifts():
+            self._lift_to(0.0, 0)                 # rail closed: rest at once
+        return super().event(event)
+
+    def paintEvent(self, event):
+        if self.lift <= 0.0:
+            return super().paintEvent(event)
+        p = QStylePainter(self)
+        opt = QStyleOptionButton()
+        self.initStyleOption(opt)
+        p.drawControl(QStyle.CE_PushButtonBevel, opt)          # the background does not rise
+        opt.rect = self.style().subElementRect(QStyle.SE_PushButtonContents, opt, self)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.translate(QPointF(0.0, -LIFT_PX * self.lift))
+        p.drawControl(QStyle.CE_PushButtonLabel, opt)
 
 
 class Rail(QFrame):
