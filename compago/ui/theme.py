@@ -545,8 +545,8 @@ QPushButton#railToggle {{
 QPushButton#railToggle:hover {{
     background: rgba(255, 255, 255, 14);
 }}
-QPushButton#railButton:hover {{
-    background: rgba(255, 255, 255, 14);
+QPushButton#railButton:hover {{          /* v0.67.11: the rail paints its own soft hover capsule */
+    background: transparent;
 }}
 QPushButton#railButton:checked {{        /* the lit pill behind it is painted by the rail (it glides) */
     background: transparent;

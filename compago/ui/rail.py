@@ -20,6 +20,7 @@ ICON_PX = 40          # drawn at 2x for sharpness, shown at 20 px
 WIDE_WIDTH = 232      # v0.65.6: the sidebar with names (like the Finder/Mail sidebar)
 WIDE_MS = 260
 PEEK_DELAY_MS = 220   # v0.67.5: the mouse rests this long on the narrow rail before it opens
+HOVER_ALPHA = 20      # v0.67.11: the soft capsule under the mouse (the chosen pill is 22..52)
 LIFT_PX = 1.5         # v0.67.10: icon and name rise this far under the mouse (open rail only)
 
 
@@ -37,6 +38,16 @@ def _icon(draw):
         (getattr(draw, "filled", draw) if state == QIcon.On else draw)(p, ICON_PX, color)
         p.end()
         icon.addPixmap(pix, QIcon.Normal, state)
+        if state == QIcon.Off:                   # v0.67.11: under the mouse the grey icon brightens
+            lit = QPixmap(ICON_PX, ICON_PX)
+            lit.fill(Qt.transparent)
+            p = QPainter(lit)
+            p.setRenderHint(QPainter.Antialiasing)
+            draw(p, ICON_PX, theme.TEXT)
+            p.end()
+            icon.addPixmap(lit, QIcon.Active, QIcon.Off)
+        else:
+            icon.addPixmap(pix, QIcon.Active, QIcon.On)
     return icon
 
 
@@ -103,15 +114,27 @@ class _RailButton(QPushButton):
 
     v0.67.10: with the rail open, the icon and its name rise a little under the mouse, like the
     lift of an Apple sidebar row. Only the drawing moves (never the layout), the background
-    stays where it is, and a press lets the row sink back."""
+    stays where it is, and a press lets the row sink back.
+
+    v0.67.11 (developer: "hover feedback in der Leiste"): under the mouse a soft capsule fades
+    in behind the row and the grey icon brightens to the text colour – narrow and open rail
+    alike. Both come and go on a spring; nothing rises from below, nothing moves sideways."""
     base = 18.0
 
     def __init__(self):
         super().__init__()
         self.lift = 0.0                          # 0 = at rest, 1 = fully raised
+        self.hover = 0.0                         # 0 = at rest, 1 = fully lit
 
+    # ---- the lift (open rail only) ----
     def _lifts(self):
         return bool(self.property("wide")) and motion.enabled() and theme.MOTION_AMOUNT > 0
+
+    def _stop(self, name):
+        old = self.__dict__.get("_animations", {}).pop(name, None)
+        if old is not None and isValid(old):
+            old.stop()
+            old.deleteLater()
 
     def _lift_to(self, target, ms):
         if not self._lifts():
@@ -119,10 +142,7 @@ class _RailButton(QPushButton):
         if target == self.lift and "lift" not in self.__dict__.get("_animations", {}):
             return
         if ms <= 0:
-            old = self.__dict__.get("_animations", {}).pop("lift", None)
-            if old is not None and isValid(old):
-                old.stop()
-                old.deleteLater()
+            self._stop("lift")
             return self._set_lift(target)
         motion.animate(self, "lift", self.lift, target, ms, self._set_lift)
 
@@ -130,12 +150,27 @@ class _RailButton(QPushButton):
         self.lift = value
         self.update()
 
+    # ---- the hover light (every rail state) ----
+    def _hover_to(self, target, ms):
+        if target == self.hover and "hover" not in self.__dict__.get("_animations", {}):
+            return
+        if ms <= 0 or not motion.enabled():
+            self._stop("hover")
+            return self._set_hover(target)       # "Weniger Bewegung": lit at once, no fade
+        motion.animate(self, "hover", self.hover, target, ms, self._set_hover)
+
+    def _set_hover(self, value):
+        self.hover = max(0.0, min(1.0, value))
+        self.update()
+
     def enterEvent(self, event):
         super().enterEvent(event)
+        self._hover_to(1.0, motion.HOVER_MS)
         self._lift_to(0.0 if self.isDown() else 1.0, motion.HOVER_MS)
 
     def leaveEvent(self, event):
         super().leaveEvent(event)
+        self._hover_to(0.0, motion.LEAVE_MS)
         self._lift_to(0.0, motion.LEAVE_MS)
 
     def mousePressEvent(self, event):
@@ -146,19 +181,37 @@ class _RailButton(QPushButton):
         super().mouseReleaseEvent(event)
         inside = self.rect().contains(event.position().toPoint())
         self._lift_to(1.0 if inside else 0.0, motion.HOVER_MS)
+        if not inside:
+            self._hover_to(0.0, motion.LEAVE_MS)
+
+    def hideEvent(self, event):
+        super().hideEvent(event)
+        self._stop("hover")
+        self._set_hover(0.0)
 
     def event(self, event):
         if event.type() == QEvent.DynamicPropertyChange and self.lift and not self._lifts():
             self._lift_to(0.0, 0)                 # rail closed: rest at once
         return super().event(event)
 
+    def _capsule(self):
+        box = QRectF(self.rect()).adjusted(.5, .5, -.5, -.5)
+        r = box.height() / 2 * theme.opt("button_radius") if theme.ROUND >= 1.0 else 14
+        return box, r
+
     def paintEvent(self, event):
-        if self.lift <= 0.0:
+        if self.lift <= 0.0 and self.hover <= 0.0:
             return super().paintEvent(event)
         p = QStylePainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
         opt = QStyleOptionButton()
         self.initStyleOption(opt)
         p.drawControl(QStyle.CE_PushButtonBevel, opt)          # the background does not rise
+        if self.hover > 0.0 and not self.isChecked():          # the chosen one has its lit pill
+            box, r = self._capsule()
+            p.setPen(Qt.NoPen)
+            p.setBrush(theme.ink(round(HOVER_ALPHA * self.hover)))
+            p.drawRoundedRect(box, r, r)
         opt.rect = self.style().subElementRect(QStyle.SE_PushButtonContents, opt, self)
         # whole device pixels: Windows snaps text on a fractional offset (even 1e-9 px moved the
         # name up a full pixel at the first frame), so icon and name step together and stay sharp
@@ -166,7 +219,17 @@ class _RailButton(QPushButton):
         rise = round(LIFT_PX * self.lift * dpr) / dpr
         if rise:
             p.translate(QPointF(0.0, -rise))
+        if self.hover <= 0.0 or self.isChecked():
+            p.drawControl(QStyle.CE_PushButtonLabel, opt)
+            return
+        # cross-fade the grey icon into the bright one (QIcon.Active, see _icon); the style
+        # picks the Active pixmap for a label that has focus
+        p.setOpacity(1.0 - self.hover)
         p.drawControl(QStyle.CE_PushButtonLabel, opt)
+        bright = QStyleOptionButton(opt)
+        bright.state |= QStyle.State_HasFocus
+        p.setOpacity(self.hover)
+        p.drawControl(QStyle.CE_PushButtonLabel, bright)
 
 
 class Rail(QFrame):

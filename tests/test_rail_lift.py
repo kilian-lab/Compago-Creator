@@ -89,6 +89,38 @@ class RailLiftTest(unittest.TestCase):
         self.btn.lift = 0.0
         self.assertEqual(plain, split)
 
+    # ---- v0.67.11: hover feedback ----
+    def test_hover_lights_narrow_and_open_rail(self):
+        for wide in (False, True):
+            self.rail.set_expanded(wide, animate=False)
+            app.processEvents()
+            _enter(self.btn)
+            end = time.perf_counter() + 2
+            while self.btn.hover < 1.0 and time.perf_counter() < end:
+                app.processEvents()
+                time.sleep(0.005)
+            self.assertEqual(self.btn.hover, 1.0)
+            lit = self.btn.grab().toImage()
+            _leave(self.btn)
+            end = time.perf_counter() + 2
+            while self.btn.hover > 0.0 and time.perf_counter() < end:
+                app.processEvents()
+                time.sleep(0.005)
+            self.assertEqual(self.btn.hover, 0.0)
+            self.assertNotEqual(lit, self.btn.grab().toImage())   # something visible changed
+
+    def test_hover_icon_brightens(self):
+        from PySide6.QtGui import QIcon
+        icon = self.btn.icon()
+        normal = icon.pixmap(40, 40, QIcon.Normal, QIcon.Off).toImage()
+        active = icon.pixmap(40, 40, QIcon.Active, QIcon.Off).toImage()
+        self.assertNotEqual(normal, active)
+
+    def test_no_hover_left_after_hide(self):
+        self.btn.hover = 1.0
+        self.btn.hide()
+        self.assertEqual(self.btn.hover, 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
