@@ -1,7 +1,7 @@
 """v0.65: build the Linux download – one AppImage file, no Python and no installing needed.
 
     python tools/make_appimage.py [--appimagetool PATH]
-        -> dist/Compago-Creator-v0.65.0-beta-x86_64.AppImage
+        -> dist/Compago-Creator-x86_64.AppImage
         -> dist/latest-linux.json (what the app's updater reads on Linux)
 
 Steps:
@@ -60,7 +60,7 @@ def desktop_entry():
 
 
 def appimage_name():
-    return f"Compago-Creator-{version_tag()}-{ARCH}.AppImage"
+    return f"Compago-Creator-{ARCH}.AppImage"          # v0.67.9: same name for every version (stable link)
 
 
 def make_icon(path, size=256):

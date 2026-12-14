@@ -6,6 +6,7 @@ Git tag (`v0.62.3-beta`). The history starts with Compago Creator (v0.55.0).
 
 | Version | Datum | Was |
 |---|---|---|
+| v0.67.9 Beta | 14.12.2026 | **Einfacher herunterladen**: Setup und AppImage heißen jetzt immer gleich (`Compago-Creator-Setup.exe`, `Compago-Creator-x86_64.AppImage`), ein fester Link lädt immer die neueste Version. Ganz oben im README steht ein Download-Feld, und jeder Release-Text beginnt mit den zwei Download-Links und sagt in allen sieben Sprachen, dass nur diese eine Datei nötig ist – kein Python, kein Quellcode |
 | v0.67.8 Beta | 13.12.2026 | **Seitenleiste ruhiger**: kein schwarzer Tooltip mehr mit demselben Namen, Symbole wachsen nicht mehr unter der Maus und stehen beim Öffnen und Schließen pixelgenau still (gemessen), die über der Seite aufgeklappte Leiste ist bis zum Rand gefüllt, die Seite scheint am rechten Rand nicht mehr durch |
 | v0.67.7 Beta | 13.12.2026 | **Update-Hinweise in deiner Sprache**: was eine neue Version bringt, zeigt Compago jetzt in der eingestellten Sprache, und auf GitHub steht der Text in allen sieben Sprachen (Deutsch zuerst). Neu: `docs/release-notes/vX.Y.Z.json` je Version, `tools/release_notes.py`, `notes_i18n` in latest.json und latest-linux.json; ältere Versionen lesen weiter den deutschen Text |
 | v0.67.6 Beta | 13.12.2026 | **Seitenleiste ohne Warten und ohne Springen**: sie klappt sofort auf, sobald die Maus sie berührt. Symbole, Logo, Profil und Trennlinien bleiben beim Öffnen und Schließen exakt an ihrem Platz; die Abschnittstitel erscheinen nur, wenn die Leiste dauerhaft offen ist |

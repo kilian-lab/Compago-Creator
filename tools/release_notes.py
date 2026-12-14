@@ -42,12 +42,36 @@ def feed_fields(version=__version__, fallback=""):
     return {"notes": notes.get("de", fallback), "notes_i18n": notes}
 
 
+REPO = "https://github.com/kilian-lab/Compago-Creator"
+SETUP = "Compago-Creator-Setup.exe"
+APPIMAGE = "Compago-Creator-x86_64.AppImage"
+# v0.67.9 (developer, 14.12.2026: a friend got a headache from all the files): one line per
+# language that says which single file to take
+HOW_TO = {
+    "de": "Zum Installieren nur **{setup}** (Windows) oder **{appimage}** (Linux) laden. Python oder andere Programme brauchst du nicht. Die Dateien latest.json sind nur für automatische Updates.",
+    "en": "To install, download only **{setup}** (Windows) or **{appimage}** (Linux). You don't need Python or anything else. The latest.json files are only for automatic updates.",
+    "es": "Para instalar, descarga solo **{setup}** (Windows) o **{appimage}** (Linux). No necesitas Python ni nada más. Los archivos latest.json son solo para las actualizaciones automáticas.",
+    "fr": "Pour installer, télécharge seulement **{setup}** (Windows) ou **{appimage}** (Linux). Pas besoin de Python ni d'autre chose. Les fichiers latest.json servent uniquement aux mises à jour automatiques.",
+    "it": "Per installare scarica solo **{setup}** (Windows) o **{appimage}** (Linux). Non serve Python né altro. I file latest.json servono solo per gli aggiornamenti automatici.",
+    "pt": "Para instalar, descarrega apenas **{setup}** (Windows) ou **{appimage}** (Linux). Não precisas de Python nem de mais nada. Os ficheiros latest.json servem só para as atualizações automáticas.",
+    "tr": "Kurmak için yalnızca **{setup}** (Windows) veya **{appimage}** (Linux) dosyasını indir. Python ya da başka bir şey gerekmez. latest.json dosyaları yalnızca otomatik güncellemeler içindir.",
+}
+
+
+def download_block(version=__version__):
+    base = f"{REPO}/releases/download/v{version}-beta"
+    return (f"## ⬇ Download\n\n"
+            f"**Windows 10/11:** [{SETUP}]({base}/{SETUP})  \n"
+            f"**Linux:** [{APPIMAGE}]({base}/{APPIMAGE})")
+
+
 def github_body(version=__version__):
     notes = notes_for(version)
-    parts = []
+    parts = [download_block(version)]
     for code, name in LANGUAGES.items():                 # German first, like the app's menu
         if notes.get(code):
-            parts.append(f"### {name}\n\n{notes[code]}")
+            how = HOW_TO[code].format(setup=SETUP, appimage=APPIMAGE)
+            parts.append(f"### {name}\n\n{notes[code]}\n\n{how}")
     return "\n\n".join(parts) + "\n"
 
 

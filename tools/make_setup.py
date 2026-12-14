@@ -1,6 +1,6 @@
 """Phase 51: build the Setup – Compago installs like a browser, no Python needed.
 
-    python tools/make_setup.py      -> dist/Compago-Creator-Setup-v0.51.0-beta.exe
+    python tools/make_setup.py      -> dist/Compago-Creator-Setup.exe (v0.67.9: same name for every version)
 
 Steps:
   1. the Compago mark as Compago.ico and a version resource (build/)
@@ -105,7 +105,10 @@ def build():
     subprocess.run([iscc, f"/DAppVersion={__version__}", f"/DAppLabel={version_label()}",
                     f"/DSourceDir={packed}", f"/DOutputDir={out}", f"/DIconFile={icon}",
                     str(ROOT / "tools" / "installer.iss")], check=True, cwd=ROOT)
-    return out / f"Compago-Creator-Setup-v{__version__}-beta.exe"
+    return out / SETUP_NAME
+
+
+SETUP_NAME = "Compago-Creator-Setup.exe"     # v0.67.9: a stable download link (releases/latest/download/…)
 
 
 def changelog_line(version=__version__):

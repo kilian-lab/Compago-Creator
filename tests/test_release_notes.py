@@ -24,6 +24,8 @@ class ReleaseNotesTest(unittest.TestCase):
 
     def test_github_body_has_a_section_per_language_german_first(self):
         body = release_notes.github_body(__version__)
+        self.assertTrue(body.startswith("## ⬇ Download"))
+        self.assertIn("/releases/download/v" + __version__ + "-beta/Compago-Creator-Setup.exe", body)
         heads = [line[4:] for line in body.splitlines() if line.startswith("### ")]
         self.assertEqual(heads, list(i18n.LANGUAGES.values()))
         self.assertEqual(heads[0], "Deutsch")

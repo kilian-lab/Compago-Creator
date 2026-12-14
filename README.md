@@ -2,6 +2,17 @@
 
 ![Compago Creator – the software that grows with you](docs/social-preview.png)
 
+## ⬇ Download
+
+| | |
+|---|---|
+| **Windows 10/11** | [**Compago-Creator-Setup.exe**](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe) – download, double-click, done |
+| **Linux** | [**Compago-Creator-x86_64.AppImage**](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-x86_64.AppImage) – make it executable, double-click |
+
+That one file is all you need: no Python, no PySide, no source code. Compago then updates
+itself (*Settings → About Compago*). Windows may show a blue SmartScreen box because the Setup
+is not signed yet: click *More info → Run anyway*.
+
 *The app grows with you*
 
 **Compago Creator** is a desktop app for Windows and Linux for content creators: plan your posts, keep
@@ -9,7 +20,7 @@ ideas and projects in one place, follow your channel numbers, write titles and
 descriptions with optional AI help, and control OBS and your video editor – offline
 first, with your data on your own PC.
 
-> Status: **v0.67.8 Beta** (Windows 10/11 and Linux). The app is available in German, English,
+> Status: **v0.67.9 Beta** (Windows 10/11 and Linux). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home – the studio dashboard](docs/screenshots/home.png)
@@ -70,20 +81,20 @@ All screenshots show demo data from a temporary database.
 ## Installation
 
 ### Option 1: Setup (recommended)
-Download `Compago-Creator-Setup-v<version>-beta.exe` from the
-[Releases](https://github.com/kilian-lab/Compago-Creator/releases) page and run it. No Python needed.
+Download [`Compago-Creator-Setup.exe`](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe)
+(always the newest version) and run it. No Python needed.
 The Setup is not code-signed yet, so Windows SmartScreen may warn you: click
 *More info → Run anyway*.
 
 ### Linux: AppImage
-Download `Compago-Creator-v<version>-beta-x86_64.AppImage` from the
-[Releases](https://github.com/kilian-lab/Compago-Creator/releases) page, make it executable and start it.
+Download [`Compago-Creator-x86_64.AppImage`](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-x86_64.AppImage)
+(always the newest version), make it executable and start it.
 No installing, no Python needed. Runs on 64-bit Linux with glibc 2.35 or newer (Ubuntu 22.04+,
 Debian 12+, Fedora 36+, Linux Mint 21+, openSUSE Leap 15.6+ and their relatives), on X11 and Wayland.
 
 ```bash
-chmod +x Compago-Creator-v*-x86_64.AppImage
-./Compago-Creator-v*-x86_64.AppImage
+chmod +x Compago-Creator-x86_64.AppImage
+./Compago-Creator-x86_64.AppImage
 ```
 
 Or right-click the file → *Properties* → *Allow executing as program*, then double-click it.
@@ -92,7 +103,7 @@ AppImage file in place, so keep it in a folder you can write to (for example `~/
 On Windows-only features: the Wi-Fi name is not shown on Linux, and programs without a Linux
 version (Premiere Pro, CapCut, Office …) are simply not offered.
 
-### Option 2: From source
+### Option 2: From source (only for developers)
 Requirements: Windows 10/11 or Linux, and Python 3.12.
 
 ```powershell

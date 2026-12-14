@@ -1,4 +1,6 @@
-; Inno Setup recipe (Phase 51): Compago-Creator-Setup-v<Version>.exe – install like a browser.
+; Inno Setup recipe (Phase 51): Compago-Creator-Setup.exe – install like a browser.
+; v0.67.9: the file name has no version, so one link always gets the newest Setup:
+; https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe
 ; Built by tools/make_setup.py, which passes the version and the folders:
 ;   ISCC /DAppVersion=0.51.0 /DAppLabel="v0.51.0 Beta" /DSourceDir=... /DOutputDir=... /DIconFile=... installer.iss
 ; Installs for the current user (no admin rights) into %LOCALAPPDATA%\Programs\Compago,
@@ -23,7 +25,7 @@ DisableDirPage=auto
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#OutputDir}
-OutputBaseFilename=Compago-Creator-Setup-v{#AppVersion}-beta
+OutputBaseFilename=Compago-Creator-Setup
 SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\Compago.exe
 UninstallDisplayName={#AppName}
