@@ -8,8 +8,8 @@ is on screen and the window isn't minimized.
 import time
 from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, Qt, QTimer, Signal
+from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QStackedWidget, QWidget
 
 from ..features import FEATURES, ITEM_FEATURE, rail_features
@@ -439,6 +439,54 @@ class AppShell(QWidget):
     def showEvent(self, event):
         self.resume()
         self._place_rail()
+        if not getattr(self, "_prewarm", None):
+            self._prewarm = QTimer(self)
+            self._prewarm.setSingleShot(True)
+            self._prewarm.timeout.connect(self._prewarm_next)
+            self._prewarm.start(self.PREWARM_START_MS)
+            QGuiApplication.instance().installEventFilter(self)     # notes when the user last acted
+
+    # v0.67.13 (Kilian: "Motion-Verzögerung und Lags immer noch"): the first opening of a page
+    # built it right then – 50–250 ms before its motion could start. The pages of the sidebar are
+    # now built one by one while nobody touches the app, so a click only shows them.
+    PREWARM_START_MS, PREWARM_GAP_MS, PREWARM_QUIET_MS = 2500, 180, 900
+
+    def _prewarm_next(self):
+        if not self.isVisible():
+            return                                     # hidden (lock screen …): try on the next show
+        quiet = (time.monotonic() - getattr(self, "_last_input", 0.0)) * 1000 >= self.PREWARM_QUIET_MS
+        if motion.busy() or not quiet or QGuiApplication.mouseButtons() != Qt.NoButton:
+            self._prewarm.start(self.PREWARM_GAP_MS * 2)     # the user acts or something moves: later
+            return
+        todo = [k for k in self.rail.visible_keys()
+                if k in self.pages and k not in self.REFRESH_WHEN_NEW and self.pages.created(k) is None]
+        if not todo:
+            QGuiApplication.instance().removeEventFilter(self)
+            return
+        key = todo[0]
+        page = self.pages[key]
+        # also style, lay out and paint it once off screen: the first real show is then only a show
+        page.resize(self.views.size())
+        page.ensurePolished()
+        if page.layout() is not None:
+            page.layout().activate()
+        from PySide6.QtGui import QPixmap
+        scratch = QPixmap(page.size() * page.devicePixelRatioF())
+        scratch.setDevicePixelRatio(page.devicePixelRatioF())
+        page.render(scratch)
+        if key in self.CACHED_PAGES:
+            self._shown_stamp[key] = self._stamp()         # just filled: the first show needs no refresh
+        self._prewarm.start(self.PREWARM_GAP_MS)
+
+    _INPUT_EVENTS = (QEvent.MouseMove, QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress)
+
+    def eventFilter(self, obj, event):
+        try:
+            if event.type() in self._INPUT_EVENTS:
+                self._last_input = time.monotonic()
+        except RuntimeError:                          # never let an exception out of a Qt override
+            pass
+        return False
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

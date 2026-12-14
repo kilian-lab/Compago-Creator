@@ -33,7 +33,8 @@ GESTURE_BOUNCE = 0.15           # only at the end of a swipe or drag
 FADE_MS = 200                   # "Weniger Bewegung": a page fades in instead
 STAGGER_MS = 45                 # each further card starts this much later …
 MAX_STAGGER = 4                 # … but never more than this many steps (v0.65.4: was 55 × 6)
-HANDOVER = 0.985                # a part this far in is handed to the real page (< 0.5 px and 1.5 % left)
+HANDOVER = 0.97                 # a part this far in is handed to the real page (< 1 px left, v0.67.13)
+POINTER_HANDOVER = 0.85         # … or already this far when the pointer is on it (hover shows at once)
 RISE_PX = 24
 
 
@@ -448,7 +449,13 @@ class _Cover(QWidget):
 
     def _step(self, value):
         self.progress = value
-        arrived = {step for _, step in self.parts if self.part_progress(step) >= HANDOVER}
+        arrived = {step for _, step in self.parts if self.part_progress(step) >= HANDOVER} | self.handed
+        self._hand_over(arrived)
+        if not self.ended:
+            self.update()
+
+    def _hand_over(self, arrived):
+        """Let the real page show through where `arrived` parts are; all arrived: the cover goes."""
         if arrived != self.handed:
             self.handed = arrived
             waiting = QRegion()
@@ -459,13 +466,29 @@ class _Cover(QWidget):
                 self._end()
                 return
             self.setMask(waiting)                  # arrived parts: the real page shows through
-        self.update()
+            self.update()
+
+    def _pointer_on(self, global_pos):
+        """The pointer is on a part that has nearly arrived: hand it over now, so its hover shows."""
+        if self.fade:
+            return
+        pos = self.mapFromGlobal(global_pos)
+        for region, step in self.parts:
+            if step not in self.handed and region.contains(pos) and self.part_progress(step) >= POINTER_HANDOVER:
+                self._hand_over(self.handed | {step})
+                return
 
     def eventFilter(self, obj, event):
         try:
-            if (not self.ended and event.type() in self._INPUT and isinstance(obj, QWidget)
-                    and obj.window() is self.window()):
+            kind = event.type()                    # look at the type first: other events may come
+            if self.ended or (kind not in self._INPUT and kind != QEvent.MouseMove):   # from widgets
+                return False                                                         # being destroyed
+            if not isinstance(obj, QWidget) or obj.window() is not self.window():
+                return False
+            if kind in self._INPUT:
                 self._end()                        # the user acts: show the real page now
+            elif event.type() == QEvent.MouseMove:
+                self._pointer_on(event.globalPosition().toPoint())
         except RuntimeError:                       # never let an exception out of a Qt override
             pass
         return False

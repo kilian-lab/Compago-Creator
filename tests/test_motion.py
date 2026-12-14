@@ -277,6 +277,41 @@ class MotionTest(_Window):
         self.assertLess(time.perf_counter() - start, 0.6 / theme.MOTION_SPEED)
         self.assertFalse(motion.busy())
 
+    def test_pointer_on_a_card_hands_it_over_early(self):
+        """v0.67.13: a card under the pointer shows its real (hovered) self as soon as it is nearly there."""
+        task_store.add_task("A", self.db)
+        self.shell.show_view("time")
+        for _ in range(60):
+            QTest.qWait(30)
+            if not self.covers():
+                break
+        self.shell.show_view("home")
+        cover = self.covers()[0]
+        region, step = next((r, s) for r, s in cover.parts if s == max(s for _, s in cover.parts))
+        target = (step * motion.STAGGER_MS + 0.5 * motion.PAGE_MS) / cover.total    # about 0.95 in
+        cover._step(target)
+        self.assertNotIn(step, cover.handed)
+        cover._pointer_on(cover.mapToGlobal(region.boundingRect().center()))
+        self.assertIn(step, cover.handed)
+
+    def test_sidebar_pages_are_built_while_idle(self):
+        """v0.67.13: the first opening of a page does not build it any more."""
+        self.shell._last_input = 0.0
+        for _ in range(40):
+            self.shell._prewarm_next()
+            if all(self.shell.pages.created(k) is not None for k in self.shell.rail.visible_keys()
+                   if k in self.shell.pages and k not in self.shell.REFRESH_WHEN_NEW):
+                break
+            for _ in range(40):
+                if not motion.busy():
+                    break
+                QTest.qWait(20)
+        built = [k for k in self.shell.rail.visible_keys() if k in self.shell.pages
+                 and k not in self.shell.REFRESH_WHEN_NEW]
+        self.assertTrue(built)
+        self.assertTrue(all(self.shell.pages.created(k) is not None for k in built))
+        self.assertEqual(self.shell.current_key(), "home")             # nothing was shown
+
     def test_a_click_ends_the_glide(self):
         self.shell.show_view("tasks")
         self.assertEqual(len(self.covers()), 1)
