@@ -1,0 +1,31 @@
+name: Fehler melden / Report a bug
+description: Etwas funktioniert nicht wie erwartet. / Something does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Was ist passiert? / What happened?
+      description: Was hast du gemacht, und was hast du stattdessen erwartet? / What did you do, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Wie kann man es nachstellen? / How can it be reproduced?
+      placeholder: "1. Einstellungen öffnen\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: Compago-Version
+  - type: input
+    id: system
+    attributes:
+      label: System
+  - type: input
+    id: language
+    attributes:
+      label: App-Sprache / App language
+  - type: markdown
+    attributes:
+      value: Ein Bildschirmfoto hilft sehr – einfach hier hineinziehen. / A screenshot helps a lot – just drag it in.

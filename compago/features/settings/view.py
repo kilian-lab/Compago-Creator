@@ -661,6 +661,23 @@ class SettingsView(FeaturePage):
         for text in ABOUT_WHAT:
             what.body.addWidget(label(tr(text), "bodyText", wrap=True))
         col.addWidget(what)
+        # v0.67.14 (developer, 14.12.2026: "Bug or Idea?"): a report opens GitHub with the form chosen
+        # and version, system and language filled in – nothing personal.
+        from ...core import feedback
+        report = Card(tr("Fehler oder Idee?"))
+        report.body.setSpacing(12)
+        report.body.addWidget(label(tr("Sag uns, was hakt oder was fehlt. Es öffnet sich GitHub, Version und System "
+                                       "sind schon eingetragen."), "bodyText", wrap=True))
+        row = QHBoxLayout()
+        for kind, text in (("bug", tr("Fehler melden")), ("idea", tr("Idee vorschlagen"))):
+            btn = button(text, "ghostButton", opens_window=True)
+            btn.clicked.connect(lambda _=False, k=kind: QDesktopServices.openUrl(
+                QUrl(feedback.issue_url(k, i18n.language()))))
+            row.addWidget(btn)
+            setattr(self, f"{kind}_button", btn)
+        row.addStretch()
+        report.body.addLayout(row)
+        col.addWidget(report)
         from ...ui.update_panel import UpdatePanel        # Phase 59: update in place, no new Setup by hand
         self.update_panel = UpdatePanel(self._db)
         col.addWidget(self.update_panel)

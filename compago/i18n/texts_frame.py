@@ -441,4 +441,18 @@ TEXTS = {
     "+{n} in den letzten 30 Tagen": ("+{n} in the last 30 days", "+{n} en los últimos 30 días", "+{n} ces 30 derniers jours", "+{n} negli ultimi 30 giorni", "+{n} nos últimos 30 dias", "Son 30 günde +{n}"),
     "Beiträge geplant": ("posts planned", "publicaciones planificadas", "publications prévues", "post pianificati", "posts planejados", "gönderi planlandı"),
     "Gesamt": ("Total", "Total", "Total", "Totale", "Total", "Toplam"),
+    # v0.67.14: Fehler oder Idee? (Settings → About)
+    "Fehler oder Idee?": ("Bug or idea?", "¿Un error o una idea?", "Un bug ou une idée ?", "Un bug o un'idea?",
+                          "Um erro ou uma ideia?", "Hata mı, fikir mi?"),
+    "Sag uns, was hakt oder was fehlt. Es öffnet sich GitHub, Version und System sind schon eingetragen.": (
+        "Tell us what's broken or missing. GitHub opens with the version and system already filled in.",
+        "Cuéntanos qué falla o qué falta. Se abre GitHub con la versión y el sistema ya rellenados.",
+        "Dis-nous ce qui coince ou ce qui manque. GitHub s'ouvre avec la version et le système déjà remplis.",
+        "Dicci cosa non va o cosa manca. Si apre GitHub con versione e sistema già compilati.",
+        "Conte pra gente o que está falhando ou faltando. O GitHub abre com a versão e o sistema já preenchidos.",
+        "Neyin aksadığını ya da eksik olduğunu bize söyle. GitHub, sürüm ve sistem bilgisi dolu olarak açılır."),
+    "Fehler melden": ("Report a bug", "Informar de un error", "Signaler un bug", "Segnala un bug", "Reportar um erro",
+                      "Hata bildir"),
+    "Idee vorschlagen": ("Suggest an idea", "Proponer una idea", "Proposer une idée", "Proponi un'idea",
+                         "Sugerir uma ideia", "Fikir öner"),
 }
