@@ -51,7 +51,7 @@ h1 em { font-style: normal; color: var(--sage); }
 .note b { color: var(--muted); font-weight: 500; }
 figure { margin: 0; }
 figure img {
-  width: 100%; display: block; border-radius: 16px; border: 1px solid var(--line);
+  width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line);
   box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 6px rgba(255,255,255,.02);
 }
 ol { margin: 96px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
@@ -69,6 +69,43 @@ footer a { color: var(--dim); }
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; margin-top: 48px; gap: 40px; }
   ol { grid-template-columns: 1fr; margin-top: 56px; }
+}
+
+/* --- what Compago does (v2 of the page) --- */
+.what { margin-top: 144px; }
+.kicker { display: block; color: var(--sage); font: 600 12px/1 "Geist", sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 18px; }
+h2 { font: 600 clamp(28px, 3.6vw, 42px)/1.1 "Unbounded", sans-serif; letter-spacing: -.035em; margin: 0 0 20px; max-width: 17em; text-wrap: balance; }
+.intro { color: var(--muted); font-size: 18px; max-width: 34em; margin: 0; }
+.pillar { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; margin-top: 104px; }
+.pillar figure img { aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; }
+.pillar h3 { font: 600 26px/1.15 "Unbounded", sans-serif; letter-spacing: -.03em; margin: 0 0 22px; }
+.pillar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pillar li { position: relative; padding-left: 22px; color: var(--muted); }
+.pillar li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+.pillar .num { font: 600 13px/1 "Unbounded", sans-serif; color: var(--dim); margin-left: 10px; letter-spacing: 0; }
+.private { margin-top: 140px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 36px 40px; }
+.private .icon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(213,227,190,.1); color: var(--sage); }
+.private h3 { font: 600 22px/1.2 "Unbounded", sans-serif; letter-spacing: -.03em; margin: 0 0 8px; }
+.private p { color: var(--muted); margin: 0; max-width: 40em; }
+.how { margin-top: 140px; }
+.how ol { margin-top: 36px; }
+.again { margin-top: 140px; text-align: center; }
+.again h2 { margin: 0 auto 32px; }
+.again .get { flex-direction: row; max-width: none; justify-content: center; }
+.again .btn { text-align: left; }
+@media (min-width: 1100px) {
+  .pillar figure { margin-right: max(-300px, calc((1024px - 100vw) / 2)); }
+  .pillar.flip { grid-template-columns: 1.35fr 1fr; }
+  .pillar.flip figure { order: -1; margin-right: 0; margin-left: max(-300px, calc((1024px - 100vw) / 2)); }
+  .pillar.flip figure img { border-radius: 0 16px 16px 0; border-left: 0; border-right: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .what { margin-top: 96px; }
+  .pillar, .pillar.flip { grid-template-columns: 1fr; gap: 28px; margin-top: 72px; }
+  .private { grid-template-columns: 1fr; padding: 28px; margin-top: 88px; }
+  .how, .again { margin-top: 88px; }
+  .again .get { flex-direction: column; }
 }
 </style>
 </head>
@@ -99,14 +136,67 @@ footer a { color: var(--dim); }
       </div>
       <p class="note" data-t="note"></p>
     </section>
-    <figure><img src="assets/home.png" alt="Compago Creator"></figure>
+    <figure><img src="assets/home.webp" alt="Compago Creator" width="1440" height="1000"></figure>
   </main>
 
+  <section class="what">
+    <span class="kicker" data-t="wk"></span>
+    <h2 data-t="wh"></h2>
+    <p class="intro" data-t="wp"></p>
+  <div class="pillar">
+    <div>
+      <span class="kicker" data-t="p1k"></span>
+      <h3 data-t="p1h"></h3>
+      <ul data-t="p1"></ul>
+    </div>
+    <figure><img src="assets/create.webp" data-alt="p1k" alt="" width="1440" height="900" loading="lazy"></figure>
+  </div>
+  <div class="pillar flip">
+    <div>
+      <span class="kicker" data-t="p2k"></span>
+      <h3 data-t="p2h"></h3>
+      <ul data-t="p2"></ul>
+    </div>
+    <figure><img src="assets/organise.webp" data-alt="p2k" alt="" width="1440" height="900" loading="lazy"></figure>
+  </div>
+  <div class="pillar">
+    <div>
+      <span class="kicker" data-t="p3k"></span>
+      <h3 data-t="p3h"></h3>
+      <ul data-t="p3"></ul>
+    </div>
+    <figure><img src="assets/grow.webp" data-alt="p3k" alt="" width="1440" height="900" loading="lazy"></figure>
+  </div>
+  </section>
+
+  <section class="private">
+    <div class="icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke-linecap="round"/></svg></div>
+    <div><h3 data-t="ph"></h3><p data-t="pp"></p></div>
+  </section>
+
+  <section class="how">
+    <span class="kicker" data-t="hk"></span>
+    <h2 data-t="hh"></h2>
   <ol>
     <li data-t="s1"></li>
     <li data-t="s2"></li>
     <li data-t="s3"></li>
   </ol>
+  </section>
+
+  <section class="again">
+    <h2 data-t="ah"></h2>
+    <div class="get">
+      <a class="btn win" href="https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.2H3V5.1Zm8.4-1.2L21 2.5v8.7h-9.6V3.9ZM3 12.8h7.4V20L3 18.9v-6.1Zm8.4 0H21v8.7l-9.6-1.4v-7.3Z"/></svg>
+        <span><span data-t="win"></span><small data-t="winsub"></small></span>
+      </a>
+      <a class="btn lin" href="https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-x86_64.AppImage">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><span data-t="lin"></span><small data-t="linsub"></small></span>
+      </a>
+    </div>
+  </section>
 
   <footer>
     <span data-t="free"></span>
@@ -152,11 +242,148 @@ const T = {
     s1: "<b>İndir</b>Yeşil düğmeye bir tık.", s2: "<b>Çift tıkla</b>Kurulum her şeyi hazırlar, Başlat menüsü dahil.", s3: "<b>Başla</b>Compago güncellemelerini kendisi alır.",
     free: "Ücretsiz · Beta", notes: "Yenilikler", code: "Kaynak kod (geliştiriciler için)" },
 };
+const MORE = {
+ "de": {
+  "wk": "Was Compago macht",
+  "wh": "Von der ersten Idee bis zu den Zahlen danach.",
+  "wp": "Statt fünf Apps, Notizzetteln und Tabellen: Compago bündelt deine Arbeit als Creator in einem Programm auf deinem PC.",
+  "p1k": "Erstellen",
+  "p1h": "Jede Idee landet im Plan.",
+  "p1": "<li>Ideen festhalten, bevor sie verloren gehen.</li><li>Beiträge auf einem Board planen: Skript, Dreh, Schnitt, geplant, online.</li><li>Titel, Beschreibungen und Hashtags schreiben, auf Wunsch mit KI-Hilfe.</li>",
+  "p2k": "Organisieren",
+  "p2h": "Dein Alltag, sortiert.",
+  "p2": "<li>Projekte, Aufgaben und Kalender greifen ineinander.</li><li>Workspaces starten OBS, Schnittprogramm und Ordner mit einem Klick.</li><li>Fokus-Timer und Zeiterfassung zeigen, wohin deine Stunden gehen.</li>",
+  "p3k": "Wachsen",
+  "p3h": "Zahlen, die du verstehst.",
+  "p3": "<li>Follower, Aufrufe und Likes je Plattform im Verlauf.</li><li>Ziele setzen und sehen, wie nah du dran bist.</li><li>Die beste Zeit zum Posten, berechnet aus deinen eigenen Beiträgen.</li>",
+  "ph": "Deine Daten bleiben auf deinem PC.",
+  "pp": "Kein Konto, keine Cloud-Pflicht. Nur wenn du selbst einen Dienst wie YouTube verbindest, geht etwas dorthin.",
+  "hk": "Installieren",
+  "hh": "In drei Schritten startklar.",
+  "ah": "Bereit für dein Studio?"
+ },
+ "en": {
+  "wk": "What Compago does",
+  "wh": "From the first idea to the numbers afterwards.",
+  "wp": "Instead of five apps, sticky notes and spreadsheets: Compago brings your work as a creator into one program on your PC.",
+  "p1k": "Create",
+  "p1h": "Every idea ends up in the plan.",
+  "p1": "<li>Capture ideas before they get lost.</li><li>Plan posts on a board: script, shoot, edit, scheduled, live.</li><li>Write titles, descriptions and hashtags, with AI help if you like.</li>",
+  "p2k": "Organise",
+  "p2h": "Your day, sorted.",
+  "p2": "<li>Projects, tasks and calendar work hand in hand.</li><li>Workspaces open OBS, your video editor and folders in one click.</li><li>A focus timer and time tracking show where your hours go.</li>",
+  "p3k": "Grow",
+  "p3h": "Numbers you understand.",
+  "p3": "<li>Followers, views and likes per platform over time.</li><li>Set goals and see how close you are.</li><li>The best time to post, worked out from your own posts.</li>",
+  "ph": "Your data stays on your PC.",
+  "pp": "No account, no cloud required. Only when you connect a service like YouTube yourself does anything go there.",
+  "hk": "Install",
+  "hh": "Ready in three steps.",
+  "ah": "Ready for your studio?"
+ },
+ "es": {
+  "wk": "Qué hace Compago",
+  "wh": "De la primera idea a los números de después.",
+  "wp": "En lugar de cinco apps, notas sueltas y hojas de cálculo: Compago reúne tu trabajo como creador en un solo programa en tu PC.",
+  "p1k": "Crear",
+  "p1h": "Cada idea acaba en el plan.",
+  "p1": "<li>Apunta ideas antes de que se pierdan.</li><li>Planifica publicaciones en un tablero: guion, grabación, edición, programado, publicado.</li><li>Escribe títulos, descripciones y hashtags, con ayuda de IA si quieres.</li>",
+  "p2k": "Organizar",
+  "p2h": "Tu día, en orden.",
+  "p2": "<li>Proyectos, tareas y calendario funcionan juntos.</li><li>Los espacios de trabajo abren OBS, tu editor de vídeo y carpetas con un clic.</li><li>El temporizador de enfoque y el registro de tiempo muestran adónde van tus horas.</li>",
+  "p3k": "Crecer",
+  "p3h": "Números que entiendes.",
+  "p3": "<li>Seguidores, visualizaciones y me gusta por plataforma a lo largo del tiempo.</li><li>Fija metas y mira cuánto te falta.</li><li>La mejor hora para publicar, calculada con tus propias publicaciones.</li>",
+  "ph": "Tus datos se quedan en tu PC.",
+  "pp": "Sin cuenta y sin nube obligatoria. Solo se envía algo a un servicio como YouTube si tú mismo lo conectas.",
+  "hk": "Instalar",
+  "hh": "Listo en tres pasos.",
+  "ah": "¿Listo para tu estudio?"
+ },
+ "fr": {
+  "wk": "Ce que fait Compago",
+  "wh": "De la première idée jusqu'aux chiffres qui suivent.",
+  "wp": "Au lieu de cinq apps, de post-it et de tableurs : Compago rassemble ton travail de créateur dans un seul programme sur ton PC.",
+  "p1k": "Créer",
+  "p1h": "Chaque idée finit dans le plan.",
+  "p1": "<li>Note tes idées avant qu'elles ne se perdent.</li><li>Planifie tes publications sur un tableau : script, tournage, montage, programmé, en ligne.</li><li>Écris titres, descriptions et hashtags, avec l'aide de l'IA si tu veux.</li>",
+  "p2k": "Organiser",
+  "p2h": "Ton quotidien, bien rangé.",
+  "p2": "<li>Projets, tâches et calendrier fonctionnent ensemble.</li><li>Les espaces de travail ouvrent OBS, ton logiciel de montage et tes dossiers en un clic.</li><li>Le minuteur de concentration et le suivi du temps montrent où passent tes heures.</li>",
+  "p3k": "Grandir",
+  "p3h": "Des chiffres que tu comprends.",
+  "p3": "<li>Abonnés, vues et j'aime par plateforme dans le temps.</li><li>Fixe-toi des objectifs et vois où tu en es.</li><li>Le meilleur moment pour publier, calculé à partir de tes propres publications.</li>",
+  "ph": "Tes données restent sur ton PC.",
+  "pp": "Pas de compte, pas de cloud obligatoire. Rien ne part ailleurs, sauf vers un service comme YouTube que tu connectes toi-même.",
+  "hk": "Installer",
+  "hh": "Prêt en trois étapes.",
+  "ah": "Prêt pour ton studio ?"
+ },
+ "it": {
+  "wk": "Cosa fa Compago",
+  "wh": "Dalla prima idea ai numeri che seguono.",
+  "wp": "Invece di cinque app, foglietti e fogli di calcolo: Compago riunisce il tuo lavoro da creator in un unico programma sul tuo PC.",
+  "p1k": "Creare",
+  "p1h": "Ogni idea finisce nel piano.",
+  "p1": "<li>Annota le idee prima che vadano perse.</li><li>Pianifica i post su una bacheca: script, riprese, montaggio, programmato, online.</li><li>Scrivi titoli, descrizioni e hashtag, con l'aiuto dell'IA se vuoi.</li>",
+  "p2k": "Organizzare",
+  "p2h": "La tua giornata, in ordine.",
+  "p2": "<li>Progetti, attività e calendario lavorano insieme.</li><li>Gli spazi di lavoro aprono OBS, il tuo programma di montaggio e le cartelle con un clic.</li><li>Il timer di concentrazione e il registro del tempo mostrano dove vanno le tue ore.</li>",
+  "p3k": "Crescere",
+  "p3h": "Numeri che capisci.",
+  "p3": "<li>Follower, visualizzazioni e mi piace per piattaforma nel tempo.</li><li>Fissa obiettivi e guarda quanto ti manca.</li><li>Il momento migliore per pubblicare, calcolato dai tuoi post.</li>",
+  "ph": "I tuoi dati restano sul tuo PC.",
+  "pp": "Nessun account, nessun cloud obbligatorio. Qualcosa esce solo verso un servizio come YouTube che colleghi tu.",
+  "hk": "Installare",
+  "hh": "Pronto in tre passi.",
+  "ah": "Pronto per il tuo studio?"
+ },
+ "pt": {
+  "wk": "O que o Compago faz",
+  "wh": "Da primeira ideia aos números de depois.",
+  "wp": "Em vez de cinco apps, papelinhos e folhas de cálculo: o Compago reúne o teu trabalho de criador num só programa no teu PC.",
+  "p1k": "Criar",
+  "p1h": "Cada ideia vai parar ao plano.",
+  "p1": "<li>Guarda ideias antes que se percam.</li><li>Planeia publicações num quadro: guião, gravação, edição, agendado, publicado.</li><li>Escreve títulos, descrições e hashtags, com ajuda de IA se quiseres.</li>",
+  "p2k": "Organizar",
+  "p2h": "O teu dia, arrumado.",
+  "p2": "<li>Projetos, tarefas e calendário funcionam em conjunto.</li><li>Os espaços de trabalho abrem o OBS, o teu editor de vídeo e pastas com um clique.</li><li>O temporizador de foco e o registo de tempo mostram para onde vão as tuas horas.</li>",
+  "p3k": "Crescer",
+  "p3h": "Números que percebes.",
+  "p3": "<li>Seguidores, visualizações e gostos por plataforma ao longo do tempo.</li><li>Define metas e vê quanto falta.</li><li>A melhor hora para publicar, calculada a partir das tuas próprias publicações.</li>",
+  "ph": "Os teus dados ficam no teu PC.",
+  "pp": "Sem conta, sem nuvem obrigatória. Só vai algo para fora quando tu próprio ligas um serviço como o YouTube.",
+  "hk": "Instalar",
+  "hh": "Pronto em três passos.",
+  "ah": "Pronto para o teu estúdio?"
+ },
+ "tr": {
+  "wk": "Compago ne yapar",
+  "wh": "İlk fikirden sonraki rakamlara kadar.",
+  "wp": "Beş uygulama, not kâğıtları ve tablolar yerine: Compago, içerik üreticisi olarak yaptığın işi bilgisayarındaki tek bir programda toplar.",
+  "p1k": "Üret",
+  "p1h": "Her fikir plana girer.",
+  "p1": "<li>Fikirleri kaybolmadan not al.</li><li>Gönderileri bir panoda planla: senaryo, çekim, kurgu, planlandı, yayında.</li><li>Başlık, açıklama ve hashtag yaz, istersen yapay zekâ yardımıyla.</li>",
+  "p2k": "Düzenle",
+  "p2h": "Günün, düzenli.",
+  "p2": "<li>Projeler, görevler ve takvim birlikte çalışır.</li><li>Çalışma alanları OBS'i, video düzenleyicini ve klasörleri tek tıkla açar.</li><li>Odak sayacı ve zaman takibi saatlerinin nereye gittiğini gösterir.</li>",
+  "p3k": "Büyü",
+  "p3h": "Anladığın rakamlar.",
+  "p3": "<li>Platform başına takipçi, görüntülenme ve beğenilerin zaman içindeki seyri.</li><li>Hedef koy ve ne kadar yaklaştığını gör.</li><li>Paylaşım için en iyi zaman, kendi gönderilerinden hesaplanır.</li>",
+  "ph": "Verilerin bilgisayarında kalır.",
+  "pp": "Hesap yok, bulut zorunluluğu yok. Yalnızca YouTube gibi bir hizmeti kendin bağladığında oraya bir şey gider.",
+  "hk": "Kurulum",
+  "hh": "Üç adımda hazır.",
+  "ah": "Stüdyona hazır mısın?"
+ }
+};
+for (const k in MORE) Object.assign(T[k], MORE[k]);
 const sel = document.getElementById("lang");
 function apply(code) {
   const t = T[code] || T.en;
   document.documentElement.lang = code;
   document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t[el.dataset.t]; });
+  document.querySelectorAll("[data-alt]").forEach(el => { el.alt = t[el.dataset.alt]; });
   sel.value = code;
 }
 // link (?lang=) > the visitor's own choice last time > the browser's language > English

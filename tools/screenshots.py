@@ -127,7 +127,8 @@ def showcase(kanal, solar):
             grow = start + (end - start) * (t ** 1.4) + rnd.randint(-40, 40)
             wave = 1 + .35 * math.sin((90 - i) / 3.2) + rnd.uniform(-.12, .12)
             stats_store.record(platform, today - timedelta(days=i), db_path=DB, followers=int(grow),
-                               views=int(views * (.6 + t) * wave), likes=int(views * .06 * wave))
+                               views=int(views * (.6 + t) * wave), likes=int(views * .06 * wave),
+                               comments=int(views * .008 * wave))
     monday = today - timedelta(days=today.weekday())
     done_days = [(monday + timedelta(days=i)).isoformat() for i in range(today.weekday() + 1)]
     for n, (title, platform, fmt) in enumerate((
@@ -148,18 +149,38 @@ def showcase(kanal, solar):
             ("Solarzellen im Vergleich", "youtube", "video", "script"))):
         post_store.add_post(title, platform, fmt, status, DB, publish_date=d(7 - today.weekday() + n),
                             publish_time="18:00", project_id=kanal)
-    for week in range(1, 9):                           # earlier weeks, so the post curves have a history
-        for k in range(rnd.randint(2, 5)):
-            post_store.add_post(f"Clip {week}.{k + 1}", rnd.choice(("youtube", "tiktok", "tiktok", "instagram")),
-                                "short", "published", DB, publish_date=(monday - timedelta(days=7 * week - k)).isoformat(),
-                                views=rnd.randint(800, 12000))
+    titles = iter(("Mein Werkstatt-Setup", "Lötkolben im Test", "Solarzelle zerlegt", "Was ist Gleichstrom?",
+                   "Motor Teil 1", "Motor Teil 2", "Fail-Compilation", "5 Tools unter 20 €", "Q&A mit euch",
+                   "Spule wickeln in 60 s", "Ein Tag ohne Strom", "Licht für Videos", "Mikrofon-Vergleich",
+                   "Werkstatt-Tour", "Upcycling-Lampe", "Kabelsalat lösen", "Thumbnail-Fehler", "Schnitt-Workflow",
+                   "Kamera-Einstellungen", "Unboxing Solarpanel", "Live-Bau", "Behind the Scenes", "Projekt-Update",
+                   "Fragen aus den Kommentaren", "Mini-Motor läuft!", "Lichtsensor-Hack", "Energie sparen",
+                   "Schaltplan erklärt", "Reaktion auf Kommentare", "Mein erstes Video", "Outtakes", "Ideen-Brainstorm",
+                   "Akkus im Vergleich", "Werkzeug-Hacks", "Sommer-Projekt", "Winter-Projekt", "Challenge", "Recap"))
+    for week in range(1, 9):                           # earlier weeks: post curves and "best time" get a history
+        for k in range(4):
+            day = monday - timedelta(days=7 * week - (k * 2 % 7))
+            hour = rnd.choice((12, 15, 18, 18, 20))
+            lift = (1.7 if hour == 18 else 1) * (1.4 if day.weekday() in (3, 5) else 1)
+            post_store.add_post(next(titles, "Recap"), ("youtube", "tiktok", "instagram", "youtube")[k],
+                                ("video", "short", "carousel", "short")[k], "published", DB,
+                                publish_date=day.isoformat(), publish_time=f"{hour}:00",
+                                views=int(rnd.randint(2500, 6000) * lift), project_id=kanal)
+    for title, platform, fmt in (("Solar-Boot: erste Skizze", "youtube", "video"), ("Duett mit Studio Nord", "tiktok", "short"),
+                                 ("Karussell: 5 Lötfehler", "instagram", "carousel")):
+        post_store.add_post(title, platform, fmt, "idea", DB, project_id=kanal)
+    for platform, goal in (("youtube", 15000), ("tiktok", 35000), ("instagram", 12000)):
+        stats_store.save_profile(platform, "@alexbaut", goal, DB)
     for title, cat, prio in (("Solar-Boot für den Teich", "Video", 3), ("Mini-Doku: Ein Tag in der Werkstatt", "Video", 2),
                              ("Kooperation mit Studio Nord", "Partner", 2), ("Short: Fehler, die ich gemacht habe", "Short", 1),
                              ("Livestream: Zuschauer bauen mit", "Live", 1), ("Merch: Sticker-Set", "Shop", 0)):
         content_store.add_idea(DB, title=title, category=cat, priority=prio)
     for title, day, start, end in (("Schnitt Folge 3", 0, "09:00", "11:30"), ("Call mit Lena", 0, "14:00", "14:30"),
                                    ("Thumbnail-Shooting", 0, "16:00", "17:00"), ("Materiallieferung", 2, "11:00", None),
-                                   ("Livestream", 3, "19:00", "20:30"), ("Werkstatt aufräumen", 4, "10:00", "12:00")):
+                                   ("Livestream", 3, "19:00", "20:30"), ("Werkstatt aufräumen", 4, "10:00", "12:00"),
+                                   ("Kooperation Studio Nord", 8, "15:00", "16:00"), ("Dreh Folge 4", 9, "10:00", "14:00"),
+                                   ("Schnitt Folge 4", 11, "09:00", "12:00"), ("Creator-Treffen Köln", 15, "18:00", "22:00"),
+                                   ("Jahresrückblick drehen", 16, "11:00", "15:00")):
         event_store.add_event(title, d(day), DB, start_time=start, end_time=end, project_id=kanal)
     for text in ("Intro schneiden", "Musik lizenzieren", "Shorts-Briefing an Lena", "Licht testen",
                  "Kommentare beantworten", "Hashtags recherchieren", "Rohmaterial sichern"):
