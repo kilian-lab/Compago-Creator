@@ -160,8 +160,12 @@ class _RailButton(QPushButton):
         self.initStyleOption(opt)
         p.drawControl(QStyle.CE_PushButtonBevel, opt)          # the background does not rise
         opt.rect = self.style().subElementRect(QStyle.SE_PushButtonContents, opt, self)
-        p.setRenderHint(QPainter.SmoothPixmapTransform)
-        p.translate(QPointF(0.0, -LIFT_PX * self.lift))
+        # whole device pixels: Windows snaps text on a fractional offset (even 1e-9 px moved the
+        # name up a full pixel at the first frame), so icon and name step together and stay sharp
+        dpr = self.devicePixelRatioF() or 1.0
+        rise = round(LIFT_PX * self.lift * dpr) / dpr
+        if rise:
+            p.translate(QPointF(0.0, -rise))
         p.drawControl(QStyle.CE_PushButtonLabel, opt)
 
 
