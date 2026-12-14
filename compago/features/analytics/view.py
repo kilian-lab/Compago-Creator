@@ -120,8 +120,6 @@ class GoalRing(QWidget):
             p.end()
             return
         if self.shown > 0.003:
-            p.setPen(QPen(theme.with_alpha(self.color, 50), 20, Qt.SolidLine, Qt.RoundCap))
-            p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
             p.setPen(QPen(self.color, 12, Qt.SolidLine, Qt.RoundCap))
             p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
         font = theme.font("large_title", tabular=True, base=font)          # a number that counts: tnum
@@ -348,7 +346,7 @@ class AnalyticsView(FeaturePage):
         else:
             self.goal_label.setText("")
         goal_of = (stats_store.profiles(self._db).get(pid) or {}).get("goal")
-        self.goal_ring.set_goal(latest, goal_of, plat.color)
+        self.goal_ring.set_goal(latest, goal_of)    # v0.68 "Ruhe": the accent, the platform colour stays in the chart
         bars = []
         for other in stats_store.platforms_with_numbers(self._db):
             value = stats_store.summary(other, self._db)[self.shown][0]
