@@ -153,9 +153,17 @@ function apply(code) {
   document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t[el.dataset.t]; });
   sel.value = code;
 }
-const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "en").slice(0, 2);
+// link (?lang=) > the visitor's own choice last time > the browser's language > English
+let kept = null;
+try { kept = localStorage.getItem("compago-lang"); } catch (e) {}
+const browser = (navigator.languages || [navigator.language || "en"]).map(l => l.slice(0, 2)).find(l => T[l]);
+const wanted = new URLSearchParams(location.search).get("lang") || kept || browser;
 apply(T[wanted] ? wanted : "en");
-sel.addEventListener("change", () => { apply(sel.value); history.replaceState(null, "", "?lang=" + sel.value); });
+sel.addEventListener("change", () => {
+  apply(sel.value);
+  try { localStorage.setItem("compago-lang", sel.value); } catch (e) {}
+  history.replaceState(null, "", "?lang=" + sel.value);
+});
 </script>
 </body>
 </html>
