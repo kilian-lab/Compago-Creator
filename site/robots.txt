@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kilian-lab.github.io/Compago-Creator/sitemap.xml
