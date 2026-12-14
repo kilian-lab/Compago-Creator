@@ -608,7 +608,7 @@ class ProjectsView(FeaturePage):
         if self.stack.currentWidget() is self.workspace and self.workspace.project_id:
             self.workspace.refresh()
         self._fill_grid()
-        self._update_info()
+        self._update_count()
 
     def open_item(self, project_id):
         self.workspace.load(project_id)
@@ -641,7 +641,9 @@ class ProjectsView(FeaturePage):
 
     def _fill_grid(self):
         while self.grid.count():
-            self.grid.takeAt(0).widget().deleteLater()
+            old = self.grid.takeAt(0).widget()
+            old.hide()                      # v0.67.11: until it is deleted it would still be painted
+            old.deleteLater()
         self.cards = {}
         projects = self._projects()
         if not projects:
@@ -655,9 +657,13 @@ class ProjectsView(FeaturePage):
             self.grid.addWidget(card, n // COLUMNS, n % COLUMNS)
             self.cards[p["id"]] = card
 
-    def _update_info(self):
+    def _update_count(self):
         n = len(project_store.list_projects(self._db))
         self.info_label.setText(tr("1 aktives Projekt") if n == 1 else tr("{n} aktive Projekte", n=n))
+
+    def _update_info(self):
+        """A project changed in the workspace: the count, and the cards if they are on screen."""
+        self._update_count()
         if self.stack.currentWidget() is self.overview:
             self._fill_grid()
 

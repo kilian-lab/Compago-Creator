@@ -72,14 +72,21 @@ def _row(r):
     return dict(r, done=bool(r["done"]), archived=bool(r["archived"]))
 
 
-def list_tasks(db_path=None, project_id=None, include_archived=False):
-    """Open tasks first, then done ones; each group oldest first."""
+def list_tasks(db_path=None, project_id=None, include_archived=False, due_from=None, due_to=None):
+    """Open tasks first, then done ones; each group oldest first.
+    due_from/due_to (ISO dates): only tasks due in that range (the calendar, v0.67.11)."""
     sql, args, where = _SELECT, [], []
     if not include_archived:
         where.append("t.archived = 0")
     if project_id is not None:
         where.append("t.project_id = ?")
         args.append(project_id)
+    if due_from is not None:
+        where.append("t.due_date >= ?")
+        args.append(due_from)
+    if due_to is not None:
+        where.append("t.due_date <= ?")
+        args.append(due_to)
     if where:
         sql += " WHERE " + " AND ".join(where)
     with closing(connect(db_path)) as conn:

@@ -308,7 +308,7 @@ class AppShell(QWidget):
         if backdrop is not None:
             # Phase 33: the scene drifts on every page – a little smoother on Home, which has
             # less on it than a full task list (each drift step repaints every glass panel).
-            backdrop.set_fps(theme.BACKDROP_FPS_HOME if key == HOME else theme.BACKDROP_FPS)
+            backdrop.set_fps(theme.BACKDROP_FPS_HOME if key == HOME else theme.BACKDROP_FPS, key)
             backdrop.set_animated(True)
         if key in self.LIVE_VIEWS and self.isVisible():
             self.resume()

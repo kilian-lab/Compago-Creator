@@ -36,6 +36,12 @@ _PATHS = [
 ]
 WALLPAPER_SHADE = 120   # extra darkness of glass over a picture (0..255)
 PULSE_DURATION = 1.2   # seconds
+# v0.67.11: a drift step (one full window repaint) that costs more than DRIFT_SMOOTH_MS slows the
+# drift down so it takes at most DRIFT_SHARE of the time; above DRIFT_STILL_MS (two 60 Hz frames)
+# the scene stands still on that page. Measured per page, again after a resize.
+DRIFT_SMOOTH_MS = 16
+DRIFT_STILL_MS = 33
+DRIFT_SHARE = 0.12
 
 
 DEEP = QImage.Format_RGBA64_Premultiplied      # 16 bits per channel while scaling up
@@ -145,6 +151,13 @@ class Backdrop(QWidget):
         self._timer = QTimer(self)
         self._timer.setInterval(int(1000 / theme.BACKDROP_FPS))
         self._timer.timeout.connect(self._tick)
+        # v0.67.11: every drift step repaints the whole window. Where that costs more than a
+        # frame (a full page on a slow PC or a big screen) the drift slows down, and where it
+        # costs more than two frames it stands still – the scene looks the same, nothing stutters.
+        self._fps = theme.BACKDROP_FPS
+        self._scene_key = None           # which page is on top (its measured cost is kept)
+        self._costs = []                 # ms of the last drift steps on this page
+        self._verdicts = {}              # page -> None (drifts as asked), ms interval, or "still"
 
     # --- public ------------------------------------------------------------------
     def pulse(self):
@@ -156,9 +169,38 @@ class Backdrop(QWidget):
         self._animated = on
         self._sync_timer()
 
-    def set_fps(self, fps):
-        """Drift steps per second (start/lock screen faster than pages with work on them)."""
-        self._timer.setInterval(max(1, int(1000 / max(1, fps))))
+    def set_fps(self, fps, scene=None):
+        """Drift steps per second (start/lock screen faster than pages with work on them).
+        `scene` names what is on top (a page key), so its measured cost is remembered."""
+        self._fps, self._scene_key, self._costs = fps, scene, []
+        verdict = self._verdicts.get(scene)
+        interval = max(1, int(1000 / max(1, fps)))
+        if isinstance(verdict, int):
+            interval = max(interval, verdict)
+        self._timer.setInterval(interval)
+        self._sync_timer()
+
+    def drift_verdict(self):
+        """None (drifts at the asked speed), a slower interval in ms, or "still"."""
+        return self._verdicts.get(self._scene_key)
+
+    def _measured(self, ms):
+        """Cost of one drift step (a full window repaint). Three in a row decide."""
+        if self._scene_key in self._verdicts:
+            return
+        self._costs.append(ms)
+        if len(self._costs) < 3:
+            return
+        cost = sorted(self._costs)[1]                       # the middle one: one hiccup is no verdict
+        if cost > DRIFT_STILL_MS:
+            self._verdicts[self._scene_key] = "still"
+            self._sync_timer()
+        elif cost > DRIFT_SMOOTH_MS:
+            interval = int(cost / DRIFT_SHARE)              # the drift takes at most this share of the time
+            self._verdicts[self._scene_key] = interval
+            self._timer.setInterval(max(self._timer.interval(), interval))
+        else:
+            self._verdicts[self._scene_key] = None
 
     def pause(self):
         self._paused = True
@@ -174,6 +216,7 @@ class Backdrop(QWidget):
         self._sharp = self._soft = None
         self._dots = None
         self._still = None
+        self._verdicts, self._costs = {}, []     # other colours/blur: measure again
         clear_surfaces()
         self._sync_timer()
         self.update()
@@ -217,8 +260,10 @@ class Backdrop(QWidget):
 
     # --- animation -----------------------------------------------------------------
     def _sync_timer(self):
+        still = self._verdicts.get(self._scene_key) == "still"
         run = self.isVisible() and not self._paused and self._app_active and \
-            ((self._animated and theme.BACKDROP_ANIMATED and self._wallpaper() is None) or self._pulse_start)
+            ((self._animated and not still and theme.BACKDROP_ANIMATED and self._wallpaper() is None)
+             or self._pulse_start)
         if run and not self._timer.isActive():
             self._last = time.monotonic()
             self._timer.start()
@@ -248,7 +293,12 @@ class Backdrop(QWidget):
         self._last = now
         self._t += dt * (1.0 + 3.0 * self._pulse_strength())
         self._frame += 1
-        self.update()                            # repaints the scene and the glass on top
+        if not self.isVisible() or self._pulse_start is not None:
+            self.update()
+            return
+        start = time.perf_counter()
+        self.repaint()                           # the scene and the glass on top, measured
+        self._measured((time.perf_counter() - start) * 1000)
 
     # --- painting --------------------------------------------------------------------
     def _paint_scene(self, p, w, h):
@@ -395,6 +445,9 @@ class Backdrop(QWidget):
 
     def resizeEvent(self, event):
         self._frame += 1                         # new size -> new blurred frame
+        if self._verdicts:                       # bigger or smaller: every page costs differently
+            self._verdicts, self._costs = {}, []
+            self.set_fps(self._fps, self._scene_key)
         super().resizeEvent(event)
 
 

@@ -181,7 +181,9 @@ class HomeView(QWidget):
 
     def refresh(self):
         while self.grid.count():
-            self.grid.takeAt(0).widget().deleteLater()
+            old = self.grid.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
         self.cards = {}
         spaces = workspace_store.list_workspaces(self._db)
         for n, ws in enumerate(spaces):

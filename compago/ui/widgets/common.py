@@ -130,6 +130,7 @@ def clear_list(layout):
     while layout.count() > 1:
         item = layout.takeAt(0)
         if item.widget():
+            item.widget().hide()        # v0.67.11: not painted once more before it is deleted
             item.widget().deleteLater()
 
 

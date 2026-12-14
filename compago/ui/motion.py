@@ -22,7 +22,7 @@ import math
 import re
 import time
 
-from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QEasingCurve, QEvent, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPen, QPixmap, QRegion
 from shiboken6 import isValid
 from PySide6.QtWidgets import QWidget
@@ -610,6 +610,10 @@ def reveal(widget):
         old._end()
     if widget.layout() is not None:
         widget.layout().activate()
+    # v0.67.11: a page shown for the first time still has its inner layouts (scroll areas, grids)
+    # waiting in the event queue. Without them every card sits at 0,0 and the picture below
+    # paints all of them on top of each other – 150 project cards took 0.2 s. Settle them first.
+    QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest)
     return _Cover(widget, backdrop, fade=fade)
 
 

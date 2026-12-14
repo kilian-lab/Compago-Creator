@@ -8,14 +8,15 @@
 
 from datetime import date
 
-from PySide6.QtCore import QMimeData, QTime, Qt, Signal
-from PySide6.QtGui import QDrag
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout,
-                               QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPlainTextEdit,
-                               QScrollArea, QSizePolicy, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
+from PySide6.QtCore import QEvent, QMimeData, QRect, QRectF, QSize, QTime, Qt
+from PySide6.QtGui import QColor, QDrag, QFont, QFontMetrics, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QGridLayout,
+                               QHBoxLayout, QLineEdit, QMessageBox, QPlainTextEdit,
+                               QScrollArea, QSizePolicy, QTimeEdit, QToolTip, QVBoxLayout, QWidget)
 
 from ...core import calendar as cal
 from ...storage import event_store, project_store, task_store
+from ...ui import theme
 from ...ui.glass import GlassFrame
 from ...ui.widgets.common import FeaturePage, button, label
 from ...ui.widgets.forms import DateField, FormDialog, project_combo
@@ -117,85 +118,254 @@ class EventDialog(FormDialog):
             self.done(2)
 
 
-class EntryLabel(QLabel):
-    """One entry in a cell; click opens it, drag moves it (events and tasks)."""
-
-    def __init__(self, entry, view):
-        super().__init__(cal.label(entry))
-        self.entry, self.view = entry, view
-        self.setObjectName("calEntry")
-        self.setProperty("kind", entry["kind"])
-        self.setProperty("done", entry["done"])
-        self.setCursor(Qt.PointingHandCursor)
-        self.setToolTip(cal.label(entry) + (tr("\nZiehen: auf einen anderen Tag verschieben")
-                                            if entry["kind"] in ("event", "task") else ""))
-        self._press = None
-        # narrow windows: the cell decides the width, a long entry ends in "…" (full text in the tooltip)
-        self._full = cal.label(entry)
-        self.setMinimumWidth(1)
-        self.setSizePolicy(QSizePolicy.Ignored, self.sizePolicy().verticalPolicy())
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        room = self.contentsRect().width()
-        shown = self.fontMetrics().elidedText(self._full, Qt.ElideRight, room) if room > 0 else self._full
-        if shown != self.text():
-            self.setText(shown)
-
-    def mousePressEvent(self, event):
-        self._press = event.position().toPoint()
-
-    def mouseMoveEvent(self, event):
-        if self._press is None or self.entry["kind"] not in ("event", "task"):
-            return
-        if (event.position().toPoint() - self._press).manhattanLength() < 8:
-            return
-        drag = QDrag(self)
-        mime = QMimeData()
-        mime.setData(MIME, f"{self.entry['kind']}:{self.entry['id']}".encode())
-        drag.setMimeData(mime)
-        drag.setPixmap(self.grab())
-        self._press = None
-        drag.exec(Qt.MoveAction)
-
-    def mouseReleaseEvent(self, event):
-        if self._press is not None:
-            self.view.open_entry(self.entry)
-        self._press = None
+def _rgba(text):
+    """"rgba(r, g, b, a)" or "#RRGGBB" from the theme as a QColor."""
+    text = text.strip()
+    if text.startswith("rgba"):
+        r, g, b, a = (int(float(v)) for v in text[text.index("(") + 1:text.index(")")].split(","))
+        return QColor(r, g, b, a)
+    return QColor(text)
 
 
-class DayCell(QFrame):
+_shapes = {}
+
+
+def _rounded(w, h, dpr, radius, fill, line=None):
+    """A rounded rectangle as a picture, shared by every cell of the same size: antialiased
+    round corners are the slow part of drawing a cell, and a month has 42 equal ones."""
+    key = (w, h, dpr, radius, fill, line.rgba() if line is not None else None)
+    pix = _shapes.get(key)
+    if pix is None:
+        if len(_shapes) > 256:
+            _shapes.clear()
+        pix = QPixmap(QSize(max(1, round(w * dpr)), max(1, round(h * dpr))))
+        pix.setDevicePixelRatio(dpr)
+        pix.fill(Qt.transparent)
+        p = QPainter(pix)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(line, 1) if line is not None else Qt.NoPen)
+        p.setBrush(QColor(255, 255, 255, fill) if fill else Qt.NoBrush)
+        inset = 0.5 if line is not None else 0.0
+        p.drawRoundedRect(QRectF(0, 0, w, h).adjusted(inset, inset, -inset, -inset), radius, radius)
+        p.end()
+        _shapes[key] = pix
+    return pix
+
+
+class DayCell(QWidget):
+    """One day: number, entries and "+ n weitere", all painted in one go.
+
+    v0.67.11: a cell used to be a styled QFrame with a QLabel per entry – 42 frames and up to
+    170 labels in the month view. Every drift step of the backdrop repaints the page under it,
+    and the style sheet made that the most expensive repaint in the app (21 ms at 1600 × 1000,
+    a visible hitch 8 times a second). Painted here it looks the same and costs a fraction.
+    Click an entry: open it. Drag it: move it to another day. Double-click: new appointment."""
+
+    PAD_X, PAD_Y, GAP = 9, 7, 2                # the old frame's 1 px border + its 8/6 px margins
+    HEAD = 24
+
     def __init__(self, day, view, in_month=True, tall=False):
         super().__init__()
-        self.day, self.view = day, view
+        self.day, self.view, self.tall = day, view, tall
         self.setObjectName("dayCell")
         self.setProperty("today", day == date.today())
         self.setProperty("other", not in_month)
+        self.setProperty("selected", False)
         self.setAcceptDrops(True)
-        col = QVBoxLayout(self)
-        col.setContentsMargins(8, 6, 8, 6)
-        col.setSpacing(2)
-        head = label(f"{cal.WEEKDAYS[day.weekday()][:2]} {day.day}." if tall else str(day.day), "dayNumber")
-        if day == date.today() and not tall:          # v0.65.3: today's number in a red circle, like Apple
-            head.setProperty("today", True)
-            head.setFixedSize(24, 24)
-            head.setAlignment(Qt.AlignCenter)
-        col.addWidget(head)
-        entries = view.entries.get(day, [])
-        limit = len(entries) if tall else MAX_IN_CELL
-        for entry in entries[:limit]:
-            col.addWidget(EntryLabel(entry, view))
-        if len(entries) > limit:
-            more = label(tr("+ {n} weitere", n=len(entries) - limit), "dim")
-            col.addWidget(more)
-        col.addStretch()
+        self.setMouseTracking(True)
+        self.setAttribute(Qt.WA_Hover)
+        self.empty_text = None                    # day view without entries: a short hint
+        self.entries = view.entries.get(day, [])
+        self.limit = len(self.entries) if tall else MAX_IN_CELL
+        self._hover = None                        # index of the entry under the mouse
+        self._press = None                        # (index, point) of a press on an entry
+        self._boxes = []                          # (QRect, index) of the entries painted last
+        self._fonts()
+        self.setMinimumSize(1, 1)
+        self.setSizePolicy(QSizePolicy.Ignored if not tall else QSizePolicy.Preferred, QSizePolicy.Preferred)
         self.setToolTip(tr("Doppelklick: neuer Termin"))
+
+    # --- geometry ----------------------------------------------------------------------
+    def _fonts(self):
+        base = QFont(self.font())
+        self.f_entry = QFont(base)
+        self.f_entry.setPixelSize(theme.px("subhead"))
+        self.f_head = QFont(self.f_entry)
+        self.f_head.setWeight(QFont.DemiBold)
+        self.f_today = QFont(self.f_entry)
+        self.f_today.setWeight(QFont.Bold)
+        self.f_more = QFont(base)
+        self.f_more.setPixelSize(theme.px("callout"))
+        self.row_h = QFontMetrics(self.f_entry).height() + 4          # 2 px padding above and below
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.FontChange:
+            self._fonts()
+            self._picture_key = None
+            self.updateGeometry()
+        super().changeEvent(event)
+
+    def _head_height(self):
+        if self.day == date.today() and not self.tall:
+            return self.HEAD
+        return QFontMetrics(self.f_head).height()
+
+    def _layout(self):
+        """Where everything goes: [(QRect, index or None for "+ n weitere")], head rect."""
+        x, w = self.PAD_X, max(1, self.width() - 2 * self.PAD_X)
+        y = self.PAD_Y + self._head_height() + self.GAP
+        rows = []
+        if self.empty_text:
+            rows.append((QRect(x, y, w, QFontMetrics(self.f_more).height()), "empty"))
+            y += rows[-1][0].height() + self.GAP
+        for i in range(min(self.limit, len(self.entries))):
+            rows.append((QRect(x, y, w, self.row_h), i))
+            y += self.row_h + self.GAP
+        if len(self.entries) > self.limit:
+            rows.append((QRect(x, y, w, QFontMetrics(self.f_more).height()), "more"))
+        return rows
+
+    def sizeHint(self):
+        rows = self._layout()
+        bottom = rows[-1][0].bottom() + 1 if rows else self.PAD_Y + self._head_height()
+        return QSize(120, bottom + self.PAD_Y)
+
+    def minimumSizeHint(self):
+        if self.tall:                              # week/day: tall enough for every entry (it scrolls)
+            return QSize(1, self.sizeHint().height())
+        return QSize(1, self.PAD_Y * 2 + self._head_height())
+
+    def _entry_at(self, point):
+        for rect, index in self._layout():
+            if isinstance(index, int) and rect.contains(point) and rect.bottom() < self.height() - 2:
+                return index
+        return None
+
+    # --- painting ----------------------------------------------------------------------
+    def set_selected(self, on):
+        if self.property("selected") != on:
+            self.setProperty("selected", on)
+            self.update()
+
+    def paintEvent(self, event):
+        # The drift of the backdrop repaints the cell 8 times a second while nothing in it
+        # changes: its picture is made once (and again after a hover, a selection or a resize).
+        dpr = self.devicePixelRatioF()
+        key = (self.width(), self.height(), dpr, self._hover, self.property("selected"), self.empty_text)
+        if getattr(self, "_picture_key", None) != key:
+            picture = QPixmap(QSize(max(1, round(self.width() * dpr)), max(1, round(self.height() * dpr))))
+            picture.setDevicePixelRatio(dpr)
+            picture.fill(Qt.transparent)
+            painter = QPainter(picture)
+            self._paint(painter)
+            painter.end()
+            self._picture, self._picture_key = picture, key
+        QPainter(self).drawPixmap(0, 0, self._picture)
+
+    def _paint(self, p):
+        p.setRenderHint(QPainter.Antialiasing)
+        fill = 8
+        if self.property("other"):
+            fill = 0
+        if self.property("today"):
+            fill = 14
+        if self.property("selected"):
+            fill = 22
+        dpr = p.device().devicePixelRatioF()
+        p.drawPixmap(0, 0, _rounded(self.width(), self.height(), dpr, 12, fill, _rgba(theme.GLASS_DIVIDER)))
+
+        head = f"{cal.WEEKDAYS[self.day.weekday()][:2]} {self.day.day}." if self.tall else str(self.day.day)
+        if self.day == date.today() and not self.tall:         # Apple Calendar's red circle
+            circle = QRectF(self.PAD_X, self.PAD_Y, self.HEAD, self.HEAD)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#FF453A"))
+            p.drawEllipse(circle)
+            p.setFont(self.f_today)
+            p.setPen(QColor("#FFFFFF"))
+            p.drawText(circle, Qt.AlignCenter, head)
+        else:
+            p.setFont(self.f_head)
+            p.setPen(QColor(theme.MUTED_HEX))
+            p.drawText(QRect(self.PAD_X, self.PAD_Y, self.width() - 2 * self.PAD_X, self._head_height()),
+                       Qt.AlignLeft | Qt.AlignVCenter, head)
+
+        for rect, index in self._layout():
+            if rect.top() >= self.height() - self.PAD_Y:
+                break
+            if index in ("more", "empty"):
+                p.setFont(self.f_more)
+                p.setPen(QColor(theme.DIM_HEX))
+                text = (tr("+ {n} weitere", n=len(self.entries) - self.limit) if index == "more"
+                        else self.empty_text)
+                p.drawText(rect, Qt.AlignLeft | Qt.AlignVCenter,
+                           QFontMetrics(self.f_more).elidedText(text, Qt.ElideRight, rect.width()))
+                continue
+            entry = self.entries[index]
+            bg = 34 if index == self._hover else (0 if entry["kind"] == "task" else 16)
+            if bg:
+                p.drawPixmap(rect.topLeft(), _rounded(rect.width(), rect.height(), dpr, 6, bg))
+            color = theme.DIM_HEX if entry["done"] else ("#B8C4FF" if entry["kind"] == "project" else theme.TEXT_HEX)
+            p.setFont(self.f_entry)
+            p.setPen(QColor(color))
+            room = rect.adjusted(6 + QFontMetrics(self.f_entry).horizontalAdvance("x") // 2, 0, -6, 0)
+            p.drawText(room, Qt.AlignLeft | Qt.AlignVCenter,
+                       QFontMetrics(self.f_entry).elidedText(cal.label(entry), Qt.ElideRight, room.width()))
+
+    # --- mouse -------------------------------------------------------------------------
+    def event(self, event):
+        if event.type() == QEvent.ToolTip:
+            index = self._entry_at(event.pos())
+            if index is not None:
+                entry = self.entries[index]
+                QToolTip.showText(event.globalPos(), cal.label(entry) + (
+                    tr("\nZiehen: auf einen anderen Tag verschieben") if entry["kind"] in ("event", "task") else ""),
+                    self)
+                return True
+        elif event.type() == QEvent.HoverLeave:
+            self._set_hover(None)
+        return super().event(event)
+
+    def _set_hover(self, index):
+        if index != self._hover:
+            self._hover = index
+            self.setCursor(Qt.PointingHandCursor if index is not None else Qt.ArrowCursor)
+            self.update()
 
     def mouseDoubleClickEvent(self, event):
         self.view.new_event(self.day)
 
     def mousePressEvent(self, event):
+        point = event.position().toPoint()
+        index = self._entry_at(point)
+        if index is not None:
+            self._press = (index, point)
+            return
+        self._press = None
         self.view.select(self.day)          # "+ Termin" and "Tag" then use this day
+
+    def mouseMoveEvent(self, event):
+        point = event.position().toPoint()
+        self._set_hover(self._entry_at(point))
+        if self._press is None:
+            return
+        index, start = self._press
+        entry = self.entries[index]
+        if entry["kind"] not in ("event", "task") or (point - start).manhattanLength() < 8:
+            return
+        rect = next(r for r, i in self._layout() if i == index)
+        drag = QDrag(self)
+        mime = QMimeData()
+        mime.setData(MIME, f"{entry['kind']}:{entry['id']}".encode())
+        drag.setMimeData(mime)
+        drag.setPixmap(self.grab(rect))
+        self._press = None
+        drag.exec(Qt.MoveAction)
+
+    def mouseReleaseEvent(self, event):
+        if self._press is not None:
+            entry = self.entries[self._press[0]]
+            self._press = None
+            self.view.open_entry(entry)
 
     def dragEnterEvent(self, event):
         if event.mimeData().hasFormat(MIME):
@@ -272,9 +442,7 @@ class CalendarView(FeaturePage):
         self.current = day
         for cell in (old, self.cells.get(day)):
             if cell is not None:
-                cell.setProperty("selected", cell.day == day)
-                cell.style().unpolish(cell)
-                cell.style().polish(cell)
+                cell.set_selected(cell.day == day)
 
     def open_item(self, event_id):
         event = event_store.get_event(event_id, self._db)
@@ -293,7 +461,8 @@ class CalendarView(FeaturePage):
     def refresh(self):
         start, end = self.range()
         events = event_store.list_events(self._db, start.isoformat(), end.isoformat())
-        self.entries = cal.entries(start, end, events, task_store.list_tasks(self._db),
+        self.entries = cal.entries(start, end, events, task_store.list_tasks(self._db, due_from=start.isoformat(),
+                                                           due_to=end.isoformat()),
                                    project_store.list_projects(self._db), self.show_done.isChecked())
         self.period.setText(cal.title_for(self.view, self.current))
         n = sum(1 for day in self.entries.values() for e in day if e["kind"] == "event")
@@ -325,6 +494,8 @@ class CalendarView(FeaturePage):
     # --- internals ---------------------------------------------------------------------
     def _rebuild(self):
         if self.content is not None:
+            self.surface_layout.removeWidget(self.content)
+            self.content.hide()                 # v0.67.11: gone at once, not after the next paint
             self.content.deleteLater()
         self.cells = {}
         self.content = QWidget()
@@ -354,8 +525,7 @@ class CalendarView(FeaturePage):
             row.addWidget(cell, 1)
             self.cells[day] = cell
         if self.view == "day" and not self.entries.get(self.current):
-            self.cells[self.current].layout().insertWidget(
-                1, label(tr("Nichts geplant. Doppelklick oder „+ Termin“."), "dim"))
+            self.cells[self.current].empty_text = tr("Nichts geplant. Doppelklick oder „+ Termin“.")
         scroll = QScrollArea()
         scroll.setObjectName("plain")
         scroll.setWidgetResizable(True)

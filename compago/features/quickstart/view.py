@@ -89,7 +89,9 @@ class QuickStartCard(Card):
 
     def refresh(self):
         while self.grid.count():
-            self.grid.takeAt(0).widget().deleteLater()
+            old = self.grid.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
         launchers = launcher_store.list_launchers(self._db_path)
         for n, launcher in enumerate(launchers):
             tile = LauncherTile(launcher)

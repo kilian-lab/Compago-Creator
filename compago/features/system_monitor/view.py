@@ -255,7 +255,9 @@ class SystemView(FeaturePage):
 
     def _build_cores(self, n):
         while self.cores_grid.count():
-            self.cores_grid.takeAt(0).widget().deleteLater()
+            old = self.cores_grid.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
         self.core_bars = []
         columns = 4 if n > 8 else 2
         for i in range(n):

@@ -441,7 +441,7 @@ class MainWindow(QMainWindow):
         self.shell.load(profile_store.load_profile(self._db_path))
         self.screens.setCurrentWidget(self.shell)
         self.backdrop.set_fps(theme.BACKDROP_FPS_HOME if self.shell.current_key() == "home"
-                              else theme.BACKDROP_FPS)
+                              else theme.BACKDROP_FPS, self.shell.current_key())
         # Phase 44: no greeting card on Home any more – the lock screen greets at login.
         self.apply_helpers()                     # Phase 48/49: overlay + recording guard
 
