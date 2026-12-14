@@ -278,6 +278,7 @@ class AppShell(QWidget):
                 frame.set_wash(color, 0.6)
 
     def show_view(self, key):
+        self._last_input = time.monotonic()        # a page change counts as acting (no prewarm right after)
         changed = key != self.current_key()
         if changed:
             self._previous = self.current_key()
@@ -440,6 +441,7 @@ class AppShell(QWidget):
         self.resume()
         self._place_rail()
         if not getattr(self, "_prewarm", None):
+            self.prewarm_costs = {}                       # page -> ms it took while idle
             self._prewarm = QTimer(self)
             self._prewarm.setSingleShot(True)
             self._prewarm.timeout.connect(self._prewarm_next)
@@ -449,7 +451,7 @@ class AppShell(QWidget):
     # v0.67.13 (Kilian: "Motion-Verzögerung und Lags immer noch"): the first opening of a page
     # built it right then – 50–250 ms before its motion could start. The pages of the sidebar are
     # now built one by one while nobody touches the app, so a click only shows them.
-    PREWARM_START_MS, PREWARM_GAP_MS, PREWARM_QUIET_MS = 2500, 180, 900
+    PREWARM_START_MS, PREWARM_GAP_MS, PREWARM_QUIET_MS = 2500, 250, 1500   # v0.67.15: quiet 0.9 → 1.5 s
 
     def _prewarm_next(self):
         if not self.isVisible():
@@ -464,19 +466,28 @@ class AppShell(QWidget):
             QGuiApplication.instance().removeEventFilter(self)
             return
         key = todo[0]
+        started = time.perf_counter()
         page = self.pages[key]
         # also style, lay out and paint it once off screen: the first real show is then only a show
         page.resize(self.views.size())
         page.ensurePolished()
         if page.layout() is not None:
             page.layout().activate()
+        from . import pills
+        pills.apply_within(page)
         from PySide6.QtGui import QPixmap
         scratch = QPixmap(page.size() * page.devicePixelRatioF())
         scratch.setDevicePixelRatio(page.devicePixelRatioF())
         page.render(scratch)
         if key in self.CACHED_PAGES:
             self._shown_stamp[key] = self._stamp()         # just filled: the first show needs no refresh
+        self.prewarm_costs[key] = (time.perf_counter() - started) * 1000
         self._prewarm.start(self.PREWARM_GAP_MS)
+
+    def prewarm_done(self):
+        """True when every sidebar page that can be built ahead was built (tools/page_report.py)."""
+        return not [k for k in self.rail.visible_keys()
+                    if k in self.pages and k not in self.REFRESH_WHEN_NEW and self.pages.created(k) is None]
 
     _INPUT_EVENTS = (QEvent.MouseMove, QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress)
 

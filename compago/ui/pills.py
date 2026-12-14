@@ -65,3 +65,14 @@ def refresh_all():
             _apply(button)
         except RuntimeError:               # already deleted on the C++ side
             pass
+
+
+def apply_within(widget):
+    """Give the buttons inside `widget` their pill now (a page built ahead while hidden): their
+    first show then finds nothing to restyle – a restyle is a slow setStyleSheet each."""
+    for button in widget.findChildren(QPushButton):
+        if button in _BUTTONS:
+            try:
+                _apply(button)
+            except RuntimeError:
+                pass

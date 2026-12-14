@@ -4,7 +4,9 @@
 
 v0.67.11: written for "die App ruckelt beim Öffnen vom Kalender". Fills a temporary database
 with realistic test data (tools/load_data.py), then opens every page from Home:
-  first      – the first open: building the page and its first picture (ms)
+  idle       – v0.67.15: building the page ahead while nobody touches the app (ms; a short
+               hitch at a moment without input, "-" for pages that are not built ahead)
+  first      – the first open: showing the page and its first picture (ms)
   stalled    – how long the window did not respond in the 0.7 s after that (ms, incl. first)
   again      – opening it again later (median of 3, ms)
   worst      – the longest stall after opening it again (ms)
@@ -77,9 +79,16 @@ def main():
     window.show()
     wait(3000)
     shell, backdrop, beat = window.shell, window.backdrop, Heartbeat()
+    # v0.67.15: the sidebar pages are built ahead while idle – wait for that, as a user would
+    # (otherwise a page built ahead in the middle of a measurement counts as its stall)
+    for _ in range(120):
+        if not hasattr(shell, "prewarm_done") or shell.prewarm_done():
+            break
+        wait(250)
+    idle = getattr(shell, "prewarm_costs", {})
     print(f"Compago v{__version__}, data '{size}', window 1600 x 1000, "
           f"scale {window.devicePixelRatioF():g}", flush=True)
-    print(f"{'page':12} {'first':>6} {'stalled':>8} {'again':>6} {'worst':>6} {'repaint':>8} {'drift':>6}  verdict")
+    print(f"{'page':12} {'idle':>6} {'first':>6} {'stalled':>8} {'again':>6} {'worst':>6} {'repaint':>8} {'drift':>6}  verdict")
     for key in pages:
         shell.show_view("home")
         wait(900)
@@ -118,7 +127,8 @@ def main():
             wait(700)
             worst = max([worst] + beat.take())
         drift = statistics.median(steps) * 1000 if not costs else statistics.median(costs)
-        print(f"{key:12} {first:6.0f} {stalled:8.0f} {statistics.median(again) * 1000:6.0f} {worst * 1000:6.0f} "
+        built_ahead = f"{idle[key]:6.0f}" if key in idle else f"{'-':>6}"
+        print(f"{key:12} {built_ahead} {first:6.0f} {stalled:8.0f} {statistics.median(again) * 1000:6.0f} {worst * 1000:6.0f} "
               f"{statistics.median(paints) * 1000:8.1f} {drift:6.1f}  {verdict}", flush=True)
     window.close()
 
