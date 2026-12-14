@@ -60,6 +60,12 @@ ol li::before { content: counter(s); display: block; font: 600 22px/1 "Unbounded
 ol li b { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; }
 footer { margin-top: 72px; color: var(--dim); font-size: 13px; display: flex; gap: 20px; flex-wrap: wrap; }
 footer a { color: var(--dim); }
+@media (min-width: 1100px) {             /* the picture runs off the right edge: big enough to read */
+  html { overflow-x: hidden; }
+  main { grid-template-columns: 1fr 1.2fr; gap: 48px; }
+  figure { margin-right: max(-300px, calc((1024px - 100vw) / 2)); }
+  figure img { border-radius: 16px 0 0 16px; border-right: 0; }
+}
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; margin-top: 48px; gap: 40px; }
   ol { grid-template-columns: 1fr; margin-top: 56px; }

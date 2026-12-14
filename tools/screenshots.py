@@ -67,9 +67,9 @@ def seed():
     event_store.add_event("Upload-Tag", d(-10), DB, recurrence="weekly", start_time="18:00")
     event_store.add_event("Bio-Klausur", d(6), DB)
     from compago.storage import goal_store
-    goal = goal_store.add_goal("Kanal auf 1.000 Abonnenten", DB, deadline=d(120),
+    goal = goal_store.add_goal("Kanal auf 15.000 Abonnenten", DB, deadline=d(120),
                                description="Regelmäßig hochladen, Thumbnails verbessern.")
-    for title, done in (("100 Abos", True), ("250 Abos", True), ("500 Abos", False), ("1.000 Abos", False)):
+    for title, done in (("2.500 Abos", True), ("5.000 Abos", True), ("10.000 Abos", True), ("15.000 Abos", False)):
         mid = goal_store.add_milestone(goal, title, DB)
         if done:
             goal_store.set_milestone_done(mid, True, DB)
@@ -108,13 +108,93 @@ def seed():
     inbox_store.capture("https://www.youtube.com/watch?v=solar-motor", DB, category="Kanal")
     inbox_store.capture("Idee: Zeitraffer vom Löten", DB, category="Kanal")
     inbox_store.capture("Mikrofon-Arm vergleichen: Rode PSA1 vs. Elgato", DB, source="Home")
+    showcase(kanal, solar)
+
+
+def showcase(kanal, solar):
+    """A busy creator week, so Home shows what Compago looks like in use (download page, README)."""
+    import math
+    import random
+    from compago.core import dashboard as rules
+    from compago.storage import content_store, post_store, settings_store, stats_store
+    from compago.ui.home import dashboard_board as board
+    rnd = random.Random(7)
+    today = date.today()
+    for platform, start, end, views in (("youtube", 9400, 12850, 21000), ("tiktok", 21300, 28900, 64000),
+                                        ("instagram", 7800, 9450, 12500)):
+        for i in range(90, -1, -1):
+            t = (90 - i) / 90
+            grow = start + (end - start) * (t ** 1.4) + rnd.randint(-40, 40)
+            wave = 1 + .35 * math.sin((90 - i) / 3.2) + rnd.uniform(-.12, .12)
+            stats_store.record(platform, today - timedelta(days=i), db_path=DB, followers=int(grow),
+                               views=int(views * (.6 + t) * wave), likes=int(views * .06 * wave))
+    monday = today - timedelta(days=today.weekday())
+    done_days = [(monday + timedelta(days=i)).isoformat() for i in range(today.weekday() + 1)]
+    for n, (title, platform, fmt) in enumerate((
+            ("Solar-Motor in 60 Sekunden", "tiktok", "short"), ("Setup-Tour 2027", "youtube", "video"),
+            ("Löten im Zeitraffer", "instagram", "story"), ("3 Fehler beim Wickeln", "tiktok", "short"),
+            ("Behind the Scenes: Dreh", "instagram", "carousel"))):
+        post_store.add_post(title, platform, fmt, "published", DB, publish_date=done_days[n % len(done_days)],
+                            publish_time=f"{8 + 2 * n:02d}:00", views=rnd.randint(1200, 9800), project_id=kanal)
+    for n, (title, platform, fmt, status) in enumerate((
+            ("Folge 3: Der Motor läuft", "youtube", "video", "editing"),
+            ("Thumbnail-Abstimmung", "instagram", "post", "scheduled"),
+            ("Q&A Livestream", "youtube", "live", "scheduled"))):
+        post_store.add_post(title, platform, fmt, status, DB, publish_date=d(min(n + 1, 6 - today.weekday())
+                            if today.weekday() < 6 else 0), publish_time=f"{17 + n}:00", project_id=kanal)
+    for n, (title, platform, fmt, status) in enumerate((
+            ("Wirkungsgrad gemessen", "tiktok", "short", "production"),
+            ("Werkstatt-Rundgang", "instagram", "carousel", "script"),
+            ("Solarzellen im Vergleich", "youtube", "video", "script"))):
+        post_store.add_post(title, platform, fmt, status, DB, publish_date=d(7 - today.weekday() + n),
+                            publish_time="18:00", project_id=kanal)
+    for week in range(1, 9):                           # earlier weeks, so the post curves have a history
+        for k in range(rnd.randint(2, 5)):
+            post_store.add_post(f"Clip {week}.{k + 1}", rnd.choice(("youtube", "tiktok", "tiktok", "instagram")),
+                                "short", "published", DB, publish_date=(monday - timedelta(days=7 * week - k)).isoformat(),
+                                views=rnd.randint(800, 12000))
+    for title, cat, prio in (("Solar-Boot für den Teich", "Video", 3), ("Mini-Doku: Ein Tag in der Werkstatt", "Video", 2),
+                             ("Kooperation mit Studio Nord", "Partner", 2), ("Short: Fehler, die ich gemacht habe", "Short", 1),
+                             ("Livestream: Zuschauer bauen mit", "Live", 1), ("Merch: Sticker-Set", "Shop", 0)):
+        content_store.add_idea(DB, title=title, category=cat, priority=prio)
+    for title, day, start, end in (("Schnitt Folge 3", 0, "09:00", "11:30"), ("Call mit Lena", 0, "14:00", "14:30"),
+                                   ("Thumbnail-Shooting", 0, "16:00", "17:00"), ("Materiallieferung", 2, "11:00", None),
+                                   ("Livestream", 3, "19:00", "20:30"), ("Werkstatt aufräumen", 4, "10:00", "12:00")):
+        event_store.add_event(title, d(day), DB, start_time=start, end_time=end, project_id=kanal)
+    for text in ("Intro schneiden", "Musik lizenzieren", "Shorts-Briefing an Lena", "Licht testen",
+                 "Kommentare beantworten", "Hashtags recherchieren", "Rohmaterial sichern"):
+        task_store.set_done(task_store.add_task(text, DB, project_id=kanal, due_date=d(0)), True, DB)
+    from compago.storage import workspace_store
+    workspace_store.ensure_defaults(DB)
+    apps = DB.parent / "Programme"
+    for ws, items, project, focus in (
+            ("Aufnahme", (("OBS Studio", "obs64.exe"), ("Elgato Camera Hub", "CameraHub.exe"), ("Rohmaterial", None)), kanal, None),
+            ("Schnitt", (("DaVinci Resolve", "Resolve.exe"), ("Audacity", "audacity.exe"), ("Projekte", None)), kanal, None),
+            ("Upload", (("YouTube Studio", "https://studio.youtube.com"), ("TikTok Studio", "https://www.tiktok.com/tiktokstudio"),
+                        ("Thumbnails", None)), kanal, None),
+            ("Fokus", (("Notizen", None),), solar, 25)):
+        wid = next(w["id"] for w in workspace_store.list_workspaces(DB) if w["name"] == ws)
+        for name, path in items:
+            if path and path.startswith("http"):
+                workspace_store.add_item(wid, "url", name, path, DB)
+                continue
+            target = apps / (path or name)
+            target.mkdir(parents=True, exist_ok=True) if not path else (apps.mkdir(exist_ok=True), target.touch())
+            workspace_store.add_item(wid, "app" if path else "folder", name, target, DB)
+        workspace_store.set_link(wid, project, True, focus, DB)
+    settings_store.set(board.KEY, rules.default(), DB)              # open on the Creator view, not "Erste Schritte"
+    for key in (board.UPGRADED_KEY, board.CREATOR_KEY, board.STUDIO_KEY):
+        settings_store.set(key, True, DB)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     seed()
     app = application()
+    from compago.ui import notifier
+    notifier.FIRST_CHECK_MS = 24 * 3600 * 1000     # no reminder toasts over the pictures
     window = MainWindow(db_path=DB)
+    window.shell.notifier.timer.stop()
     window.resize(1440, 900)
     window.show()
     shell = window.shell
@@ -179,6 +259,18 @@ def main():
     if "notes" in shell.pages:
         note = note_store.find_by_title("Solarzelle Funktionsprinzip", DB)["id"]
         shots.append(("note-open", lambda: shell.open_item("note", note)))
+    def _board():                                  # the download page: the Creator view with its numbers
+        from PySide6.QtWidgets import QScrollArea
+        window.resize(1440, 1000)
+        shell.show_view("home")
+        home = shell.home
+
+        def scroll():
+            area = home.findChild(QScrollArea)
+            top = home.dashboard.mapTo(area.widget(), home.dashboard.rect().topLeft()).y()
+            area.verticalScrollBar().setValue(top - 24)
+        QTimer.singleShot(300, scroll)
+    shots.append(("home-board", _board))
     only = set(sys.argv[1:])
     queue = [s for s in shots if not only or s[0] in only]
 
@@ -189,7 +281,7 @@ def main():
             return
         name, action = queue.pop(0)
         action()
-        QTimer.singleShot(700, lambda: (window.grab().save(str(OUT / f"{name}.png")),
+        QTimer.singleShot(1800, lambda: (window.grab().save(str(OUT / f"{name}.png")),
                                         print("saved", OUT / f"{name}.png"), step()))
 
     QTimer.singleShot(1200, step)
