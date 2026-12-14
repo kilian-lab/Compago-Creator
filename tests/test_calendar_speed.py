@@ -89,6 +89,7 @@ class SpeedTest(unittest.TestCase):
             if not motion.busy():
                 break
             spin(20)
+        backdrop._costs.clear()          # the drift timer may already have stepped while we waited
         backdrop._tick()
         self.assertEqual(len(backdrop._costs), 1)
         self.assertGreater(backdrop._costs[0], 0)
