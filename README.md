@@ -9,6 +9,8 @@
 | **Windows 10/11** | [**Compago-Creator-Setup.exe**](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe) – download, double-click, done |
 | **Linux** | [**Compago-Creator-x86_64.AppImage**](https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-x86_64.AppImage) – make it executable, double-click |
 
+Or share the download page: **[kilian-lab.github.io/Compago-Creator](https://kilian-lab.github.io/Compago-Creator/)** (in all seven languages).
+
 That one file is all you need: no Python, no PySide, no source code. Compago then updates
 itself (*Settings → About Compago*). Windows may show a blue SmartScreen box because the Setup
 is not signed yet: click *More info → Run anyway*.

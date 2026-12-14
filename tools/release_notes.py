@@ -45,6 +45,7 @@ def feed_fields(version=__version__, fallback=""):
 REPO = "https://github.com/kilian-lab/Compago-Creator"
 SETUP = "Compago-Creator-Setup.exe"
 APPIMAGE = "Compago-Creator-x86_64.AppImage"
+PAGE = "https://kilian-lab.github.io/Compago-Creator/"      # site/, published by .github/workflows/pages.yml
 # v0.67.9 (developer, 14.12.2026: a friend got a headache from all the files): one line per
 # language that says which single file to take
 HOW_TO = {
@@ -62,7 +63,8 @@ def download_block(version=__version__):
     base = f"{REPO}/releases/download/v{version}-beta"
     return (f"## ⬇ Download\n\n"
             f"**Windows 10/11:** [{SETUP}]({base}/{SETUP})  \n"
-            f"**Linux:** [{APPIMAGE}]({base}/{APPIMAGE})")
+            f"**Linux:** [{APPIMAGE}]({base}/{APPIMAGE})  \n"
+            f"**Download page:** {PAGE}")
 
 
 def github_body(version=__version__):

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compago Creator – Download</title>
+<meta name="description" content="Compago Creator: the desktop app for content creators. One file, no Python, free.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Geist"; src: url("assets/Geist-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("assets/Unbounded-Variable.ttf") format("truetype"); font-weight: 200 900; font-display: swap; }
+:root {
+  --bg: #111112; --panel: #18181A; --raised: #212123; --line: #2A2A2D;
+  --text: #EDEDED; --muted: #A1A1A6; --dim: #8E8E94; --sage: #D5E3BE; --sage-hover: #E4EED4;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); }
+body {
+  margin: 0; min-height: 100vh; font: 400 16px/1.55 "Geist", system-ui, sans-serif;
+  background-image: radial-gradient(rgba(142,142,148,.16) 1px, transparent 1.2px);
+  background-size: 18px 18px; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 28px 64px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
+.brand img { width: 26px; height: auto; }
+.brand span { font: 600 15px/1 "Geist", sans-serif; letter-spacing: -.01em; }
+select {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer;
+}
+main { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; margin-top: 88px; }
+h1 {
+  font: 600 clamp(34px, 5vw, 54px)/1.04 "Unbounded", sans-serif; letter-spacing: -.035em; margin: 0 0 20px;
+}
+h1 em { font-style: normal; color: var(--sage); }
+.lead { color: var(--muted); font-size: 18px; max-width: 30em; margin: 0 0 36px; }
+.get { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.btn {
+  display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-radius: 18px;
+  text-decoration: none; font-weight: 600; font-size: 17px; transition: background .18s, transform .18s;
+}
+.btn small { display: block; font-weight: 400; font-size: 13px; opacity: .72; margin-top: 2px; }
+.btn svg { flex: none; }
+.win { background: var(--sage); color: #151a10; }
+.win:hover { background: var(--sage-hover); }
+.lin { background: var(--raised); color: var(--text); border: 1px solid var(--line); }
+.lin:hover { background: #2a2a2d; }
+.btn:active { transform: scale(.985); }
+.note { color: var(--dim); font-size: 14px; margin: 22px 0 0; max-width: 32em; }
+.note b { color: var(--muted); font-weight: 500; }
+figure { margin: 0; }
+figure img {
+  width: 100%; display: block; border-radius: 16px; border: 1px solid var(--line);
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 6px rgba(255,255,255,.02);
+}
+ol { margin: 96px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+ol li { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 24px; counter-increment: s; color: var(--muted); font-size: 15px; }
+ol li::before { content: counter(s); display: block; font: 600 22px/1 "Unbounded", sans-serif; color: var(--sage); margin-bottom: 14px; }
+ol li b { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+footer { margin-top: 72px; color: var(--dim); font-size: 13px; display: flex; gap: 20px; flex-wrap: wrap; }
+footer a { color: var(--dim); }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; margin-top: 48px; gap: 40px; }
+  ol { grid-template-columns: 1fr; margin-top: 56px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="assets/logo.svg" alt=""><span>Compago Creator</span></a>
+    <select id="lang" aria-label="Language">
+      <option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option>
+      <option value="fr">Français</option><option value="it">Italiano</option><option value="pt">Português</option>
+      <option value="tr">Türkçe</option>
+    </select>
+  </header>
+
+  <main>
+    <section>
+      <h1 data-t="title"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="get">
+        <a class="btn win" href="https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-Setup.exe">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.2H3V5.1Zm8.4-1.2L21 2.5v8.7h-9.6V3.9ZM3 12.8h7.4V20L3 18.9v-6.1Zm8.4 0H21v8.7l-9.6-1.4v-7.3Z"/></svg>
+          <span><span data-t="win"></span><small data-t="winsub"></small></span>
+        </a>
+        <a class="btn lin" href="https://github.com/kilian-lab/Compago-Creator/releases/latest/download/Compago-Creator-x86_64.AppImage">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><span data-t="lin"></span><small data-t="linsub"></small></span>
+        </a>
+      </div>
+      <p class="note" data-t="note"></p>
+    </section>
+    <figure><img src="assets/home.png" alt="Compago Creator"></figure>
+  </main>
+
+  <ol>
+    <li data-t="s1"></li>
+    <li data-t="s2"></li>
+    <li data-t="s3"></li>
+  </ol>
+
+  <footer>
+    <span data-t="free"></span>
+    <a href="https://github.com/kilian-lab/Compago-Creator/releases/latest" data-t="notes"></a>
+    <a href="https://github.com/kilian-lab/Compago-Creator" data-t="code"></a>
+  </footer>
+</div>
+<script>
+const T = {
+  de: { title: "Dein Studio.<br><em>Eine Datei.</em>", lead: "Compago Creator ist die Desktop-App für Content Creator: Ideen, Beiträge, Projekte und deine Zahlen an einem Ort. Deine Daten bleiben auf deinem PC.",
+    win: "Für Windows herunterladen", winsub: "Windows 10 und 11 · Setup, ca. 48 MB", lin: "Für Linux herunterladen", linsub: "AppImage · Ubuntu 22.04 und neuer",
+    note: "<b>Kein Python, nichts zu entpacken.</b> Beim ersten Start zeigt Windows vielleicht einen blauen Hinweis, weil das Setup noch nicht signiert ist: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.",
+    s1: "<b>Herunterladen</b>Ein Klick auf den grünen Knopf.", s2: "<b>Doppelklicken</b>Das Setup richtet alles ein, auch das Startmenü.", s3: "<b>Loslegen</b>Updates holt sich Compago danach selbst.",
+    free: "Kostenlos · Beta", notes: "Was ist neu?", code: "Quellcode (für Entwickler)" },
+  en: { title: "Your studio.<br><em>One file.</em>", lead: "Compago Creator is the desktop app for content creators: ideas, posts, projects and your numbers in one place. Your data stays on your PC.",
+    win: "Download for Windows", winsub: "Windows 10 and 11 · Setup, about 48 MB", lin: "Download for Linux", linsub: "AppImage · Ubuntu 22.04 and newer",
+    note: "<b>No Python, nothing to unpack.</b> On first start Windows may show a blue notice because the Setup is not signed yet: click “More info”, then “Run anyway”.",
+    s1: "<b>Download</b>One click on the green button.", s2: "<b>Double-click</b>The Setup sets everything up, Start menu included.", s3: "<b>Get going</b>Compago fetches its updates by itself.",
+    free: "Free · Beta", notes: "What's new?", code: "Source code (for developers)" },
+  es: { title: "Tu estudio.<br><em>Un archivo.</em>", lead: "Compago Creator es la app de escritorio para creadores de contenido: ideas, publicaciones, proyectos y tus cifras en un solo lugar. Tus datos se quedan en tu PC.",
+    win: "Descargar para Windows", winsub: "Windows 10 y 11 · Instalador, unos 48 MB", lin: "Descargar para Linux", linsub: "AppImage · Ubuntu 22.04 o posterior",
+    note: "<b>Sin Python, nada que descomprimir.</b> Al iniciar por primera vez, Windows puede mostrar un aviso azul porque el instalador aún no está firmado: pulsa «Más información» y luego «Ejecutar de todas formas».",
+    s1: "<b>Descargar</b>Un clic en el botón verde.", s2: "<b>Doble clic</b>El instalador lo prepara todo, también el menú Inicio.", s3: "<b>A trabajar</b>Compago se actualiza solo.",
+    free: "Gratis · Beta", notes: "¿Qué hay de nuevo?", code: "Código fuente (para desarrolladores)" },
+  fr: { title: "Ton studio.<br><em>Un seul fichier.</em>", lead: "Compago Creator est l'app de bureau pour les créateurs de contenu : idées, publications, projets et tes chiffres au même endroit. Tes données restent sur ton PC.",
+    win: "Télécharger pour Windows", winsub: "Windows 10 et 11 · Installateur, env. 48 Mo", lin: "Télécharger pour Linux", linsub: "AppImage · Ubuntu 22.04 ou plus récent",
+    note: "<b>Pas de Python, rien à décompresser.</b> Au premier lancement, Windows peut afficher un avis bleu car l'installateur n'est pas encore signé : clique sur « Informations complémentaires » puis « Exécuter quand même ».",
+    s1: "<b>Télécharger</b>Un clic sur le bouton vert.", s2: "<b>Double-cliquer</b>L'installateur s'occupe de tout, menu Démarrer compris.", s3: "<b>C'est parti</b>Compago se met à jour tout seul.",
+    free: "Gratuit · Bêta", notes: "Quoi de neuf ?", code: "Code source (pour développeurs)" },
+  it: { title: "Il tuo studio.<br><em>Un solo file.</em>", lead: "Compago Creator è l'app desktop per content creator: idee, post, progetti e i tuoi numeri in un unico posto. I tuoi dati restano sul tuo PC.",
+    win: "Scarica per Windows", winsub: "Windows 10 e 11 · Setup, circa 48 MB", lin: "Scarica per Linux", linsub: "AppImage · Ubuntu 22.04 o successivo",
+    note: "<b>Niente Python, niente da estrarre.</b> Al primo avvio Windows potrebbe mostrare un avviso blu perché il setup non è ancora firmato: clicca su «Ulteriori informazioni» e poi «Esegui comunque».",
+    s1: "<b>Scarica</b>Un clic sul pulsante verde.", s2: "<b>Doppio clic</b>Il setup prepara tutto, menu Start compreso.", s3: "<b>Inizia</b>Compago si aggiorna da solo.",
+    free: "Gratis · Beta", notes: "Novità", code: "Codice sorgente (per sviluppatori)" },
+  pt: { title: "O teu estúdio.<br><em>Um só ficheiro.</em>", lead: "O Compago Creator é a app de desktop para criadores de conteúdo: ideias, publicações, projetos e os teus números num só lugar. Os teus dados ficam no teu PC.",
+    win: "Transferir para Windows", winsub: "Windows 10 e 11 · Instalador, cerca de 48 MB", lin: "Transferir para Linux", linsub: "AppImage · Ubuntu 22.04 ou mais recente",
+    note: "<b>Sem Python, nada para extrair.</b> No primeiro arranque, o Windows pode mostrar um aviso azul porque o instalador ainda não está assinado: clica em «Mais informações» e depois em «Executar mesmo assim».",
+    s1: "<b>Transferir</b>Um clique no botão verde.", s2: "<b>Duplo clique</b>O instalador trata de tudo, incluindo o menu Iniciar.", s3: "<b>Começar</b>O Compago atualiza-se sozinho.",
+    free: "Grátis · Beta", notes: "O que há de novo?", code: "Código-fonte (para programadores)" },
+  tr: { title: "Stüdyon.<br><em>Tek dosya.</em>", lead: "Compago Creator, içerik üreticileri için masaüstü uygulamasıdır: fikirler, gönderiler, projeler ve rakamların tek yerde. Verilerin bilgisayarında kalır.",
+    win: "Windows için indir", winsub: "Windows 10 ve 11 · Kurulum, yaklaşık 48 MB", lin: "Linux için indir", linsub: "AppImage · Ubuntu 22.04 ve üstü",
+    note: "<b>Python yok, açılacak arşiv yok.</b> İlk açılışta kurulum henüz imzalı olmadığı için Windows mavi bir uyarı gösterebilir: „Ek bilgi“ ve ardından „Yine de çalıştır“ seçeneğine tıkla.",
+    s1: "<b>İndir</b>Yeşil düğmeye bir tık.", s2: "<b>Çift tıkla</b>Kurulum her şeyi hazırlar, Başlat menüsü dahil.", s3: "<b>Başla</b>Compago güncellemelerini kendisi alır.",
+    free: "Ücretsiz · Beta", notes: "Yenilikler", code: "Kaynak kod (geliştiriciler için)" },
+};
+const sel = document.getElementById("lang");
+function apply(code) {
+  const t = T[code] || T.en;
+  document.documentElement.lang = code;
+  document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t[el.dataset.t]; });
+  sel.value = code;
+}
+const wanted = new URLSearchParams(location.search).get("lang") || (navigator.language || "en").slice(0, 2);
+apply(T[wanted] ? wanted : "en");
+sel.addEventListener("change", () => { apply(sel.value); history.replaceState(null, "", "?lang=" + sel.value); });
+</script>
+</body>
+</html>
