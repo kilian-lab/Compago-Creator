@@ -640,22 +640,43 @@ class ProjectsView(FeaturePage):
         return project_store.list_projects(self._db, archived=archived)
 
     def _fill_grid(self):
+        # v0.67.16: 150 cards cost 130–150 ms to build and lay out – after one ticked-off task the whole
+        # grid was built again. Same projects in the same order on the same day: only the cards whose
+        # project changed are replaced, in their cell.
+        projects = self._projects()
+        shown = getattr(self, "_shown", None)
+        if (shown is not None and shown[0] == dates.today() and projects
+                and [p["id"] for p in projects] == [p["id"] for p in shown[1]]):
+            for n, (old_p, new_p) in enumerate(zip(shown[1], projects)):
+                if old_p == new_p:
+                    continue
+                old = self.cards.pop(new_p["id"], None)
+                if old is not None:
+                    self.grid.removeWidget(old)
+                    old.hide()
+                    old.deleteLater()
+                self._add_card(new_p, n)
+            self._shown = (dates.today(), projects)
+            return
+        self._shown = (dates.today(), projects) if projects else None
         while self.grid.count():
             old = self.grid.takeAt(0).widget()
             old.hide()                      # v0.67.11: until it is deleted it would still be painted
             old.deleteLater()
         self.cards = {}
-        projects = self._projects()
         if not projects:
             text = {"archiv": tr("Keine archivierten Projekte.")}.get(
                 self.filter, tr("Noch keine Projekte. Leg mit „+ Neues Projekt“ das erste an."))
             self.grid.addWidget(label(text, "dim"), 0, 0, 1, COLUMNS)
         for n, p in enumerate(projects):
-            card = ProjectCard(p)
-            card.open_requested.connect(self.open_item)
-            card.menu_requested.connect(self._open_menu)
-            self.grid.addWidget(card, n // COLUMNS, n % COLUMNS)
-            self.cards[p["id"]] = card
+            self._add_card(p, n)
+
+    def _add_card(self, p, n):
+        card = ProjectCard(p)
+        card.open_requested.connect(self.open_item)
+        card.menu_requested.connect(self._open_menu)
+        self.grid.addWidget(card, n // COLUMNS, n % COLUMNS)
+        self.cards[p["id"]] = card
 
     def _update_count(self):
         n = len(project_store.list_projects(self._db))

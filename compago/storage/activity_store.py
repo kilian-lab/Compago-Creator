@@ -5,6 +5,7 @@ something that was rolled back.
 """
 
 from contextlib import closing
+from functools import lru_cache
 
 from .database import connect, now
 
@@ -19,12 +20,14 @@ def log(conn, action, item_type, item_id, title="", detail=""):
         conn.execute("DELETE FROM activity WHERE id <= ?", (row_id - MAX_ROWS,))
 
 
+@lru_cache(maxsize=65536)          # v0.67.16: Verlauf asked 10 000 times per fill (60 ms)
 def local_day(stamp):
     """Local date ('YYYY-MM-DD') of a stored UTC timestamp."""
     from datetime import datetime
     return datetime.fromisoformat(stamp).astimezone().date().isoformat()
 
 
+@lru_cache(maxsize=65536)
 def local_time(stamp):
     from datetime import datetime
     return f"{datetime.fromisoformat(stamp).astimezone():%d.%m.%Y %H:%M}"
