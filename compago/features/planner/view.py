@@ -263,6 +263,18 @@ class PlannerView(FeaturePage):
         bar.addWidget(self.new_button)
         self.body.addLayout(bar)
 
+        # v0.68 "Charakter": the Takt – the same week track as on Home, so the week looks the same
+        # wherever it appears
+        from ...ui.widgets.charts import TaktTrack
+        takt_row = QHBoxLayout()
+        takt_row.setSpacing(16)
+        self.takt_stamp = label("", "taktStamp")
+        self.takt_stamp.setFixedWidth(64)
+        takt_row.addWidget(self.takt_stamp, 0, Qt.AlignTop)
+        self.takt = TaktTrack(compact=True)
+        takt_row.addWidget(self.takt, 1)
+        self.body.addLayout(takt_row)
+
         self.stack = QStackedWidget()
         board = QWidget()
         columns = QHBoxLayout(board)
@@ -294,7 +306,19 @@ class PlannerView(FeaturePage):
             col.count_label.setText(str(len(groups[key])))
         self._fill_schedule(posts)
         stats = post_store.week_stats(self._db)
+        self._fill_takt()
         self.info_label.setText(tr("{n} Beiträge · diese Woche {w} geplant", n=len(posts), w=stats["planned"]))
+
+    def _fill_takt(self):
+        from datetime import datetime
+        from ...core import dates
+        today = date.today()
+        monday = today - timedelta(days=today.weekday())
+        days = post_store.week_track(self._db, today, platform=self.platform_filter)
+        now = datetime.now()
+        self.takt_stamp.setText(tr("KW {kw}").format(kw=today.isocalendar()[1]))
+        self.takt.set_week(days, today.weekday(), now.hour * 60 + now.minute,
+                           [f"{dates.WEEKDAYS_SHORT[i]} {(monday + timedelta(days=i)).day:02d}" for i in range(7)])
 
     def _card(self, post, show_status=False):
         card = PostCard(post, show_status)

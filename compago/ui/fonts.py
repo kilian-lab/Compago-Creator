@@ -10,7 +10,8 @@ from PySide6.QtGui import QFontDatabase, QGuiApplication
 
 FOLDER = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 # family name -> how it is shown in the font list
-LABELS = {"Monocraft": "Monocraft (Minecraft)", "Unbounded": "Unbounded (Compago)", "Geist": "Geist (Compago)"}
+LABELS = {"Monocraft": "Monocraft (Minecraft)", "Unbounded": "Unbounded (Compago)", "Geist": "Geist (Compago)",
+          "Geist Mono": "Geist Mono (Compago)"}
 # Pixel fonts: family -> font pixels per em. Monocraft draws every glyph on a grid of
 # 120 units with 1080 units per em, so one "Minecraft pixel" is 1/9 of the font size.
 # Only sizes that are whole multiples of 9 screen pixels put every pixel on the screen's

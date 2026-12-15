@@ -131,3 +131,21 @@ def week_stats(db_path=None, today=None):
             "ideas": sum(p["status"] == "idea" for p in posts),
             "overdue": sum(1 for p in posts if p["publish_date"] and p["publish_date"] < today.isoformat()
                            and p["status"] != "published")}
+
+
+def week_track(db_path=None, today=None, platform=None):
+    """v0.68 "Takt": this week's posts per day, Monday first – 7 lists of (status, title, time).
+    status is "published" or "planned" (everything not yet out counts as planned)."""
+    today = today or date.today()
+    monday = today - timedelta(days=today.weekday())
+    days = [[] for _ in range(7)]
+    for post in list_posts(db_path, platform=platform):
+        if not post["publish_date"]:
+            continue
+        index = (date.fromisoformat(post["publish_date"]) - monday).days
+        if 0 <= index < 7:
+            days[index].append(("published" if post["status"] == "published" else "planned",
+                                post["title"], post["publish_time"]))
+    for day in days:
+        day.sort(key=lambda item: (item[2] or "99:99"))
+    return days

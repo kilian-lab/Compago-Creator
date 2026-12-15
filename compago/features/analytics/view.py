@@ -346,7 +346,9 @@ class AnalyticsView(FeaturePage):
         else:
             self.goal_label.setText("")
         goal_of = (stats_store.profiles(self._db).get(pid) or {}).get("goal")
-        self.goal_ring.set_goal(latest, goal_of)    # v0.68 "Ruhe": the accent, the platform colour stays in the chart
+        # v0.68 "Charakter": the chart is the one moment of this page, so the ring is drawn in quiet
+        # ink – a second colour field next to the curve split the eye in two
+        self.goal_ring.set_goal(latest, goal_of, theme.MUTED_HEX)
         bars = []
         for other in stats_store.platforms_with_numbers(self._db):
             value = stats_store.summary(other, self._db)[self.shown][0]
@@ -392,7 +394,8 @@ class AnalyticsView(FeaturePage):
         if row.get("note"):
             bits.append(row["note"])
         line.addWidget(label(" · ".join(bits), "rowMeta", wrap=True), 1)
-        edit = button(tr("Bearbeiten"), "ghostButton", opens_window=True)
+        # v0.68: a quiet text button – one outlined pill per row made the list a column of buttons
+        edit = button(tr("Bearbeiten"), "textButton", opens_window=True)
         edit.clicked.connect(lambda checked=False, r=row: self.edit_row(r))
         line.addWidget(edit)
         w.setContextMenuPolicy(Qt.CustomContextMenu)

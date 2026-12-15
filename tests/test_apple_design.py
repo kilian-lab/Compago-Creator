@@ -47,8 +47,10 @@ class TypeScaleTest(unittest.TestCase):
     def test_named_tokens(self):
         self.assertEqual((theme.px("body"), theme.line_px("body")), (14, 20))
         self.assertEqual(theme.px("caption"), theme.MIN_PX)
-        self.assertEqual(theme.weight("headline"), 600)
-        self.assertEqual(theme.weight("body", emphasized=True), 600)
+        # v0.68 (Senior-Designer-Handbuch Kap. 8): nothing heavier than 600, titles 500
+        self.assertEqual(theme.weight("headline"), 500)
+        self.assertEqual(theme.weight("body", emphasized=True), 500)
+        self.assertLessEqual(max(max(v[2], v[3]) for v in theme.TYPE.values()), 600)
         self.assertEqual(theme.style_for(15), "body")
         self.assertEqual(theme.style_for(34), "large_title")
 
@@ -63,7 +65,7 @@ class TypeScaleTest(unittest.TestCase):
     def test_painted_text_uses_the_scale(self):
         f = theme.font("large_title", tabular=True)
         self.assertEqual(f.pixelSize(), theme.font_px(30))
-        self.assertEqual(f.weight(), QFont.Weight(600))
+        self.assertEqual(f.weight(), QFont.Weight(500))
 
 
 class TrackingTest(unittest.TestCase):
@@ -74,9 +76,11 @@ class TrackingTest(unittest.TestCase):
 
     def test_values_from_the_report(self):
         self.assertEqual(theme.tracking(11, "Geist"), 0.1)
-        self.assertEqual(theme.tracking(12, "Geist"), 0.0)
-        self.assertEqual(theme.tracking(14, "Geist"), -0.15)
-        self.assertTrue(-0.45 <= theme.tracking(19, "Geist") <= -0.3)
+        # v0.68: never negative up to 14 px (ClearType), tightening starts at 16 px
+        for size in (11, 12, 13, 14):
+            self.assertGreaterEqual(theme.tracking(size, "Geist"), 0.0)
+        self.assertLess(theme.tracking(16, "Geist"), 0.0)
+        self.assertTrue(-0.4 <= theme.tracking(19, "Geist") <= -0.2)
         self.assertLess(theme.tracking(40, "Geist"), -0.4)                # big titles stay slightly negative
         self.assertEqual(theme.tracking(14, "Segoe UI"), 0.0)              # optical sizes of its own
 

@@ -300,4 +300,16 @@ TEXTS = {
     "Eine Überschrift über die ganze Breite": ("A heading across the full width", "Un título a todo el ancho", "Un titre sur toute la largeur", "Un titolo su tutta la larghezza", "Um título em toda a largura", "Tam genişlikte bir başlık"),
     "Voll": ("Full", "Completo", "Plein", "Intero", "Inteiro", "Tam"),
     "Noch leer – Apps hinzufügen": ("Still empty – add apps", "Aún vacío – añade apps", "Encore vide – ajoute des apps", "Ancora vuoto – aggiungi app", "Ainda vazio – adicione apps", "Hâlâ boş – uygulama ekle"),
+    # v0.68 "Charakter": the Takt
+    "KW {kw}": ("Wk {kw}", "Sem. {kw}", "Sem. {kw}", "Sett. {kw}", "Sem. {kw}", "{kw}. hafta"),
+    "Beiträge diese Woche": ("posts this week", "publicaciones esta semana", "publications cette semaine", "post questa settimana", "posts esta semana", "bu haftaki gönderi"),
+    "Die Spur ist leer. Plane den ersten Beitrag, er erscheint hier als Clip.": ("The track is empty. Plan your first post and it appears here as a clip.", "La pista está vacía. Planifica tu primera publicación y aparecerá aquí como un clip.", "La piste est vide. Planifie ta première publication, elle apparaîtra ici comme un clip.", "La traccia è vuota. Pianifica il primo post e apparirà qui come una clip.", "A faixa está vazia. Planeje o primeiro post e ele aparece aqui como um clipe.", "Parça boş. İlk gönderini planla, burada klip olarak görünür."),
+    "Alles draußen. Die Woche ist geschnitten.": ("Everything is out. The week is cut.", "Todo publicado. La semana está montada.", "Tout est en ligne. La semaine est montée.", "Tutto pubblicato. La settimana è montata.", "Tudo publicado. A semana está editada.", "Her şey yayında. Hafta kurgulandı."),
+    "Noch 1 Beitrag geplant bis Sonntag.": ("1 more post planned before Sunday.", "Queda 1 publicación planificada hasta el domingo.", "Encore 1 publication prévue d'ici dimanche.", "Ancora 1 post pianificato entro domenica.", "Mais 1 post planejado até domingo.", "Pazara kadar 1 gönderi daha planlı."),
+    "Noch {n} Beiträge geplant bis Sonntag.": ("{n} more posts planned before Sunday.", "Quedan {n} publicaciones planificadas hasta el domingo.", "Encore {n} publications prévues d'ici dimanche.", "Ancora {n} post pianificati entro domenica.", "Mais {n} posts planejados até domingo.", "Pazara kadar {n} gönderi daha planlı."),
+    "1 Tag ist frei.": ("1 day is free.", "1 día está libre.", "1 jour est libre.", "1 giorno è libero.", "1 dia está livre.", "1 gün boş."),
+    "{n} Tage sind frei.": ("{n} days are free.", "{n} días están libres.", "{n} jours sont libres.", "{n} giorni sono liberi.", "{n} dias estão livres.", "{n} gün boş."),
+    "geplant": ("planned", "planificado", "prévu", "pianificato", "planejado", "planlı"),
+    "jetzt": ("now", "ahora", "maintenant", "ora", "agora", "şimdi"),
+    "Frei": ("Free", "Libre", "Libre", "Libero", "Livre", "Boş"),
 }

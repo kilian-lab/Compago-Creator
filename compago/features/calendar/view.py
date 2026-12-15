@@ -190,10 +190,9 @@ class DayCell(QWidget):
         base = QFont(self.font())
         self.f_entry = QFont(base)
         self.f_entry.setPixelSize(theme.px("subhead"))
-        self.f_head = QFont(self.f_entry)
-        self.f_head.setWeight(QFont.DemiBold)
-        self.f_today = QFont(self.f_entry)
-        self.f_today.setWeight(QFont.Bold)
+        # v0.68: day numbers in the timecode voice (Geist Mono), never bold
+        self.f_head = theme.font("subhead", weight_=400, family=theme.MONO)
+        self.f_today = theme.font("subhead", weight_=500, family=theme.MONO)
         self.f_more = QFont(base)
         self.f_more.setPixelSize(theme.px("callout"))
         self.row_h = QFontMetrics(self.f_entry).height() + 4          # 2 px padding above and below
@@ -264,28 +263,25 @@ class DayCell(QWidget):
 
     def _paint(self, p):
         p.setRenderHint(QPainter.Antialiasing)
-        fill = 8
-        if self.property("other"):
-            fill = 0
-        if self.property("today"):
-            fill = 14
-        if self.property("selected"):
-            fill = 22
+        # v0.68 "Charakter": 42 filled tiles were a wall. Now a hairline frame only; other months
+        # fade out, today is marked by the red tally circle alone, a selection gets a soft fill.
+        fill = 22 if self.property("selected") else 0
+        line = None if self.property("other") else _rgba(theme.GLASS_DIVIDER)
         dpr = p.device().devicePixelRatioF()
-        p.drawPixmap(0, 0, _rounded(self.width(), self.height(), dpr, 12, fill, _rgba(theme.GLASS_DIVIDER)))
+        p.drawPixmap(0, 0, _rounded(self.width(), self.height(), dpr, 10, fill, line))
 
         head = f"{cal.WEEKDAYS[self.day.weekday()][:2]} {self.day.day}." if self.tall else str(self.day.day)
         if self.day == date.today() and not self.tall:         # Apple Calendar's red circle
             circle = QRectF(self.PAD_X, self.PAD_Y, self.HEAD, self.HEAD)
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor("#FF453A"))
+            p.setBrush(QColor(theme.TALLY_HEX))
             p.drawEllipse(circle)
             p.setFont(self.f_today)
             p.setPen(QColor("#FFFFFF"))
             p.drawText(circle, Qt.AlignCenter, head)
         else:
             p.setFont(self.f_head)
-            p.setPen(QColor(theme.MUTED_HEX))
+            p.setPen(QColor(theme.DIM_HEX if self.property("other") else theme.MUTED_HEX))
             p.drawText(QRect(self.PAD_X, self.PAD_Y, self.width() - 2 * self.PAD_X, self._head_height()),
                        Qt.AlignLeft | Qt.AlignVCenter, head)
 
@@ -504,7 +500,9 @@ class CalendarView(FeaturePage):
             grid.setSpacing(6)
             grid.setContentsMargins(0, 0, 0, 0)
             for i, name in enumerate(cal.WEEKDAYS):
-                grid.addWidget(label(name[:2], "sectionLabel"), 0, i, Qt.AlignCenter)
+                head = label(name[:2], "calWeekday")         # v0.68: quiet, left, like the day numbers
+                head.setContentsMargins(DayCell.PAD_X, 0, 0, 0)
+                grid.addWidget(head, 0, i, Qt.AlignLeft | Qt.AlignBottom)
             for w, week in enumerate(cal.month_grid(self.current.year, self.current.month)):
                 for i, day in enumerate(week):
                     cell = DayCell(day, self, in_month=day.month == self.current.month)

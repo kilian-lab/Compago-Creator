@@ -114,7 +114,8 @@ class CardsTest(unittest.TestCase):
         hero, kpis, growth, mix = self.cards()
         for card in (hero, kpis, growth, mix):
             card.load(self.db)
-        self.assertEqual(hero.ring.value, 0.0)
+        self.assertEqual(hero.value, 0.0)
+        self.assertEqual(hero.takt.days, [[] for _ in range(7)])
         self.assertEqual(kpis.tiles["followers"].value.text(), "–")
         self.assertEqual(growth.chart.points, [])
         self.assertEqual(mix.bars.items, [])
@@ -130,7 +131,10 @@ class CardsTest(unittest.TestCase):
         hero, kpis, growth, mix = self.cards()
         for card in (hero, kpis, growth, mix):
             card.load(self.db)
-        self.assertAlmostEqual(hero.ring.value, 0.5)
+        self.assertAlmostEqual(hero.value, 0.5)
+        self.assertEqual(hero.takt.days[0], [("published", "a", None)])
+        self.assertEqual(hero.takt.days[6], [("planned", "b", None)])
+        self.assertEqual(hero.figure.text(), "1/2")
         self.assertEqual(kpis.tiles["followers"].value.target, 1250)
         self.assertEqual(kpis.tiles["followers"].badge.text(), "+250")
         self.assertEqual(kpis.tiles["published"].value.target, 1)

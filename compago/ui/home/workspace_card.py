@@ -124,8 +124,10 @@ class WorkspaceCard(GlassFrame):
         self._symbol = symbols.for_workspace(workspace["name"])
         if self._symbol:                     # v0.65.5: a symbol for what the space is for, like Apple's Focus modes
             self.icon.setText("")
-            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, theme.TEXT))
-            self.set_wash(symbols.SYMBOL_COLORS.get(self._symbol), 0.8)    # like Apple's Focus colours
+            # v0.68 "Charakter": the colour is a clip colour in an editing bin – it marks the symbol,
+            # it does not wash the card (four tinted cards in a row were the loudest thing on Home)
+            self._color = QColor(symbols.SYMBOL_COLORS.get(self._symbol, theme.TEXT_HEX))
+            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, self._color))
         top.addWidget(self.icon)
         top.addStretch()
         self.active_label = label(tr("Aktiv"), "wsActive")
@@ -226,7 +228,7 @@ class WorkspaceCard(GlassFrame):
             self._set_prop(widget, "active", active)
         if getattr(self, "_symbol", None):          # dark symbol on the bright active circle
             from .. import symbols
-            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, theme.BG if active else theme.TEXT,
+            self.icon.setPixmap(symbols.pixmap(self._symbol, 22, theme.BG if active else self._color,
                                                filled=active))
         self._set_prop(self.start_button, "running", active)
         self._update_button()

@@ -15,6 +15,7 @@ New charts use the widgets of this module – nothing paints its own axes any mo
     BarChart      vertical bars, the highlighted one in the accent
     RankBars      horizontal thin bars: name · bar · value
     Sparkline     a tiny line without axes (tiles, system monitor)
+    TaktTrack     v0.68 signature: the week as a timeline track of segments with a playhead
 """
 
 import math
@@ -716,6 +717,179 @@ class Sparkline(_DrawIn, QWidget):
         p.end()
 
 
+# ------------------------------------------------------------------ Takt (v0.68 signature)
+class TaktTrack(_DrawIn, QWidget):
+    """Compago's signature ("Takt", Senior-Designer-Handbuch Kap. 4): one week as a track in an
+    editing timeline. Seven lanes, Monday to Sunday; every post of a day is a clip on its lane –
+    filled = published, outlined = planned, dashed grey = planned but the day has passed. An empty
+    lane is a free day. A thin red playhead (the tally light of a camera) stands at "now".
+
+    The same form is used on Home and in the Content-Planer, so the week always looks the same.
+    set_week(days, today, now_minutes): days = 7 lists of (status, title, time or None)."""
+
+    MAX_CLIPS = 4                   # more than that on one day: the last clip says "+n"
+
+    def __init__(self, parent=None, compact=False):
+        super().__init__(parent)
+        self.compact = compact
+        self.lane_h = 18 if compact else 34
+        self.days, self.today_index, self.now = [[] for _ in range(7)], None, 0.0
+        self.labels = [""] * 7
+        self.grow = 1.0
+        self.setMouseTracking(True)
+        self.setMinimumHeight(self.lane_h + (24 if not compact else 20) + 8)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+    def sizeHint(self):
+        from PySide6.QtCore import QSize
+        return QSize(420, self.minimumHeight())
+
+    def set_week(self, days, today_index=None, now_minutes=0, labels=None):
+        days = [list(d) for d in days][:7] + [[] for _ in range(7 - len(days))]
+        changed = days != self.days
+        self.days, self.today_index = days, today_index
+        self.now = max(0.0, min(1.0, now_minutes / 1440))
+        if labels:
+            self.labels = list(labels)
+        if changed:
+            self._start_draw("grow", self._grow_to)
+        self.update()
+
+    def _grow_to(self, value):
+        self.grow = value
+        self.update()
+
+    def _lanes(self):
+        gap = 4 if self.compact else 6
+        top = 8
+        w = (self.width() - gap * 6) / 7
+        return [QRectF(i * (w + gap), top, w, self.lane_h) for i in range(7)], gap
+
+    def mouseMoveEvent(self, event):
+        from PySide6.QtWidgets import QToolTip
+        lanes, _ = self._lanes()
+        for i, lane in enumerate(lanes):
+            if lane.left() <= event.position().x() <= lane.right():
+                posts = self.days[i]
+                lines = [f"{t or '  –  '}  {title}  ·  "
+                         + (tr("veröffentlicht") if status == "published" else tr("geplant"))
+                         for status, title, t in posts] or [tr("Frei")]
+                QToolTip.showText(event.globalPosition().toPoint(), "\n".join([self.labels[i]] + lines), self)
+                break
+        super().mouseMoveEvent(event)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        lanes, gap = self._lanes()
+        accent = QColor(theme.ACCENT_HEX)
+        radius = 4 if self.compact else 6
+        for i, lane in enumerate(lanes):
+            past = self.today_index is not None and i < self.today_index
+            p.setPen(Qt.NoPen)
+            p.setBrush(theme.ink(6 if past else 10))
+            p.drawRoundedRect(lane, radius, radius)
+            posts = self.days[i]
+            if not posts:
+                continue
+            shown = posts[:self.MAX_CLIPS]
+            inner = lane.adjusted(3, 3, -3, -3)
+            clip_gap = 3
+            cw = (inner.width() - clip_gap * (len(shown) - 1)) / len(shown)
+            for k, (status, _title, _time) in enumerate(shown):
+                late = (i * 0.6 + k * 0.4) / 7
+                grow = 1.0 if self.grow >= 1 else min(1.0, max(0.0, (self.grow - late) / 0.45))
+                if grow <= 0:
+                    continue
+                clip = QRectF(inner.left() + k * (cw + clip_gap), inner.top(), cw * grow, inner.height())
+                r = max(2.0, radius - 2)
+                if status == "published":
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(accent)
+                elif past:                                       # planned, the day is gone: overdue
+                    pen = QPen(theme.ink(110), 1.2, Qt.DashLine)
+                    pen.setDashPattern([3, 2])
+                    p.setPen(pen)
+                    p.setBrush(Qt.NoBrush)
+                else:
+                    p.setPen(QPen(accent, 1.3))
+                    p.setBrush(theme.with_alpha(accent, 26))
+                p.drawRoundedRect(clip.adjusted(.65, .65, -.65, -.65), r, r)
+            if len(posts) > self.MAX_CLIPS and not self.compact:
+                p.setPen(QColor(theme.BG_HEX))
+                p.setFont(axis_font(self, 11))
+                p.drawText(QRectF(inner.right() - cw, inner.top(), cw, inner.height()), Qt.AlignCenter,
+                           f"+{len(posts) - self.MAX_CLIPS + 1}")
+        # day labels: timecode voice (Geist Mono), today in full text colour
+        font = theme.font("caption", weight_=400, family=theme.MONO)
+        p.setFont(font)
+        for i, lane in enumerate(lanes):
+            today = i == self.today_index
+            p.setPen(QColor(theme.TEXT_HEX) if today else axis_pen())
+            p.drawText(QRectF(lane.left(), lane.bottom() + 4, lane.width(), 16),
+                       Qt.AlignLeft | Qt.AlignVCenter, self.labels[i])
+        # the playhead
+        if self.today_index is not None:
+            lane = lanes[self.today_index]
+            x = lane.left() + lane.width() * self.now
+            tally = QColor(theme.TALLY_HEX)
+            p.setPen(QPen(tally, 1.5))
+            p.drawLine(QPointF(x, 2), QPointF(x, lane.bottom() + 2))
+            head = QPainterPath()
+            head.moveTo(x - 4.5, 0)
+            head.lineTo(x + 4.5, 0)
+            head.lineTo(x, 5.5)
+            head.closeSubpath()
+            p.setPen(Qt.NoPen)
+            p.setBrush(tally)
+            p.drawPath(head)
+        p.end()
+
+
+class TaktLegend(QWidget):
+    """The key under a TaktTrack: a filled clip, an outlined clip, the playhead – painted, so it looks
+    the same in every font (pixel fonts lack such box glyphs)."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(16)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        font = theme.font("caption", weight_=400, family=theme.MONO)
+        p.setFont(font)
+        fm = p.fontMetrics()
+        accent, tally = QColor(theme.ACCENT_HEX), QColor(theme.TALLY_HEX)
+        x, mid = 0.0, self.height() / 2
+        for kind, text in (("published", tr("veröffentlicht")), ("planned", tr("geplant")), ("now", tr("jetzt"))):
+            if kind == "now":
+                p.setPen(QPen(tally, 1.5))
+                p.drawLine(QPointF(x + 4, mid - 5), QPointF(x + 4, mid + 6))
+                p.setPen(Qt.NoPen)
+                p.setBrush(tally)
+                head = QPainterPath()
+                head.moveTo(x, mid - 6)
+                head.lineTo(x + 8, mid - 6)
+                head.lineTo(x + 4, mid - 2)
+                head.closeSubpath()
+                p.drawPath(head)
+            else:
+                box = QRectF(x + .65, mid - 5, 14, 10)
+                if kind == "published":
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(accent)
+                else:
+                    p.setPen(QPen(accent, 1.3))
+                    p.setBrush(theme.with_alpha(accent, 26))
+                p.drawRoundedRect(box, 2.5, 2.5)
+            x += 22 if kind != "now" else 14
+            p.setPen(axis_pen())
+            p.drawText(QRectF(x, 0, fm.horizontalAdvance(text) + 2, self.height()), Qt.AlignVCenter, text)
+            x += fm.horizontalAdvance(text) + 22
+        p.end()
+
+
 def card_header_row(header, *extra):
     """A header with widgets on its right (chips, a legend)."""
     row = QHBoxLayout()
@@ -726,4 +900,4 @@ def card_header_row(header, *extra):
 
 
 __all__ = ["ChartHeader", "LineChart", "BarChart", "RankBars", "Sparkline", "series_colors", "smooth_path",
-           "nice_scale", "short_number", "full_number", "date_label", "UP_HEX", "DOWN_HEX"]
+           "nice_scale", "short_number", "full_number", "date_label", "UP_HEX", "DOWN_HEX", "TaktTrack", "TaktLegend"]

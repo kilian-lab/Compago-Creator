@@ -2,7 +2,7 @@
 kind of colors, with all the diagrams and stuff" – after a TikTok dashboard in wine red and cream).
 
 Four widgets for the Creator view:
-- HeroCard: the week as a big accent card with a progress ring (published of planned).
+- HeroCard: the week as the Takt – a timeline track of posts with a playhead at now (v0.68).
 - KpiCard: four tiles with numbers that count up and their change in words (v0.68: no sparkline,
   no pill); a tile lifts under the mouse.
 - GrowthChartCard: followers or views over 30 days as an area chart that draws itself in, with
@@ -184,6 +184,7 @@ class KpiTile(GlassFrame):
         box.setContentsMargins(20, 18, 20, 18)
         box.setSpacing(4)
         box.addWidget(label(title, "rowMeta"))
+        box.addStretch()                 # v0.68: the figure and its change sit together at the bottom
         self.value = CountLabel()
         box.addWidget(self.value)
         bottom = QHBoxLayout()
@@ -269,153 +270,91 @@ class KpiCard(Card):
                                   note=tr("{n} überfällig").format(n=overdue) if overdue else tr("diese Woche"))
 
 
-class HeroRing(_PlayOnShow, QWidget):
-    """The big ring in the hero card: share of this week's posts already out."""
-
-    def __init__(self):
-        super().__init__()
-        self.value, self.shown, self.ink = 0.0, 0.0, QColor("#FFFFFF")
-        self.setFixedSize(132, 132)
-
-    def set_value(self, value):
-        self.value = value
-        self._play_later_or_now(lambda: motion.animate(self, "ring", 0.0, value, DRAW_MS + 300, self._show))
-        if not self.isVisible():
-            self._show(value)
-
-    def _show(self, value):
-        self.shown = value
-        self.update()
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        box = QRectF(10, 10, self.width() - 20, self.height() - 20)
-        p.setPen(QPen(theme.with_alpha(self.ink, 50), 11, Qt.SolidLine, Qt.RoundCap))
-        p.drawEllipse(box)
-        if self.shown > 0.005:
-            p.setPen(QPen(theme.with_alpha(self.ink, 40), 19, Qt.SolidLine, Qt.RoundCap))   # soft glow
-            p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
-            p.setPen(QPen(self.ink, 11, Qt.SolidLine, Qt.RoundCap))
-            p.drawArc(box, 90 * 16, int(-self.shown * 360 * 16))
-        font = theme.font("large_title", tabular=True, base=self.font())     # a number that counts: tnum
-        p.setFont(font)
-        p.setPen(self.ink)
-        p.drawText(self.rect().adjusted(0, -10, 0, -10), Qt.AlignCenter, f"{self.shown * 100:.0f}%")
-        font = theme.font("caption", weight_=400, base=self.font())
-        p.setFont(font)
-        p.setPen(theme.with_alpha(self.ink, 190))
-        p.drawText(self.rect().adjusted(0, 30, 0, 30), Qt.AlignCenter, tr("veröffentlicht"))
-        p.end()
-
-
 class HeroCard(Card):
-    """The week at a glance on a big card in the accent colour."""
+    """The week – the one moment of Home (v0.68 "Charakter").
+
+    Until v0.68 a big sage card with a gradient, a sheen and a progress ring. The ring said one
+    number twice ("62 %" and "5 von 8") and the card was the loudest surface of the app. Now the card
+    is as neutral as the others; what makes it the moment is the Takt: the week as a timeline track
+    with a red playhead at now. The figure sits big and quiet next to it, one primary action."""
 
     feature_requested = Signal(str)
     create_requested = Signal(str)
 
     def __init__(self):
         super().__init__(tr("Deine Woche"))
-        self.body.setContentsMargins(30, 26, 30, 26)
+        self.body.setContentsMargins(26, 22, 26, 20)
+        self.body.setSpacing(14)
         self.setMinimumHeight(230)
-        color = QColor(theme.ACCENT_HEX)
-        self.ink = QColor("#FFFFFF") if _luminance(color) < 0.55 else QColor("#1C1E22")
-        ink, soft = self.ink.name(), theme.with_alpha(self.ink, 200).name(QColor.HexArgb)
-        self.title_label.setStyleSheet(f"color: {soft}; background: transparent;")
+        self.stamp = label("", "taktStamp")                # "KW 51 · 14.–20.12." in the timecode voice
+        self.header.addWidget(self.stamp)
+
         row = QHBoxLayout()
         row.setSpacing(24)
         left = QVBoxLayout()
-        left.setSpacing(10)
-        self.pill = QLabel("")
-        self.pill.setStyleSheet(f"color: {ink}; background: {theme.with_alpha(self.ink, 34).name(QColor.HexArgb)};"
-                                f" border-radius: 12px; padding: 4px 12px; font-size: {theme.font_px(theme.px('subhead'))}px;")
-        pill_row = QHBoxLayout()
-        pill_row.addWidget(self.pill)
-        pill_row.addStretch()
-        left.addLayout(pill_row)
-        self.headline = QLabel("")
+        left.setSpacing(4)
+        figure = QHBoxLayout()
+        figure.setSpacing(10)
+        self.figure = label("", "taktFigure")
+        self.figure_unit = label("", "taktUnit")
+        figure.addWidget(self.figure, 0, Qt.AlignBottom)
+        figure.addWidget(self.figure_unit, 0, Qt.AlignBottom)
+        figure.addStretch()
+        left.addLayout(figure)
+        self.headline = label("", "taktLine")
         self.headline.setWordWrap(True)
-        # v0.66.0: a title1 in the text font – Unbounded is kept for the display level (P1)
-        size = theme.px("title1")
-        self.headline.setStyleSheet(f"color: {ink}; background: transparent; font-size: {theme.font_px(size)}px;"
-                                    f" font-weight: {theme.weight('title1')}; letter-spacing: {theme.tracking(size)}px;")
         left.addWidget(self.headline)
-        self.line = QLabel("")
-        self.line.setWordWrap(True)
-        self.line.setStyleSheet(f"color: {soft}; background: transparent; font-size: {theme.font_px(theme.px('body'))}px;")
-        left.addWidget(self.line)
-        left.addStretch()
+        row.addLayout(left, 1)
         buttons = QHBoxLayout()
-        buttons.setSpacing(10)
-        back = theme.ACCENT_HEX
-        self.plan_button = QPushButton(tr("Beitrag planen"))
-        self.plan_button.setStyleSheet(
-            f"QPushButton {{ background: {ink}; color: {back}; border: none; border-radius: 16px;"
-            f" padding: 0 20px; min-width: 0; font-size: {theme.font_px(theme.px('body'))}px; font-weight: 600; }}"
-            f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 225).name(QColor.HexArgb)}; }}")
-        self.idea_button = QPushButton(tr("Neue Idee"))
-        self.idea_button.setStyleSheet(
-            f"QPushButton {{ background: transparent; color: {ink}; border-radius: 16px;"
-            f" border: 1px solid {theme.with_alpha(self.ink, 120).name(QColor.HexArgb)};"
-            f" padding: 0 20px; font-size: {theme.font_px(theme.px('body'))}px; font-weight: 600; }}"
-            f" QPushButton:hover {{ background: {theme.with_alpha(self.ink, 30).name(QColor.HexArgb)}; }}")
-        for b in (self.plan_button, self.idea_button):
-            b.setCursor(Qt.PointingHandCursor)
-            b.setFixedHeight(38)
-            buttons.addWidget(b)
-        buttons.addStretch()
+        buttons.setSpacing(4)
+        self.idea_button = button(tr("Neue Idee"), "textButton")
+        self.plan_button = button(tr("Beitrag planen"), "")          # the one primary action on Home
+        self.plan_button.setMinimumWidth(self.plan_button.fontMetrics().horizontalAdvance(tr("Beitrag planen")) + 44)
+        buttons.addWidget(self.idea_button)
+        buttons.addWidget(self.plan_button)
+        row.addLayout(buttons)
+        row.setAlignment(buttons, Qt.AlignBottom)
         self.plan_button.clicked.connect(lambda: self.feature_requested.emit("planner"))
         self.idea_button.clicked.connect(lambda: self.create_requested.emit("idea"))
-        left.addLayout(buttons)
-        row.addLayout(left, 1)
-        self.ring = HeroRing()
-        self.ring.ink = self.ink
-        row.addWidget(self.ring, 0, Qt.AlignVCenter)
         self.body.addLayout(row)
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        m = theme.GLASS_SHADOW_PX
-        r = QRectF(self.rect()).adjusted(m, m, -m, -m)
-        radius = theme.GLASS_RADIUS
-        for grow, alpha in ((4, 18), (2, 26)):                   # soft shadow
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(0, 0, 0, alpha))
-            p.drawRoundedRect(r.adjusted(-grow + 1, -grow + 3, grow - 1, grow + 1), radius + grow, radius + grow)
-        base = QColor(theme.ACCENT_HEX)
-        grad = QLinearGradient(r.topLeft(), r.bottomRight())
-        grad.setColorAt(0, base.lighter(118))
-        grad.setColorAt(0.55, base)
-        grad.setColorAt(1, base.darker(135))
-        p.setBrush(grad)
-        p.drawRoundedRect(r, radius, radius)
-        shine = QLinearGradient(r.topLeft(), r.bottomLeft())    # glass sheen on the upper half
-        shine.setColorAt(0, QColor(255, 255, 255, 46))
-        shine.setColorAt(0.5, QColor(255, 255, 255, 0))
-        p.setBrush(shine)
-        p.drawRoundedRect(r, radius, radius)
-        p.setBrush(Qt.NoBrush)
-        p.setPen(QPen(QColor(255, 255, 255, 60), 1))
-        p.drawRoundedRect(r.adjusted(.5, .5, -.5, -.5), radius, radius)
-        p.end()
+        self.body.addSpacing(4)
+        self.takt = charts.TaktTrack()
+        self.body.addWidget(self.takt)
+        self.legend = charts.TaktLegend()
+        self.body.addWidget(self.legend)
 
     def load(self, db_path=None):
+        today = date.today()
         week = post_store.week_stats(db_path)
+        days = post_store.week_track(db_path, today)
         total = week["published"] + week["planned"]
-        kw = date.today().isocalendar()[1]
-        self.pill.setText(tr("KW {kw} · {n} Beiträge diese Woche").format(kw=kw, n=total))
+        monday = today - timedelta(days=today.weekday())
+        sunday = monday + timedelta(days=6)
+        kw = today.isocalendar()[1]
+        self.stamp.setText(tr("KW {kw}").format(kw=kw) + f" · {monday.day:02d}.–{sunday.day:02d}.{sunday.month:02d}.")
+        from ...core import dates
+        labels = [f"{dates.WEEKDAYS_SHORT[i]} {(monday + timedelta(days=i)).day:02d}" for i in range(7)]
+        from datetime import datetime
+        now = datetime.now()
+        self.takt.set_week(days, today.weekday(), now.hour * 60 + now.minute, labels)
+        left = week["planned"]
         if total == 0:
-            self.headline.setText(tr("Diese Woche ist noch leer"))
-            self.line.setText(tr("Plane den ersten Beitrag – der Ring füllt sich mit jedem veröffentlichten."))
-        elif week["published"] >= total:
-            self.headline.setText(tr("Alles draußen – starke Woche"))
-            self.line.setText(tr("{p} von {t} Beiträgen veröffentlicht.").format(p=week["published"], t=total))
+            self.figure.setText("0")
+            self.figure_unit.setText(tr("Beiträge diese Woche"))
+            self.headline.setText(tr("Die Spur ist leer. Plane den ersten Beitrag, er erscheint hier als Clip."))
         else:
-            self.headline.setText(tr("Eine volle Woche liegt vor dir"))
-            self.line.setText(tr("{p} von {t} Beiträgen veröffentlicht.").format(p=week["published"], t=total))
-        self.ring.set_value(week["published"] / total if total else 0.0)
+            self.figure.setText(f"{week['published']}/{total}")
+            self.figure_unit.setText(tr("veröffentlicht"))
+            if left == 0:
+                self.headline.setText(tr("Alles draußen. Die Woche ist geschnitten."))
+            else:
+                free = sum(1 for i, d in enumerate(days) if not d and i >= today.weekday())
+                text = (tr("Noch 1 Beitrag geplant bis Sonntag.") if left == 1
+                        else tr("Noch {n} Beiträge geplant bis Sonntag.").format(n=left))
+                if free:
+                    text += " " + (tr("1 Tag ist frei.") if free == 1 else tr("{n} Tage sind frei.").format(n=free))
+                self.headline.setText(text)
+        self.value = week["published"] / total if total else 0.0       # share that is out (tests, a11y)
 
 
 class AreaChart(charts.LineChart):

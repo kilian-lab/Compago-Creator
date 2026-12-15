@@ -242,7 +242,8 @@ class DashboardBoard(QWidget):
     # --- building --------------------------------------------------------------------
     # v0.65.1 lit every kind of widget in its own colour. v0.68 "Ruhe" (Kilian, 14.12.2026, after the
     # senior-designer review): the cards stay neutral, colour belongs to the content – the week card
-    # (HeroCard paints its own accent) is the one bright moment on Home.
+    # is the one moment on Home. v0.68 "Charakter": not through a sage surface any more but through
+    # the Takt track inside a neutral card.
     WASHES = {}
 
     def _card(self, w):

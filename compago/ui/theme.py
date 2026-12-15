@@ -59,7 +59,9 @@ WARN_HEX = opt("warn") or "#C9706B"        # muted red-grey for warnings (e.g. l
 ERROR_HEX = "#FF5A5F"       # empty-field flash
 # the Compago wordmark: IBM Plex Mono Medium in Figma; Windows fallbacks if it is not installed
 BRAND_FAMILY = '"IBM Plex Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace'
-MONO_FAMILY = (f'"{opt("mono")}", ' if opt("mono") else '') + '"JetBrains Mono", Consolas, monospace'
+MONO_FAMILY = (f'"{opt("mono")}", ' if opt("mono") else '') + '"Geist Mono", "JetBrains Mono", Consolas, monospace'
+TALLY_HEX = "#FF453A"            # v0.68: the red tally light – "now" (playhead, today in the calendar)
+MONO = "Geist Mono"                 # v0.68: the timecode voice (dates, times, counts), bundled
 
 # Glass in the stylesheet (controls): translucent white on top of a glass panel
 _BTN, _HOV = _rgb(opt("button") or "#FFFFFF"), _rgb(opt("hover") or "#FFFFFF")
@@ -183,13 +185,13 @@ GRAPH_EDGE_HEX = opt("graph_edge") or "#FFFFFF"
 TYPE = {
     # name           px  line  weight  emphasized
     "display":      (40, 44, 400, 600),       # Unbounded: start screen, big brand moments
-    "large_title":  (30, 36, 600, 700),       # page titles
-    "title1":       (24, 30, 600, 700),
-    "title2":       (19, 24, 600, 700),
+    "large_title":  (30, 36, 500, 600),       # page titles
+    "title1":       (24, 30, 500, 600),
+    "title2":       (19, 24, 500, 600),
     "title3":       (16, 21, 500, 600),       # card and section titles
-    "headline":     (14, 19, 600, 700),
-    "body":         (14, 20, 400, 600),       # running text, buttons, fields
-    "callout":      (13, 18, 400, 600),
+    "headline":     (14, 19, 500, 600),
+    "body":         (14, 20, 400, 500),       # running text, buttons, fields
+    "callout":      (13, 18, 400, 500),
     "subhead":      (12, 16, 400, 500),
     "caption":      (11, 14, 500, 600),       # the smallest text there is
 }
@@ -217,10 +219,11 @@ def style_for(size):
 
 
 # --- Tracking (P1): letter spacing by size -------------------------------------------------
-# Geist has no optical size axis, so small text is opened up and big text tightened by hand, like
-# SF Pro does on its own. Unlike SF Pro, big titles stay slightly negative (about -1.5 % of the size).
+# Geist has no optical size axis, so small text is opened up and big text tightened by hand.
+# v0.68 (Senior-Designer-Handbuch, Kap. 8): never negative up to 14 px. The SF-Pro values we had
+# (13 px -0.08, 14 px -0.15) made running text muddy under ClearType; tightening starts at 16 px.
 # Values in pixels (QFont.AbsoluteSpacing); sizes between two points are interpolated.
-TRACKING = ((11, 0.1), (12, 0.0), (13, -0.08), (14, -0.15), (16, -0.3), (19, -0.4), (24, -0.45),
+TRACKING = ((11, 0.1), (12, 0.05), (14, 0.0), (16, -0.1), (19, -0.25), (24, -0.4),
             (30, -0.5), (40, -0.6))
 TRACKED_FAMILIES = ("Geist", "Inter")
 
@@ -510,7 +513,7 @@ QLabel#logo {{
     color: {BG_HEX};
     border-radius: 13px;
     font-size: {px("title2")}px;
-    font-weight: 700;
+    font-weight: 500;
 }}
 QPushButton#railButton {{
     background: transparent;
@@ -570,7 +573,7 @@ QPushButton#avatar[active="true"] {{       /* Einstellungen is open */
 
 QLabel#pageTitle {{
     font-size: {px("large_title")}px;
-    font-weight: 600;
+    font-weight: 500;
 }}
 QLabel#hello {{
     font-size: {px("large_title")}px;
@@ -595,7 +598,7 @@ QLabel#chartLabel {{                /* shared charts (widgets/charts.py): label 
 }}
 QLabel#chartFigure {{
     font-size: {px("large_title")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {BRIGHT_HEX if not LIGHT else TEXT_HEX};
 }}
 QLabel#chartChange {{
@@ -882,16 +885,15 @@ QLabel#greetingSmall {{
 }}
 QLabel#bigQuestion {{
     font-size: {px("large_title")}px;
-    font-weight: 600;
+    font-weight: 500;
 }}
 
-QLabel#wsIcon {{
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                stop:0 rgba(255, 255, 255, 30), stop:1 rgba(255, 255, 255, 10));
-    border: 1px solid rgba(255, 255, 255, 50);
+QLabel#wsIcon {{                       /* v0.68: a plain tile, the symbol carries the colour */
+    background: rgba(255, 255, 255, 10);
+    border: none;
     border-radius: 14px;
     font-size: {px("title2")}px;
-    font-weight: 600;
+    font-weight: 500;
 }}
 QLabel#wsIcon[active="true"] {{
     background: {FROSTED_WHITE_HOVER};
@@ -899,8 +901,8 @@ QLabel#wsIcon[active="true"] {{
     color: {BG_HEX};
 }}
 QLabel#wsName {{
-    font-size: {px("title2")}px;
-    font-weight: 600;
+    font-size: {px("title3")}px;
+    font-weight: 500;
 }}
 QLabel#wsItems {{
     font-size: {px("callout")}px;
@@ -912,7 +914,7 @@ QPushButton#nextTask {{                 /* "Jetzt dran": the task itself, big an
     text-align: left;
     padding: 2px 0;
     font-size: {px("title2")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {TEXT_HEX};
 }}
 QPushButton#nextTask:hover {{
@@ -938,18 +940,18 @@ QLabel#wsActive {{
     font-size: {px("subhead")}px;
     color: {MUTED_HEX};
 }}
-QPushButton#wsStart {{                  /* secondary: clear glass, rounded rectangle (v0.65.1) */
-    background: {GLASS_CTRL};
-    border: 1px solid {GLASS_LINE_STRONG};
+QPushButton#wsStart {{                  /* v0.68: quiet – four loud buttons in a row had no leader */
+    background: transparent;
+    border: 1px solid {GLASS_DIVIDER};
     border-radius: 12px;
     padding: 0;
     font-size: {px("callout")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {TEXT_HEX};
 }}
 QPushButton#wsStart:hover {{
-    background: {GLASS_CTRL_HOVER};
-    border: 1px solid rgba({ACCENT_RGB}, 190);
+    background: rgba(255, 255, 255, 12);
+    border: 1px solid rgba(255, 255, 255, 40);
 }}
 QPushButton#wsStart[running="true"] {{  /* primary: frosted white */
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
@@ -963,7 +965,7 @@ QPushButton#moreButton {{
     border-radius: 13px;
     padding: 0;
     font-size: {px("title2")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {MUTED_HEX};
 }}
 QPushButton#moreButton:hover {{
@@ -1009,7 +1011,7 @@ QPushButton#settingsNav[glide="true"]:checked {{
 }}
 QLabel#statValue {{                      /* big numbers in "Deine Bilanz" */
     font-size: {px("title1")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {BRIGHT_HEX};
 }}
 QPushButton#colorDot {{                  /* avatar colour choice */
@@ -1084,7 +1086,7 @@ QLabel#greetingMeta {{                 /* v0.65.1: no tracking, normal case */
 }}
 QLabel#greetingCaps {{
     font-size: {px("title2")}px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 1.5px;
     color: {BRIGHT_HEX};
 }}
@@ -1222,12 +1224,12 @@ QLabel#rowWarn {{
 }}
 QLabel#priority {{
     font-size: {px("subhead")}px;
-    font-weight: 700;
+    font-weight: 600;
     color: {ACCENT_HEX};
 }}
 QLabel#bigName {{
     font-size: {px("title1")}px;
-    font-weight: 600;
+    font-weight: 500;
 }}
 QLabel#bodyText {{
     font-size: {px("body")}px;
@@ -1302,7 +1304,7 @@ QLineEdit#noteTitle {{
     background: transparent;
     border: 1px solid transparent;
     font-size: {px("title1")}px;
-    font-weight: 600;
+    font-weight: 500;
     padding: 4px 6px;
 }}
 QLineEdit#noteTitle:focus {{
@@ -1346,6 +1348,34 @@ QPushButton#linkRow[warn="true"] {{
 }}
 """
 STYLESHEET += f"""
+QLabel#calWeekday {{
+    font-family: {MONO_FAMILY};
+    font-size: {px("caption")}px;
+    color: {TINY_HEX};
+    padding-bottom: 2px;
+}}
+QLabel#taktStamp {{                    /* v0.68 Takt: the timecode voice */
+    font-family: {MONO_FAMILY};
+    font-size: {px("subhead")}px;
+    color: {TINY_HEX};
+}}
+QLabel#taktFigure {{
+    font-size: {px("display")}px;
+    font-weight: 400;
+    letter-spacing: {tracking(px("display"))}px;
+    color: {TEXT_HEX};
+}}
+QLabel#taktUnit {{
+    font-size: {px("body")}px;
+    color: {MUTED_HEX};
+    padding-bottom: 6px;
+}}
+QLabel#taktLine {{
+    font-size: {px("body")}px;
+    color: {MUTED_HEX};
+}}
+"""
+STYLESHEET += f"""
 QFrame#dayCell {{
     background: rgba(255, 255, 255, 8);
     border: 1px solid {GLASS_DIVIDER};
@@ -1375,7 +1405,7 @@ QLabel#dayNumber[today="true"] {{      /* v0.65.3: Apple Calendar's red circle *
     background: #FF453A;
     color: #FFFFFF;
     border-radius: 12px;
-    font-weight: 700;
+    font-weight: 600;
 }}
 QLabel#dayNumber {{
     font-size: {px("subhead")}px;
