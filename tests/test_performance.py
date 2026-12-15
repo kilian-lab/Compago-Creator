@@ -65,6 +65,80 @@ class PerformanceTest(unittest.TestCase):
         self.shell.show_view("tasks")
         self.assertEqual(calls, [1])                          # … so it is filled again
 
+    def test_a_page_is_not_rebuilt_because_minutes_went_by(self):
+        """v0.67.16: lists without a time of day stay until the day changes (Home still by the minute)."""
+        from compago.ui import shell as shell_module
+        calls = []
+        self.shell.show_view("projects")
+        page = self.shell.pages["projects"]
+        original = page.refresh
+        page.refresh = lambda: (calls.append(1), original())
+        self.shell.show_view("home")
+        real = shell_module.time.time
+        shell_module.time.time = lambda: real() + 600                 # ten minutes later
+        try:
+            self.shell.show_view("projects")
+            self.assertEqual(calls, [])
+            self.assertTrue(self.shell._outdated("home"))                # Home shows "in 20 Min"
+        finally:
+            shell_module.time.time = real
+        self.shell.show_view("home")
+        self.shell._shown_stamp["projects"] = (database.change_stamp(self.db), "2000-01-01")    # a new day
+        self.shell.show_view("projects")
+        self.assertEqual(calls, [1])
+
+    def test_pages_showing_stored_data_are_kept(self):
+        for key in ("history", "notifications", "time"):
+            self.assertIn(key, self.shell.CACHED_PAGES)
+
+    def test_stale_pages_are_filled_again_while_idle(self):
+        """v0.67.16: after a write, a built page is filled while nobody acts – not on the click."""
+        self.shell.show_view("tasks")
+        self.shell.show_view("home")
+        spin(20)
+        task_store.add_task("Neu", self.db)
+        self.assertIn("tasks", self.shell.stale_pages())
+        calls = []
+        page = self.shell.pages["tasks"]
+        original = page.refresh
+        page.refresh = lambda: (calls.append(1), original())
+        self.shell._listen(True)
+        self.shell._last_input = 0.0                                  # quiet for a long time
+        for _ in range(40):
+            if not self.shell.stale_pages():
+                break
+            for _ in range(40):
+                if not motion.busy():
+                    break
+                spin(20)
+            self.shell._prewarm_next()
+        self.assertEqual(calls, [1])                                  # filled once, while idle
+        self.assertNotIn("tasks", self.shell.stale_pages())
+        self.shell.show_view("tasks")
+        self.assertEqual(calls, [1])                                  # the click only shows it
+        self.assertEqual(self.shell.current_key(), "tasks")
+
+    def test_input_filter_only_while_there_is_work(self):
+        self.shell._listen(True)
+        self.assertTrue(self.shell._listening)
+        self.shell._listen(False)
+        self.assertFalse(self.shell._listening)
+
+    def test_project_grid_keeps_unchanged_cards(self):
+        from compago.storage import project_store
+        a = project_store.add_project("A", db_path=self.db)
+        project_store.add_project("B", db_path=self.db)
+        self.shell.show_view("projects")
+        page = self.shell.pages["projects"]
+        page.refresh()
+        before = dict(page.cards)
+        task_store.add_task("Für A", self.db, project_id=a)
+        page.refresh()
+        changed = [pid for pid, card in page.cards.items() if card is not before[pid]]
+        self.assertEqual(len(page.cards), 2)
+        self.assertLessEqual(len(changed), 1)                         # only A's card (its progress)
+        self.assertNotIn(next(pid for pid in before if pid != a), changed)
+
     def test_change_stamp_moves_with_writes(self):
         before = database.change_stamp(self.db)
         spin(20)

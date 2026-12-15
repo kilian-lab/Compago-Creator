@@ -13,7 +13,7 @@ from PySide6.QtGui import QGuiApplication, QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QStackedWidget, QWidget
 
 from ..features import FEATURES, ITEM_FEATURE, rail_features
-from ..core import user_settings
+from ..core import dates, user_settings
 from ..system.gpu import GpuMonitor
 from ..system.monitor import SystemMonitor
 from ..system.network import NetworkMonitor
@@ -204,9 +204,16 @@ class AppShell(QWidget):
     EAGER_PAGES = ("focus", "time")
     REFRESH_WHEN_NEW = ("files", "system", "appearance")   # these do not load in __init__
     # Pages that show only database content (and the date): shown again with nothing
-    # written in between and within the same minute, their lists are not rebuilt.
-    # (A rebuild costs 20–30 ms – a visible hitch at the start of the page transition.)
-    CACHED_PAGES = {HOME, "tasks", "projects", "calendar", "ideas", "planner", "analytics"}
+    # written in between and on the same day, their lists are not rebuilt.
+    # (A rebuild costs 20–150 ms – a visible hitch at the start of the page transition.)
+    # v0.67.16 (Kilian: "ekliger Motion-Delay, wenn man lange nicht auf der Seite war"): they used
+    # to count as old after every minute, so every page not seen for a minute was rebuilt on the
+    # click – Projekte 150 ms, Aufgaben 100 ms before anything moved. None of them shows the time
+    # of day, so the day is enough; only Home ("in 20 Min") still goes by the minute. Verlauf,
+    # Mitteilungen and Zeit show only stored data too and were rebuilt on EVERY click (35–70 ms).
+    CACHED_PAGES = {HOME, "tasks", "projects", "calendar", "ideas", "planner", "analytics",
+                    "history", "notifications", "time"}
+    MINUTE_PAGES = {HOME}
 
     def _create_page(self, key):
         """Build one feature page and connect it to the rest of the app."""
@@ -239,12 +246,13 @@ class AppShell(QWidget):
             page.refresh()                      # a timer from before a restart shows up again
         return page
 
-    def _stamp(self):
-        return database.change_stamp(self._db_path), int(time.time() // 60)
+    def _stamp(self, key=None):
+        clock = int(time.time() // 60) if key in self.MINUTE_PAGES else dates.today()
+        return database.change_stamp(self._db_path), clock
 
     def _outdated(self, key):
         """False only for a cached page whose data cannot have changed since it was shown."""
-        return key not in self.CACHED_PAGES or self._shown_stamp.get(key) != self._stamp()
+        return key not in self.CACHED_PAGES or self._shown_stamp.get(key) != self._stamp(key)
 
     def current_key(self):
         if self.views.currentWidget() is self.home:
@@ -297,7 +305,7 @@ class AppShell(QWidget):
         elif (built and self._outdated(key)) or (not built and key in self.REFRESH_WHEN_NEW):
             page.refresh()                  # data may have changed elsewhere (a new page just loaded it)
         if key in self.CACHED_PAGES:
-            self._shown_stamp[key] = self._stamp()
+            self._shown_stamp[key] = self._stamp(key)
         self._light_page(key, page)
         motion.glide_groups(page)
         self.views.setCurrentWidget(page)
@@ -442,33 +450,80 @@ class AppShell(QWidget):
         self._place_rail()
         if not getattr(self, "_prewarm", None):
             self.prewarm_costs = {}                       # page -> ms it took while idle
+            self.freshen_costs = {}                       # page -> ms of its last rebuild while idle
             self._prewarm = QTimer(self)
             self._prewarm.setSingleShot(True)
             self._prewarm.timeout.connect(self._prewarm_next)
             self._prewarm.start(self.PREWARM_START_MS)
-            QGuiApplication.instance().installEventFilter(self)     # notes when the user last acted
+            self._listen(True)
+        elif not self._prewarm.isActive():
+            self._prewarm.start(self.PREWARM_GAP_MS)      # v0.67.16: hidden meanwhile (lock screen): go on
 
     # v0.67.13 (Kilian: "Motion-Verzögerung und Lags immer noch"): the first opening of a page
     # built it right then – 50–250 ms before its motion could start. The pages of the sidebar are
     # now built one by one while nobody touches the app, so a click only shows them.
+    # v0.67.16: and afterwards they are kept fresh the same way. When something was written (a task
+    # ticked off on Home …) or a new day began, a page that was built already is filled again while
+    # nobody touches the app – not on the click that shows it, where it held the motion back.
     PREWARM_START_MS, PREWARM_GAP_MS, PREWARM_QUIET_MS = 2500, 250, 1500   # v0.67.15: quiet 0.9 → 1.5 s
+    FRESH_CHECK_MS, FRESH_GAP_MS = 2000, 100       # how often a quiet app looks for stale pages
+
+    def _to_build(self):
+        return [k for k in self.rail.visible_keys()
+                if k in self.pages and k not in self.REFRESH_WHEN_NEW and self.pages.created(k) is None]
+
+    def stale_pages(self):
+        """Built pages (Home too) whose lists are out of date and are not on screen."""
+        current = self.current_key()
+        built = [HOME] + [k for k in dict.keys(self.pages)]
+        stale = [k for k in built if k in self.CACHED_PAGES and k != current and self._outdated(k)]
+        # the pages visited last first: the ones the user most likely opens next
+        recent = {k: i for i, k in enumerate(self._visited)}
+        return sorted(stale, key=lambda k: -recent.get(k, -1))
+
+    def _listen(self, on):
+        """The app-wide filter that notes the last input: only while there is work to wait for.
+        (Every event of the app goes through it – thousands while a list is built.)"""
+        app = QGuiApplication.instance()
+        if on and not self._listening:
+            self._listening = True
+            self._last_input = time.monotonic()        # unknown until now: count it as just now
+            app.installEventFilter(self)
+        elif not on and self._listening:
+            self._listening = False
+            app.removeEventFilter(self)
+
+    _listening = False
 
     def _prewarm_next(self):
         if not self.isVisible():
-            return                                     # hidden (lock screen …): try on the next show
+            return                                     # hidden (lock screen …): showEvent goes on
+        todo = self._to_build()
+        stale = [] if todo else self.stale_pages()
+        if not todo and not stale:
+            self._listen(False)                        # nothing to do: look again in a while
+            self._prewarm.start(self.FRESH_CHECK_MS)
+            return
+        self._listen(True)
         quiet = (time.monotonic() - getattr(self, "_last_input", 0.0)) * 1000 >= self.PREWARM_QUIET_MS
         if motion.busy() or not quiet or QGuiApplication.mouseButtons() != Qt.NoButton:
             self._prewarm.start(self.PREWARM_GAP_MS * 2)     # the user acts or something moves: later
             return
-        todo = [k for k in self.rail.visible_keys()
-                if k in self.pages and k not in self.REFRESH_WHEN_NEW and self.pages.created(k) is None]
-        if not todo:
-            QGuiApplication.instance().removeEventFilter(self)
-            return
-        key = todo[0]
+        key = (todo or stale)[0]
         started = time.perf_counter()
-        page = self.pages[key]
-        # also style, lay out and paint it once off screen: the first real show is then only a show
+        if todo:
+            page = self.pages[key]
+        else:
+            page = self.home if key == HOME else self.pages[key]
+            (self.home.refresh_overview if key == HOME else page.refresh)()
+        self._bake(page)
+        if key in self.CACHED_PAGES:
+            self._shown_stamp[key] = self._stamp(key)      # just filled: the next show needs no refresh
+        (self.prewarm_costs if todo else self.freshen_costs)[key] = (time.perf_counter() - started) * 1000
+        self._prewarm.start(self.PREWARM_GAP_MS if todo else self.FRESH_GAP_MS)
+
+    def _bake(self, page):
+        """Style, lay out and paint a page once off screen: its next real show is then only a show."""
         page.resize(self.views.size())
         page.ensurePolished()
         if page.layout() is not None:
@@ -479,15 +534,10 @@ class AppShell(QWidget):
         scratch = QPixmap(page.size() * page.devicePixelRatioF())
         scratch.setDevicePixelRatio(page.devicePixelRatioF())
         page.render(scratch)
-        if key in self.CACHED_PAGES:
-            self._shown_stamp[key] = self._stamp()         # just filled: the first show needs no refresh
-        self.prewarm_costs[key] = (time.perf_counter() - started) * 1000
-        self._prewarm.start(self.PREWARM_GAP_MS)
 
     def prewarm_done(self):
         """True when every sidebar page that can be built ahead was built (tools/page_report.py)."""
-        return not [k for k in self.rail.visible_keys()
-                    if k in self.pages and k not in self.REFRESH_WHEN_NEW and self.pages.created(k) is None]
+        return not self._to_build()
 
     _INPUT_EVENTS = (QEvent.MouseMove, QEvent.MouseButtonPress, QEvent.Wheel, QEvent.KeyPress)
 
