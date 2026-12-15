@@ -9,13 +9,14 @@ Compago does not post anything itself.
 from datetime import date, timedelta
 
 from PySide6.QtCore import QRegularExpression, Qt, Signal
-from PySide6.QtGui import QColor, QGuiApplication, QPainter, QRegularExpressionValidator
+from PySide6.QtGui import QColor, QGuiApplication, QPainter, QPen, QRegularExpressionValidator
 from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDialogButtonBox, QFrame, QHBoxLayout, QLineEdit, QMenu, QMessageBox,
                                QPlainTextEdit, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
 
 from ...core import best_time, platforms
 from ...features.analytics.best_time_card import headline
 from ...storage import post_store
+from ...ui import theme
 from ...ui.glass import GlassFrame
 from ...ui.widgets.common import FeaturePage, button, clear_list, label, scroll_list
 from ...ui.widgets.forms import DateField, FormDialog, project_combo
@@ -93,14 +94,19 @@ class PostCard(QFrame):
 
 
 class StatusColumn(GlassFrame):
+    """One stage of the board. v0.68 "Charakter": a lane, not a tub – no surface of its own, only a
+    hairline under its name and a faint rule on the right, like the bins of an editing program. The
+    posts are the only surfaces on the board."""
+
     def __init__(self, key, name, parent=None):
         super().__init__(parent=parent)
         self.setObjectName("stageColumn")
         self.key = key
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 14, 12, 12)
-        layout.setSpacing(8)
+        layout.setContentsMargins(0, 4, 0, 0)
+        layout.setSpacing(10)
         head = QHBoxLayout()
+        head.setContentsMargins(2, 0, 0, 0)
         head.addWidget(label(name, "stageTitle"))
         self.count_label = label("0", "stageCount")
         head.addWidget(self.count_label)
@@ -108,6 +114,13 @@ class StatusColumn(GlassFrame):
         layout.addLayout(head)
         area, self.list = scroll_list()
         layout.addWidget(area, 1)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setPen(QPen(theme.ink(22), 1))
+        y = self.layout().itemAt(0).geometry().bottom() + 6
+        p.drawLine(0, y, self.width(), y)
+        p.end()
 
 
 class PostDialog(FormDialog):

@@ -34,6 +34,8 @@ CREATOR_KEY = "dashboards_phase55"           # the "Creator" view was added once
 STUDIO_KEY = "dashboards_phase58"            # the Creator view became the studio view once
 MIME = "application/x-compago-widget"
 HEIGHT, TALL = 210, 380
+# v0.68 "Charakter": a row of figures is a strip, not a wall – 210 px for three lines left them floating
+LOW = {"kpis": 124}
 
 
 class ConfigDialog(FormDialog):
@@ -118,7 +120,7 @@ class Tile(QWidget):
         col.addWidget(self.bar)
         col.addWidget(card, 1)
         if w["type"] != "section":
-            card.setMinimumHeight(TALL if w["tall"] else HEIGHT)
+            card.setMinimumHeight(TALL if w["tall"] else LOW.get(w["type"], HEIGHT))
             card.set_hoverable()
 
     def set_editing(self, on):

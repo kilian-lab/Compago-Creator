@@ -646,12 +646,13 @@ QLabel#bigMuted {{
 /* pipeline */
 QLabel#stageTitle {{
     font-size: {px("subhead")}px;
-    font-weight: 600;
+    font-weight: 500;
     color: {TEXT_HEX};
 }}
-QLabel#stageCount {{
+QLabel#stageCount {{                  /* v0.68: counts in the timecode voice */
+    font-family: {MONO_FAMILY};
     font-size: {px("subhead")}px;
-    color: {DIM_HEX};
+    color: {TINY_HEX};
 }}
 QLabel#contentCard {{
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
