@@ -78,6 +78,8 @@ def github_body(version=__version__):
 
 
 if __name__ == "__main__":
+    # v0.68.1: Windows writes a redirected stdout in its ANSI code page and fails on the emoji
+    sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     if not args or args[0] != "body":
         print(__doc__)
