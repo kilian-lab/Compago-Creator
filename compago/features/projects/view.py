@@ -640,7 +640,7 @@ class ProjectsView(FeaturePage):
         return project_store.list_projects(self._db, archived=archived)
 
     def _fill_grid(self):
-        # v0.67.16: 150 cards cost 130–150 ms to build and lay out – after one ticked-off task the whole
+        # v0.68.1: 150 cards cost 130–150 ms to build and lay out – after one ticked-off task the whole
         # grid was built again. Same projects in the same order on the same day: only the cards whose
         # project changed are replaced, in their cell.
         projects = self._projects()

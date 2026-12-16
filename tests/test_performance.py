@@ -66,7 +66,7 @@ class PerformanceTest(unittest.TestCase):
         self.assertEqual(calls, [1])                          # … so it is filled again
 
     def test_a_page_is_not_rebuilt_because_minutes_went_by(self):
-        """v0.67.16: lists without a time of day stay until the day changes (Home still by the minute)."""
+        """v0.68.1: lists without a time of day stay until the day changes (Home still by the minute)."""
         from compago.ui import shell as shell_module
         calls = []
         self.shell.show_view("projects")
@@ -92,7 +92,7 @@ class PerformanceTest(unittest.TestCase):
             self.assertIn(key, self.shell.CACHED_PAGES)
 
     def test_stale_pages_are_filled_again_while_idle(self):
-        """v0.67.16: after a write, a built page is filled while nobody acts – not on the click."""
+        """v0.68.1: after a write, a built page is filled while nobody acts – not on the click."""
         self.shell.show_view("tasks")
         self.shell.show_view("home")
         spin(20)

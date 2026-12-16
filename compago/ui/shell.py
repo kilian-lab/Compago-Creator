@@ -207,7 +207,7 @@ class AppShell(QWidget):
     # Pages that show only database content (and the date): shown again with nothing
     # written in between and on the same day, their lists are not rebuilt.
     # (A rebuild costs 20–150 ms – a visible hitch at the start of the page transition.)
-    # v0.67.16 (Kilian: "ekliger Motion-Delay, wenn man lange nicht auf der Seite war"): they used
+    # v0.68.1 (Kilian: "ekliger Motion-Delay, wenn man lange nicht auf der Seite war"): they used
     # to count as old after every minute, so every page not seen for a minute was rebuilt on the
     # click – Projekte 150 ms, Aufgaben 100 ms before anything moved. None of them shows the time
     # of day, so the day is enough; only Home ("in 20 Min") still goes by the minute. Verlauf,
@@ -460,12 +460,12 @@ class AppShell(QWidget):
             self._prewarm.start(self.PREWARM_START_MS)
             self._listen(True)
         elif not self._prewarm.isActive():
-            self._prewarm.start(self.PREWARM_GAP_MS)      # v0.67.16: hidden meanwhile (lock screen): go on
+            self._prewarm.start(self.PREWARM_GAP_MS)      # v0.68.1: hidden meanwhile (lock screen): go on
 
     # v0.67.13 (Kilian: "Motion-Verzögerung und Lags immer noch"): the first opening of a page
     # built it right then – 50–250 ms before its motion could start. The pages of the sidebar are
     # now built one by one while nobody touches the app, so a click only shows them.
-    # v0.67.16: and afterwards they are kept fresh the same way. When something was written (a task
+    # v0.68.1: and afterwards they are kept fresh the same way. When something was written (a task
     # ticked off on Home …) or a new day began, a page that was built already is filled again while
     # nobody touches the app – not on the click that shows it, where it held the motion back.
     PREWARM_START_MS, PREWARM_GAP_MS, PREWARM_QUIET_MS = 2500, 250, 1500   # v0.67.15: quiet 0.9 → 1.5 s

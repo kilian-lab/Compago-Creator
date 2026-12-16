@@ -2,7 +2,7 @@
 
     .venv/Scripts/python.exe tools/switch_report.py [small|full]
 
-v0.67.16, written for "ekliger Motion-Delay, wenn man schnell Seiten wechselt oder lange nicht
+v0.68.1, written for "ekliger Motion-Delay, wenn man schnell Seiten wechselt oder lange nicht
 auf der Seite war". Fills a temporary database (tools/load_data.py) and measures:
   sync   – the click itself: everything show_view does before the glide can draw (ms), split into
            refresh (rebuilding lists), cover (drawing the page into the glide picture) and rest
