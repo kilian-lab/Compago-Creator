@@ -10,38 +10,80 @@ under the answer ("Eingetragen: …").
 Two engines, the same tools: Claude (manual tool loop over the Messages API, so the server-side
 fallback of claude_ai stays) and a local model through Ollama's tool calling. No Qt here: a chat
 turn runs in a worker thread.
+
+v0.69.0 (developer, 18.12.2026: "wenn du dem KI Assistant die Erlaubnis gibst, dass er auch Dinge
+machen kann … das geht dann nur für Claude"): the assistant can ACT in all of Compago – projects,
+notes, tasks, a focus timer, the Mediathek, pages – but only after the creator switched on
+"Darf handeln" (setting `ai_may_act`, off by default) and only with Claude. Without the switch,
+and always with a local model, it only reads. Deleting never happens in the worker: a delete tool
+only asks, and the creator confirms it with a click under the answer (`Request("confirm")`).
+Things only the window can do (start the focus timer, open a page or a file) come back as
+`Request`s that the page carries out when the turn is over.
 """
 
 import json
 from datetime import date, datetime, timedelta
 
-from ..core import calendar, platforms
+from dataclasses import dataclass, field
+
+from ..core import calendar, files, focus, platforms
 from ..i18n import LANGUAGES, language, tr
-from ..storage import (contact_store, content_store, event_store, goal_store, note_store, post_store,
-                       project_store, stats_store, task_store)
+from ..storage import (contact_store, content_store, event_store, file_store, focus_store, goal_store, note_store,
+                       post_store, project_store, settings_store, stats_store, task_store)
 from . import claude_ai, local_ai
 
 MAX_STEPS = 12                     # tool rounds per message: plenty for "look up, then add three things"
 LIST_LIMIT = 60                    # rows per tool answer; the model asks again with filters if it needs more
 
+ACT_KEY = "ai_may_act"             # the creator's permission: off until they switch it on
+
 SYSTEM = (
     "You are the assistant inside Compago Creator, a desktop app where a content creator plans posts, "
-    "tasks, appointments and ideas and follows their numbers. You can look at all of that with your tools "
-    "and you can add things for the creator. Today is {today} ({weekday}), the time is {now}.\n\n"
+    "tasks, appointments, projects and ideas, keeps notes and media files, runs a focus timer and follows "
+    "their numbers. Today is {today} ({weekday}); each message starts with the current time.\n\n"
     "- Look things up with the tools before you answer questions about the creator's data. Never invent "
     "data, numbers, dates or ids.\n"
-    "- When the creator asks you to add or plan something, do it with the tools right away, then say in one "
-    "short line what you added (title, date, time). Turn relative dates (\"tomorrow\", \"next Friday\") into "
-    "real dates from today's date. If something essential is missing (for an appointment: the day), ask "
-    "first instead of guessing.\n"
+    "{rights}\n"
     "- Only fill in what the creator said or what clearly follows from it (no invented end times, reminders "
     "or descriptions).\n"
-    "- You cannot delete or change existing entries. If asked to, say so and tell the creator where to do it "
-    "in Compago.\n"
     "- For analysis: work with the numbers the tools return, name the concrete numbers and dates, keep it "
     "short and give 2 or 3 concrete next steps.\n"
     "- Answer in {lang}, in plain text without Markdown headings or tables."
 )
+RIGHTS_ACT = (
+    "- The creator allowed you to act in Compago. When they ask you to add, plan, start, open or change "
+    "something, do it with the tools right away, then say in one short line what you did (title, date, time). "
+    "Turn relative dates (\"tomorrow\", \"next Friday\") into real dates from today's date. If something "
+    "essential is missing (for an appointment: the day), ask first instead of guessing.\n"
+    "- Deleting only asks: the creator confirms it with a button under your answer. Say that it waits for "
+    "their click; never claim something is deleted.\n"
+    "- Only act when the creator asks for it. Looking things up never needs an action."
+)
+RIGHTS_READ = (
+    "- You can only look, not change anything: the creator has not allowed you to act{why}. If they ask you "
+    "to add, start, open, change or delete something, say in one line that you would need the switch "
+    "\"{switch}\" above the chat (only with Claude), and tell them where to do it by hand in Compago."
+)
+SWITCH = "Darf handeln"
+
+
+def may_act(db_path=None):
+    """Did the creator allow the assistant to act? (Off by default.)"""
+    return bool(settings_store.get(ACT_KEY, False, db_path))
+
+
+def set_may_act(on, db_path=None):
+    settings_store.set(ACT_KEY, bool(on), db_path)
+
+
+@dataclass
+class Request:
+    """Something only the window can do, carried out when the turn is over.
+    kind: "focus" (minutes, project_id), "stop_focus", "page" (key), "file" (file_id, play),
+    "confirm" (tool, args, title: a delete that waits for the creator's click)."""
+    kind: str
+    data: dict = field(default_factory=dict)
+    line: str = ""
 
 
 # --- tools ------------------------------------------------------------------------------------
@@ -52,6 +94,14 @@ def _obj(props, required=()):
 DATE = {"type": "string", "description": "Date as YYYY-MM-DD"}
 TIME = {"type": "string", "description": "Time as HH:MM (24 h)"}
 PLATFORM_IDS = [p.id for p in platforms.PLATFORMS]
+MEDIA_CATEGORIES = list(files.CATEGORY_NAMES)
+# pages the assistant may open (feature ids, test_ai_agent checks them against FEATURES)
+PAGES = ("home", "ideas", "planner", "files", "projects", "tasks", "calendar", "focus", "analytics", "youtube",
+         "time", "notifications")
+DELETABLE = {"task": (task_store.get_task, task_store.delete_task, "text"),
+             "event": (event_store.get_event, event_store.delete_event, "title"),
+             "note": (note_store.get_note, note_store.delete_note, "title"),
+             "post": (post_store.get_post, post_store.delete_post, "title")}
 
 TOOLS = [
     {"name": "overview", "description": "Today's date and a short overview: appointments and deadlines of the "
@@ -109,9 +159,58 @@ TOOLS = [
     {"name": "add_idea", "description": "Save an idea.",
      "input_schema": _obj({"title": {"type": "string"}, "description": {"type": "string"}}, ["title"])},
     {"name": "add_note", "description": "Write a new note.",
-     "input_schema": _obj({"title": {"type": "string"}, "body": {"type": "string"}}, ["title"])},
+     "input_schema": _obj({"title": {"type": "string"}, "body": {"type": "string"},
+                           "project_id": {"type": "integer"}}, ["title"])},
+    # v0.69.0: more to look at …
+    {"name": "search_media", "description": "Search the creator's Mediathek (the media files they collected: "
+     "videos, images, audio, editing projects, subtitles) by name or note. Returns id, name, category, path "
+     "and whether the file still exists.",
+     "input_schema": _obj({"query": {"type": "string"},
+                           "category": {"type": "string", "enum": MEDIA_CATEGORIES}})},
+    {"name": "focus_status", "description": "The running focus session (if any) and focus time today, this "
+     "week, per project this week and per day of the last 7 days (in minutes).",
+     "input_schema": _obj({})},
+    # … and more to do
+    {"name": "add_project", "description": "Add a project.",
+     "input_schema": _obj({"name": {"type": "string"}, "description": {"type": "string"}, "deadline": DATE,
+                           "status": {"type": "string", "enum": list(project_store.STATUSES)}}, ["name"])},
+    {"name": "update_project", "description": "Change a project's status, deadline or description (by id).",
+     "input_schema": _obj({"project_id": {"type": "integer"},
+                           "status": {"type": "string", "enum": list(project_store.STATUSES)},
+                           "deadline": DATE, "description": {"type": "string"}}, ["project_id"])},
+    {"name": "update_task", "description": "Change a task's text, due date or priority (by id from list_tasks).",
+     "input_schema": _obj({"task_id": {"type": "integer"}, "text": {"type": "string"}, "due_date": DATE,
+                           "priority": {"type": "integer", "description": "0 none, 1 low, 2 medium, 3 high"}},
+                          ["task_id"])},
+    {"name": "move_event", "description": "Move an appointment to another day and/or time (by id from list_calendar).",
+     "input_schema": _obj({"event_id": {"type": "integer"}, "date": DATE, "start_time": TIME, "end_time": TIME},
+                          ["event_id"])},
+    {"name": "update_post", "description": "Move a post in the content plan: status and/or publish date/time.",
+     "input_schema": _obj({"post_id": {"type": "integer"},
+                           "status": {"type": "string", "enum": list(post_store.STATUSES)},
+                           "publish_date": DATE, "publish_time": TIME}, ["post_id"])},
+    {"name": "add_goal", "description": "Add a goal.",
+     "input_schema": _obj({"title": {"type": "string"}, "description": {"type": "string"}, "deadline": DATE},
+                          ["title"])},
+    {"name": "start_focus", "description": "Start the focus timer (ends a running one). Without minutes it runs "
+     "open-ended.",
+     "input_schema": _obj({"minutes": {"type": "integer", "description": "1 to 480"},
+                           "project_id": {"type": "integer"}})},
+    {"name": "stop_focus", "description": "Stop the running focus timer.", "input_schema": _obj({})},
+    {"name": "open_page", "description": "Show a page of Compago to the creator.",
+     "input_schema": _obj({"page": {"type": "string", "enum": list(PAGES)}}, ["page"])},
+    {"name": "open_media", "description": "Show a Mediathek file (by id from search_media) in the Mediathek, or "
+     "play/open it with the PC's default app.",
+     "input_schema": _obj({"file_id": {"type": "integer"}, "play": {"type": "boolean"}}, ["file_id"])},
+    {"name": "delete_item", "description": "Ask the creator to delete a task, appointment, note or post. Nothing "
+     "is deleted until they click \"Löschen\" under your answer.",
+     "input_schema": _obj({"kind": {"type": "string", "enum": list(DELETABLE)}, "id": {"type": "integer"}},
+                          ["kind", "id"])},
 ]
-WRITES = {"add_event", "add_task", "complete_task", "add_post", "add_idea", "add_note"}
+WRITES = {"add_event", "add_task", "complete_task", "add_post", "add_idea", "add_note", "add_project",
+          "update_project", "update_task", "move_event", "update_post", "add_goal", "start_focus", "stop_focus",
+          "open_page", "open_media", "delete_item"}            # every tool that does something
+READS = {t["name"] for t in TOOLS} - WRITES
 
 
 class ToolError(Exception):
@@ -152,8 +251,25 @@ def _numbers(db, platform, days=30):
             "history": _limit([_pick(r, "day", *stats_store.VALUES, "note") for r in rows][::-1])}
 
 
-def run_tool(name, args, db=None):
-    """One tool call -> (result as JSON-able data, action line for the creator or None). Raises ToolError."""
+def tools_for(db_path=None, engine="claude"):
+    """The tools the model gets: everything with Claude and the creator's permission, else only looking."""
+    if engine == "claude" and may_act(db_path):
+        return TOOLS
+    return [t for t in TOOLS if t["name"] in READS]
+
+
+def _minutes(seconds):
+    return round((seconds or 0) / 60)
+
+
+def run_tool(name, args, db=None, allowed=None):
+    """One tool call -> (result as JSON-able data, action line / Request for the creator or None).
+    allowed: the tool names this chat may use (None: all). Raises ToolError."""
+    if allowed is not None and name not in allowed:
+        if name in WRITES:
+            raise ToolError("Not allowed: the creator has not switched on acting for the assistant "
+                            f"(\"{SWITCH}\", Claude only). Tell them; do not try again.")
+        raise ToolError(f"Unknown tool {name}")
     a = dict(args or {})
     today = date.today()
     if name == "overview":
@@ -212,7 +328,31 @@ def run_tool(name, args, db=None):
     if name == "list_goals":
         return _limit([_pick(g, "id", "title", "status", "deadline", "description")
                        for g in goal_store.list_goals(db)]), None
+    if name == "search_media":
+        if a.get("category") and a["category"] not in MEDIA_CATEGORIES:
+            raise ToolError(f"category must be one of {MEDIA_CATEGORIES}")
+        rows = file_store.list_files(db, category=a.get("category") or None, query=(a.get("query") or "").strip() or None)
+        return _limit([{**_pick(f, "id", "name", "category", "note", "project_name", "path"),
+                        "favorite": f["favorite"], "exists": f["exists"]} for f in rows]), None
+    if name == "focus_status":
+        running = focus_store.active(db)
+        totals = focus.stats(focus_store.sessions(db), today)
+        return {"running": {"minutes_so_far": _minutes(running["seconds"]),
+                            "planned_minutes": running.get("planned_minutes"),
+                            "project": running.get("project_name")} if running else None,
+                "today_minutes": _minutes(totals["today"]), "week_minutes": _minutes(totals["week"]),
+                "week_per_project_minutes": {k: _minutes(v) for k, v in totals["projects"].items()},
+                "last_7_days_minutes": {d.isoformat(): _minutes(v) for d, v in sorted(totals["days"].items())}}, None
     return _write(name, a, db)
+
+
+def _project(db, project_id):
+    if project_id in (None, ""):
+        return None
+    project = project_store.get_project(int(project_id), db)
+    if not project:
+        raise ToolError("No project with that id; use list_projects")
+    return project
 
 
 def _write(name, a, db):
@@ -248,11 +388,121 @@ def _write(name, a, db):
             new_id = content_store.add_idea(db, title=str(a.get("title", "")), description=a.get("description") or "")
             return {"added_idea_id": new_id}, tr("Idee gespeichert: {title}").format(title=a["title"])
         if name == "add_note":
-            new_id = note_store.add_note(str(a.get("title", "")), a.get("body") or "", db)
+            project = _project(db, a.get("project_id"))
+            new_id = note_store.add_note(str(a.get("title", "")), a.get("body") or "", db,
+                                         project_id=project["id"] if project else None)
             return {"added_note_id": new_id}, tr("Notiz angelegt: {title}").format(title=a["title"])
+        if name == "add_project":
+            fields = {k: a[k] for k in ("description", "status") if a.get(k)}
+            if a.get("deadline"):
+                fields["deadline"] = _date(a["deadline"], "deadline")
+            if not str(a.get("name", "")).strip():
+                raise ToolError("A project needs a name")
+            new_id = project_store.add_project(str(a["name"]).strip(), db, **fields)
+            return {"added_project_id": new_id}, tr("Projekt angelegt: {title}").format(title=a["name"])
+        if name == "update_project":
+            project = _project(db, a.get("project_id"))
+            fields = {k: a[k] for k in ("status", "description") if a.get(k) not in (None, "")}
+            if a.get("deadline"):
+                fields["deadline"] = _date(a["deadline"], "deadline")
+            if not fields:
+                raise ToolError("Nothing to change: give status, deadline or description")
+            project_store.update_project(project["id"], db, **fields)
+            return {"updated": True}, tr("Projekt geändert: {title}").format(title=project["name"])
+        if name == "update_task":
+            task = task_store.get_task(int(a.get("task_id", 0)), db)
+            if not task:
+                raise ToolError("No task with that id; use list_tasks")
+            fields = {k: a[k] for k in ("text", "priority") if a.get(k) not in (None, "")}
+            if a.get("due_date"):
+                fields["due_date"] = _date(a["due_date"], "due_date")
+            if not fields:
+                raise ToolError("Nothing to change: give text, due_date or priority")
+            task_store.update_task(task["id"], db, **fields)
+            return {"updated": True}, tr("Aufgabe geändert: {title}").format(title=fields.get("text", task["text"]))
+        if name == "move_event":
+            event = event_store.get_event(int(a.get("event_id", 0)), db)
+            if not event:
+                raise ToolError("No appointment with that id; use list_calendar (kind event)")
+            fields = {k: a[k] for k in ("start_time", "end_time") if a.get(k)}
+            if a.get("date"):
+                fields["start_date"] = _date(a["date"])
+            if not fields:
+                raise ToolError("Nothing to change: give date, start_time or end_time")
+            event_store.update_event(event["id"], db, **fields)
+            when = fields.get("start_date", event["start_date"]) + (
+                f" {fields.get('start_time') or event.get('start_time')}" if fields.get("start_time") or event.get("start_time") else "")
+            return {"updated": True}, tr("Termin verschoben: {title} ({when})").format(title=event["title"], when=when)
+        if name == "update_post":
+            post = post_store.get_post(int(a.get("post_id", 0)), db)
+            if not post:
+                raise ToolError("No post with that id; use list_posts")
+            fields = {k: a[k] for k in ("status", "publish_time") if a.get(k)}
+            if a.get("publish_date"):
+                fields["publish_date"] = _date(a["publish_date"], "publish_date")
+            if fields.get("status") and fields["status"] not in post_store.STATUSES:
+                raise ToolError(f"status must be one of {list(post_store.STATUSES)}")
+            if not fields:
+                raise ToolError("Nothing to change: give status, publish_date or publish_time")
+            post_store.update_post(post["id"], db, **fields)
+            return {"updated": True}, tr("Beitrag geändert: {title}").format(title=post["title"])
+        if name == "add_goal":
+            fields = {"description": a.get("description") or ""}
+            if a.get("deadline"):
+                fields["deadline"] = _date(a["deadline"], "deadline")
+            new_id = goal_store.add_goal(str(a.get("title", "")), db, **fields)
+            return {"added_goal_id": new_id}, tr("Ziel angelegt: {title}").format(title=a["title"])
+        if name == "start_focus":
+            minutes = a.get("minutes")
+            if minutes is not None and not 1 <= int(minutes) <= 480:
+                raise ToolError("minutes must be between 1 and 480")
+            project = _project(db, a.get("project_id"))
+            line = (tr("Fokus gestartet: {n} Minuten").format(n=int(minutes)) if minutes else tr("Fokus läuft"))
+            if project:
+                line += f" · {project['name']}"
+            return {"started": True}, Request("focus", {"minutes": int(minutes) if minutes else None,
+                                                        "project_id": project["id"] if project else None}, line)
+        if name == "stop_focus":
+            if focus_store.active(db) is None:
+                raise ToolError("No focus session is running")
+            return {"stopped": True}, Request("stop_focus", {}, tr("Fokus beendet"))
+        if name == "open_page":
+            if a.get("page") not in PAGES:
+                raise ToolError(f"page must be one of {list(PAGES)}")
+            return {"opened": a["page"]}, Request("page", {"key": a["page"]}, "")
+        if name == "open_media":
+            item = file_store.get_file(int(a.get("file_id", 0)), db)
+            if not item:
+                raise ToolError("No Mediathek file with that id; use search_media")
+            if a.get("play") and not item["exists"]:
+                raise ToolError("The file is no longer at its place on the PC")
+            line = (tr("Geöffnet: {title}") if a.get("play") else tr("In der Mediathek: {title}")).format(title=item["name"])
+            return {"opened": True}, Request("file", {"file_id": item["id"], "path": item["path"],
+                                                      "play": bool(a.get("play"))}, line)
+        if name == "delete_item":
+            kind = a.get("kind")
+            if kind not in DELETABLE:
+                raise ToolError(f"kind must be one of {list(DELETABLE)}")
+            get, _, title_field = DELETABLE[kind]
+            row = get(int(a.get("id", 0)), db)
+            if not row:
+                raise ToolError(f"No {kind} with that id")
+            title = row.get(title_field) or ""
+            return ({"waiting_for_confirmation": True, "note": "Nothing is deleted until the creator clicks Löschen."},
+                    Request("confirm", {"kind": kind, "id": row["id"], "title": title},
+                            tr("Löschen? {title}").format(title=title)))
     except (ValueError, TypeError, KeyError) as error:
         raise ToolError(str(error)) from None
     raise ToolError(f"Unknown tool {name}")
+
+
+def confirm(request, db_path=None):
+    """The creator clicked "Löschen" under a delete request. Returns the line to show, or None if it is gone."""
+    get, delete, title_field = DELETABLE[request.data["kind"]]
+    if not get(request.data["id"], db_path):
+        return None
+    delete(request.data["id"], db_path)
+    return tr("Gelöscht: {title}").format(title=request.data["title"])
 
 
 def _result_text(data):
@@ -269,20 +519,38 @@ class Chat:
         self._opener = opener
         self.claude_messages = []
         self.local_messages = []
+        self.requests = []                 # the last turn's Requests (focus, page, file, confirm)
 
-    def system(self):
+    def acting(self, engine="claude"):
+        return engine == "claude" and may_act(self.db)
+
+    def system(self, engine="claude"):
         now = datetime.now()
-        return SYSTEM.format(today=now.date().isoformat(), weekday=now.strftime("%A"), now=now.strftime("%H:%M"),
+        if self.acting(engine):
+            rights = RIGHTS_ACT
+        else:
+            why = " (a local model can only look; acting needs Claude)" if engine == "local" else ""
+            rights = RIGHTS_READ.format(why=why, switch=tr(SWITCH))
+        return SYSTEM.format(today=now.date().isoformat(), weekday=now.strftime("%A"), rights=rights,
                              lang=LANGUAGES.get(language(), "German"))
 
-    def _call(self, name, args, actions):
+    @staticmethod
+    def _stamped(text):
+        # the time goes with the message, not into the system prompt: the cached prefix stays the same all day
+        return f"[{datetime.now().strftime('%H:%M')}] {text}"
+
+    def _call(self, name, args, actions, allowed):
         try:
-            data, action = run_tool(name, args, self.db)
+            data, action = run_tool(name, args, self.db, allowed)
         except ToolError as error:
             return _result_text({"error": str(error)}), True
         except Exception as error:                        # noqa: BLE001 - a broken tool must not end the chat
             return _result_text({"error": f"{type(error).__name__}: {error}"}), True
-        if action:
+        if isinstance(action, Request):
+            self.requests.append(action)
+            if action.line and action.kind != "confirm":
+                actions.append(action.line)
+        elif action:
             actions.append(action)
         return _result_text(data), False
 
@@ -290,6 +558,7 @@ class Chat:
         text = (text or "").strip()
         if not text:
             raise claude_ai.AIError(tr("Erst eine Nachricht eintippen."))
+        self.requests = []
         if claude_ai.provider(self.db) == "local" and self._client is None:
             return self._send_local(text)
         return self._send_claude(text)
@@ -302,15 +571,18 @@ class Chat:
             raise claude_ai.AIError(tr("Noch kein Schlüssel von Anthropic eingetragen."))
         client = self._client or claude_ai._client(key)
         start = len(self.claude_messages)
-        self.claude_messages.append({"role": "user", "content": text})
+        self.claude_messages.append({"role": "user", "content": self._stamped(text)})
         actions = []
+        tools = tools_for(self.db, "claude")
+        allowed = {t["name"] for t in tools}
         try:
             for _ in range(MAX_STEPS):
                 response = client.beta.messages.create(
                     model=claude_ai.MODEL, max_tokens=16000,
                     betas=["server-side-fallback-2026-07-01"], fallbacks="default",
                     output_config={"effort": "medium"},
-                    system=self.system(), tools=TOOLS, messages=self.claude_messages)
+                    cache_control={"type": "ephemeral"},     # tools + system + history are re-read cheaply
+                    system=self.system("claude"), tools=tools, messages=self.claude_messages)
                 if response.stop_reason == "refusal":
                     del self.claude_messages[start:]
                     raise claude_ai.AIError(tr("Claude möchte dazu nichts schreiben. Versuch es mit einem anderen Thema."))
@@ -323,7 +595,7 @@ class Chat:
                     return answer or tr("Erledigt."), actions
                 results = []
                 for call in calls:
-                    content, failed = self._call(call.name, call.input, actions)
+                    content, failed = self._call(call.name, call.input, actions, allowed)
                     results.append({"type": "tool_result", "tool_use_id": call.id, "content": content,
                                     **({"is_error": True} if failed else {})})
                 self.claude_messages.append({"role": "user", "content": results})
@@ -336,11 +608,13 @@ class Chat:
     def _send_local(self, text):
         model = claude_ai.local_model(self.db)
         if not self.local_messages:
-            self.local_messages.append({"role": "system", "content": self.system()})
+            self.local_messages.append({"role": "system", "content": self.system("local")})
         start = len(self.local_messages)
-        self.local_messages.append({"role": "user", "content": text})
+        self.local_messages.append({"role": "user", "content": self._stamped(text)})
+        given = tools_for(self.db, "local")                 # a local model only looks (v0.69.0)
+        allowed = {t["name"] for t in given}
         tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
-                                                   "parameters": t["input_schema"]}} for t in TOOLS]
+                                                   "parameters": t["input_schema"]}} for t in given]
         actions = []
         try:
             for _ in range(MAX_STEPS):
@@ -358,7 +632,7 @@ class Chat:
                             args = json.loads(args)
                         except ValueError:
                             args = {}
-                    content, _ = self._call(fn.get("name", ""), args, actions)
+                    content, _ = self._call(fn.get("name", ""), args, actions, allowed)
                     self.local_messages.append({"role": "tool", "content": content, "tool_name": fn.get("name", "")})
             return tr("Ich bin nach vielen Schritten nicht fertig geworden. Bitte die Frage kleiner stellen."), actions
         except local_ai.LocalError as error:
@@ -385,4 +659,5 @@ def _readable(error):
     return claude_ai.AIError(tr("Keine Verbindung zu Anthropic. Ist das Internet an?"))
 
 
-__all__ = ["Chat", "TOOLS", "WRITES", "ToolError", "run_tool", "MAX_STEPS"]
+__all__ = ["Chat", "TOOLS", "WRITES", "READS", "Request", "ToolError", "run_tool", "tools_for", "confirm",
+           "may_act", "set_may_act", "MAX_STEPS"]

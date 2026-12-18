@@ -8,10 +8,10 @@ stay local, plain rules and templates: Text-Check, Titel, Beschreibung, Hashtags
 
 from concurrent.futures import ThreadPoolExecutor
 
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import (QButtonGroup, QComboBox, QHBoxLayout, QLineEdit, QPlainTextEdit,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QHBoxLayout, QLineEdit, QPlainTextEdit,
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from ...core import creator_tools as tools
@@ -187,6 +187,10 @@ class LocalAiDialog(FormDialog):
 
 
 class ToolsView(FeaturePage):
+    # v0.69.0: what the assistant did that only the window can do (focus timer, a page, a file);
+    # the shell carries it out (ai_agent.Request)
+    assistant_request = Signal(object)
+
     def __init__(self, db_path=None, parent=None):
         super().__init__(tr("Werkzeuge"), tr("Helfer zum Schreiben – mit KI (Claude) oder lokal mit festen Regeln."),
                          parent)
@@ -227,18 +231,22 @@ class ToolsView(FeaturePage):
         self.stack.setCurrentWidget(self.pages[key])
         self.mode = key
 
-    # --- KI-Chat (v0.63): the assistant can look at everything and add things -------------
+    # --- KI-Chat (v0.63): the assistant can look at everything; v0.69.0: with permission it acts ------
     CHAT_EXAMPLES = (tr("Was steht diese Woche an?"), tr("Wie entwickeln sich meine Zahlen?"),
-                     tr("Trag mir morgen um 15 Uhr einen Drehtermin ein"))
+                     tr("Starte 25 Minuten Fokus"))
+    CHAT_EXAMPLE_READ = tr("Wie viel Fokus hatte ich diese Woche?")
 
     def _build_chat(self, page):
         col = QVBoxLayout(page)
         col.setContentsMargins(0, 0, 0, 0)
         card = Card(tr("Frag Compago"))
-        card.body.addWidget(label(tr("Der Assistent sieht Kalender, Aufgaben, Projekte, Content-Plan, Ideen, Notizen, "
-                                     "Kontakte, Ziele und deine Zahlen. Er kann Termine, Aufgaben, Beiträge, Ideen "
-                                     "und Notizen anlegen und Aufgaben abhaken – löschen oder ändern kann er nichts."),
-                                  "rowMeta", wrap=True))
+        # the permission sits where you talk to the assistant, not hidden in the settings
+        self.act_box = QCheckBox(tr("Darf handeln"))
+        self.act_box.setChecked(ai_agent.may_act(self._db))
+        self.act_box.toggled.connect(self.set_acting)
+        card.header.addWidget(self.act_box)
+        self.chat_rights = label("", "rowMeta", wrap=True)
+        card.body.addWidget(self.chat_rights)
         area, self.chat_rows = scroll_list()
         card.body.addWidget(area, 1)
         self.chat_area = area
@@ -248,7 +256,7 @@ class ToolsView(FeaturePage):
         for text in self.CHAT_EXAMPLES:
             b = button(text, "chip")
             b.setMinimumWidth(b.fontMetrics().horizontalAdvance(text) + 40)
-            b.clicked.connect(lambda checked=False, t=text: self.send_chat(t))
+            b.clicked.connect(lambda checked=False, x=b: self.send_chat(x.text()))
             examples.addWidget(b)
             self.chat_examples.append(b)
         examples.addStretch()
@@ -275,6 +283,45 @@ class ToolsView(FeaturePage):
         self._chat_poll = QTimer(self)
         self._chat_poll.setInterval(150)
         self._chat_poll.timeout.connect(self._check_chat)
+        self.update_rights()
+
+    def update_rights(self):
+        """The line under the title says what the assistant may do; the switch only works with Claude."""
+        local = claude_ai.provider(self._db) == "local"
+        acting = not local and ai_agent.may_act(self._db)
+        self.act_box.blockSignals(True)
+        self.act_box.setChecked(ai_agent.may_act(self._db))
+        self.act_box.blockSignals(False)
+        self.act_box.setEnabled(not local)
+        self.act_box.setToolTip(tr("Handeln geht nur mit Claude.") if local else "")
+        if local:
+            text = tr("Ein lokales Modell schaut nur in deine Daten. Handeln kann der Assistent nur mit Claude.")
+        elif acting:
+            text = tr("Der Assistent darf handeln: Projekte, Aufgaben, Termine, Notizen, Beiträge und Ziele anlegen "
+                      "oder ändern, den Fokus-Timer starten, Seiten und Dateien aus der Mediathek öffnen. Löschen "
+                      "fragt immer erst dich.")
+        else:
+            text = tr("Der Assistent schaut nur: Kalender, Aufgaben, Projekte, Content-Plan, Ideen, Notizen, "
+                      "Mediathek, Fokus und deine Zahlen. Mit „Darf handeln“ erledigt er Dinge für dich.")
+        self.chat_rights.setText(text)
+        last = self.chat_examples[-1]
+        last.setText(self.CHAT_EXAMPLES[-1] if acting else self.CHAT_EXAMPLE_READ)
+        last.setMinimumWidth(last.fontMetrics().horizontalAdvance(last.text()) + 40)
+
+    def set_acting(self, on):
+        """The creator gave or took back the permission. A fresh chat, so the old one's tools don't linger."""
+        if self._chat_job is not None:                 # not in the middle of a turn
+            self.act_box.blockSignals(True)
+            self.act_box.setChecked(not on)
+            self.act_box.blockSignals(False)
+            return
+        ai_agent.set_may_act(on, self._db)
+        had_chat = bool(self.chat.claude_messages or self.chat.local_messages)
+        self.new_chat()
+        self.update_rights()
+        if had_chat:
+            self.chat_status.setText(tr("Neuer Chat – der Assistent darf jetzt handeln.") if on else
+                                     tr("Neuer Chat – der Assistent schaut jetzt nur."))
 
     def new_chat(self):
         if self._chat_job is not None:
@@ -325,7 +372,44 @@ class ToolsView(FeaturePage):
         self._chat_line(answer, "chatAnswer")
         for action in actions:
             self._chat_line("✓ " + action, "chatAction")
+        for request in self.chat.requests:
+            if request.kind == "confirm":
+                self._confirm_line(request)
+            else:
+                self.assistant_request.emit(request)
         self.chat_input.setFocus()
+
+    def _confirm_line(self, request):
+        """A delete the assistant asked for: nothing happens until the creator clicks."""
+        row = QWidget()
+        box = QHBoxLayout(row)
+        box.setContentsMargins(2, 0, 60, 0)
+        box.setSpacing(8)
+        box.addWidget(label(request.line, "rowWarn"))
+        delete = button(tr("Löschen"), "ghostButton")
+        keep = button(tr("Behalten"), "ghostButton")
+        for b in (delete, keep):                         # right next to the question, not at the far edge
+            b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 34)
+            box.addWidget(b)
+        box.addStretch(1)
+
+        def answer(confirmed):
+            done = ai_agent.confirm(request, self._db) if confirmed else None
+            delete.hide()
+            keep.hide()
+            text = ("✓ " + done) if done else (tr("Nicht gefunden – schon weg.") if confirmed else
+                                               tr("Behalten: {title}").format(title=request.data["title"]))
+            shown = box.itemAt(0).widget()
+            shown.setText(text)
+            shown.setObjectName("chatAction" if done else "rowMeta")
+            shown.style().unpolish(shown)                       # re-read the style for the new name
+            shown.style().polish(shown)
+        delete.clicked.connect(lambda: answer(True))
+        keep.clicked.connect(lambda: answer(False))
+        self.chat_rows.insertWidget(self.chat_rows.count() - 1, row)
+        bar = self.chat_area.verticalScrollBar()
+        QTimer.singleShot(0, bar, lambda: bar.setValue(bar.maximum()))
+        return row
 
     # --- KI-Assistent (Phase 56) -----------------------------------------------------------
     def _build_assistant(self, page):
@@ -417,6 +501,9 @@ class ToolsView(FeaturePage):
     def change_engine(self, _index=None):
         claude_ai.set_provider(self.ai_engine.currentData(), self._db)
         self.update_ai_key()
+        if hasattr(self, "act_box"):
+            self.new_chat()
+            self.update_rights()
 
     def ai_ready(self):
         """Claude: a key is there. Local: Ollama runs and the chosen model is loaded."""

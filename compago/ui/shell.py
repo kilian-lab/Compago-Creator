@@ -229,6 +229,8 @@ class AppShell(QWidget):
             page.unread_changed.connect(self._set_unread)
         if hasattr(page, "feature_requested"):           # any page may send the user to another area
             page.feature_requested.connect(self.show_view)
+        if hasattr(page, "assistant_request"):           # v0.69.0: the KI-Chat acts in the app
+            page.assistant_request.connect(self.carry_out)
         if key == "focus":
             page.started.connect(self._focus_started)
             page.stopped.connect(self._focus_stopped)
@@ -336,6 +338,20 @@ class AppShell(QWidget):
         self.show_view(key)
         page.open_item(item_id)
         return True
+
+    def carry_out(self, request):
+        """What the assistant did that only the window can do (ai_agent.Request): the creator allowed it."""
+        kind, data = request.kind, request.data
+        if kind == "focus":
+            self.pages["focus"].start(data.get("project_id"), data.get("minutes"))
+        elif kind == "stop_focus":
+            self._stop_focus()
+        elif kind == "page":
+            self.show_view(data["key"])
+        elif kind == "file":
+            self.open_item("file", data["file_id"])
+            if data.get("play"):
+                self.pages["files"].open_selected(data["path"])
 
     FOCUS_KEEP = ("home", "focus", "notifications")
     LIVE_VIEWS = (HOME, "system")                   # pages that show live PC readings

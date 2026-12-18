@@ -21,7 +21,7 @@ it, keep ideas and projects together, track your channel numbers and write title
 descriptions, with AI help if you want it. It can also start OBS recordings and open your video
 editor. It works offline and keeps your data on your own PC. Runs on Windows and Linux.
 
-> Status: **v0.68.1 Beta** (Windows 10/11 and Linux). The app is available in German, English,
+> Status: **v0.69.0 Beta** (Windows 10/11 and Linux). The app is available in German, English,
 > Spanish, French, Italian, Portuguese and Turkish.
 
 ![Home page with the studio dashboard](docs/screenshots/home.png)
@@ -41,9 +41,11 @@ The app has three parts: Create, Manage and Grow.
 - **Tools**: helpers for titles, descriptions (with chapters), hashtags and captions.
   Optional **AI assistant**: either the Anthropic API with your own key, or a fully local
   model via [Ollama](https://ollama.com) (no account, nothing leaves your PC).
-- **AI chat**: ask about your week or your numbers and let the assistant add appointments,
-  tasks, posts, ideas and notes for you. It reads all of Compago, but never deletes or changes
-  existing entries; everything it adds is listed under its answer.
+- **AI chat**: ask about your week, your numbers, your focus time or your Mediathek. Switch on
+  "May act" (Claude only, off by default) and the assistant also gets things done: add projects,
+  tasks, appointments, notes, posts and goals, move or change them, start the focus timer, open
+  pages and play files from the Mediathek. Everything it did is listed under its answer, and it
+  never deletes on its own: a delete waits for your click. A local model only looks.
 
 ### Manage
 - **Projects** with milestones, board and plan view; **Tasks** with subtasks, repeats and
