@@ -15,3 +15,7 @@
   (`LineChart`, `BarChart`, `RankBars`, `Sparkline`, `ChartHeader`, decided on 10.12.2026).
   Never paint chart axes, grids or series by hand in a page; extend charts.py instead.
   `tests/test_charts.py` checks that no page defines its own chart class.
+- Release titles are always plain `Compago Creator vX.Y.Z Beta` (decided by the developer on
+  18.12.2026). Release titles, update notes and the changelog never carry internal working names
+  of a design pass (like "Ruhe", "Charakter", "Takt"); describe what changed for the user instead,
+  e.g. "Verbesserte Optik" / "Improved visuals".
