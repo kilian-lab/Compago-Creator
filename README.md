@@ -43,7 +43,8 @@ The app has three parts: Create, Manage and Grow.
   model via [Ollama](https://ollama.com) (no account, nothing leaves your PC).
 - **AI chat**: ask about your week, your numbers, your focus time or your Mediathek. Switch on
   "May act" (Claude only, off by default) and the assistant also gets things done: add projects,
-  tasks, appointments, notes, posts and goals, move or change them, start the focus timer, open
+  tasks, appointments, notes, posts and goals, change projects, tasks and posts, move
+  appointments, start the focus timer, open
   pages and play files from the Mediathek. Everything it did is listed under its answer, and it
   never deletes on its own: a delete waits for your click. A local model only looks.
 
